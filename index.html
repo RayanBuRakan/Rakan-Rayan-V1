@@ -3,23 +3,19 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#0ea5e9" />
+  <meta name="theme-color" content="#0f172a" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="راكان" />
   <title>راكان — متابعة الصحة والنمو والروتين</title>
 
-  <!-- PWA Manifest & Icons -->
-  <link rel="manifest" href="./manifest.json" />
-  <link id="favicon-link" rel="icon" type="image/png" href="./logo.png" />
-  <link id="apple-icon-link" rel="apple-touch-icon" href="./logo.png" />
+  <link id="favicon-link" rel="icon" type="image/png" href="" />
+  <link id="apple-icon-link" rel="apple-touch-icon" href="" />
 
-  <!-- Google Fonts: Cairo & Tajawal for clean Arabic UI -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
 
-  <!-- Tailwind CSS via CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
@@ -34,28 +30,27 @@
     };
   </script>
 
-  <!-- Chart.js for interactive growth curves -->
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
 
   <style>
     :root {
-      --bg-grad-start: #e0f2fe;
-      --bg-grad-mid: #f0fdf4;
-      --bg-grad-end: #fefce8;
-      --card-bg: rgba(255, 255, 255, 0.74);
-      --card-border: rgba(255, 255, 255, 0.92);
-      --text-main: #0f172a;
-      --text-muted: #475569;
+      --bg-a: #e0f2fe;
+      --bg-b: #f0fdf4;
+      --bg-c: #fefce8;
+      --card: rgba(255, 255, 255, 0.78);
+      --border: rgba(255, 255, 255, 0.92);
+      --ink: #0f172a;
+      --muted: #475569;
     }
 
     html.dark {
-      --bg-grad-start: #120b06;
-      --bg-grad-mid: #1c1108;
-      --bg-grad-end: #0f0905;
-      --card-bg: rgba(34, 20, 10, 0.78);
-      --card-border: rgba(251, 191, 36, 0.24);
-      --text-main: #fef3c7;
-      --text-muted: #fcd34d;
+      --bg-a: #120b06;
+      --bg-b: #1c1108;
+      --bg-c: #0d0805;
+      --card: rgba(34, 20, 10, 0.82);
+      --border: rgba(251, 191, 36, 0.24);
+      --ink: #fef3c7;
+      --muted: #fcd34d;
     }
 
     * {
@@ -65,23 +60,24 @@
 
     body {
       font-family: 'Cairo', 'Tajawal', sans-serif;
-      color: var(--text-main);
-      background: radial-gradient(circle at top right, var(--bg-grad-start), transparent 55%),
-                  radial-gradient(circle at bottom left, var(--bg-grad-mid), transparent 55%),
-                  linear-gradient(160deg, var(--bg-grad-start), var(--bg-grad-mid) 52%, var(--bg-grad-end));
+      color: var(--ink);
+      background:
+        radial-gradient(circle at top right, var(--bg-a), transparent 55%),
+        radial-gradient(circle at bottom left, var(--bg-b), transparent 55%),
+        linear-gradient(160deg, var(--bg-a), var(--bg-b) 52%, var(--bg-c));
       min-height: 100vh;
       overflow-x: hidden;
-      transition: background 0.35s ease, color 0.3s ease;
+      transition: background 0.3s ease, color 0.25s ease;
     }
 
     .glass-card {
-      background: var(--card-bg);
+      background: var(--card);
       backdrop-filter: blur(18px);
       -webkit-backdrop-filter: blur(18px);
-      border: 1px solid var(--card-border);
+      border: 1px solid var(--border);
       border-radius: 26px;
       box-shadow:
-        0 14px 34px -12px rgba(15, 23, 42, 0.09),
+        0 14px 32px -12px rgba(15, 23, 42, 0.1),
         inset 0 1px 0 rgba(255, 255, 255, 0.85);
     }
 
@@ -92,16 +88,16 @@
     }
 
     .clay-btn {
-      border-radius: 20px;
+      border-radius: 18px;
       box-shadow:
         0 6px 14px -4px rgba(15, 23, 42, 0.14),
-        inset 0 2px 3px rgba(255, 255, 255, 0.65),
+        inset 0 2px 3px rgba(255, 255, 255, 0.55),
         inset 0 -2px 4px rgba(15, 23, 42, 0.08);
-      transition: transform 0.15s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+      transition: transform 0.15s ease, opacity 0.2s ease;
     }
 
     .clay-btn:hover:not(:disabled) {
-      transform: translateY(-2px);
+      transform: translateY(-1.5px);
     }
 
     .clay-btn:active:not(:disabled) {
@@ -114,15 +110,15 @@
     }
 
     .app-icon-tile {
-      width: 68px;
-      height: 68px;
+      width: 66px;
+      height: 66px;
       border-radius: 22px;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 30px;
+      font-size: 28px;
       box-shadow:
-        0 10px 20px -6px rgba(15, 23, 42, 0.16),
+        0 10px 20px -6px rgba(15, 23, 42, 0.15),
         inset 0 2px 4px rgba(255, 255, 255, 0.7);
       transition: transform 0.18s ease;
     }
@@ -131,14 +127,22 @@
       transform: scale(1.06) rotate(-2deg);
     }
 
-    .rakan-logo-badge {
-      background: #ffffff;
-      border-radius: 9999px;
-      box-shadow: 0 8px 20px -6px rgba(15, 23, 42, 0.18);
+    .rakan-logo-frame {
+      background: #0b0e14;
+      border-radius: 24px;
       overflow: hidden;
       display: flex;
       align-items: center;
       justify-content: center;
+      border: 1.5px solid rgba(245, 158, 11, 0.45);
+      box-shadow: 0 10px 24px -8px rgba(11, 14, 20, 0.45);
+    }
+
+    .rakan-logo-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
     }
 
     input[type="range"].rakan-slider {
@@ -146,15 +150,15 @@
       appearance: none;
       height: 12px;
       border-radius: 999px;
-      background: rgba(148, 163, 184, 0.3);
+      background: rgba(148, 163, 184, 0.32);
       outline: none;
     }
 
     input[type="range"].rakan-slider::-webkit-slider-thumb {
       -webkit-appearance: none;
       appearance: none;
-      width: 28px;
-      height: 28px;
+      width: 26px;
+      height: 26px;
       border-radius: 50%;
       background: #0284c7;
       border: 4px solid #ffffff;
@@ -169,7 +173,7 @@
     }
 
     .floating-dock {
-      background: rgba(255, 255, 255, 0.86);
+      background: rgba(255, 255, 255, 0.88);
       backdrop-filter: blur(22px);
       -webkit-backdrop-filter: blur(22px);
       border: 1px solid rgba(255, 255, 255, 0.95);
@@ -177,7 +181,7 @@
     }
 
     html.dark .floating-dock {
-      background: rgba(30, 17, 8, 0.9);
+      background: rgba(30, 17, 8, 0.92);
       border-color: rgba(251, 191, 36, 0.25);
       box-shadow: 0 14px 36px -8px rgba(0, 0, 0, 0.78);
     }
@@ -188,17 +192,12 @@
       left: 50%;
       transform: translateX(-50%) translateY(-140%);
       z-index: 120;
-      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
       max-width: 92vw;
     }
 
     #toast-box.show {
       transform: translateX(-50%) translateY(0);
-    }
-
-    #lab-result-modal {
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
     }
 
     @keyframes confettiFall {
@@ -219,34 +218,22 @@
 
     @media print {
       .no-print { display: none !important; }
-      body {
-        background: #ffffff !important;
-        color: #0f172a !important;
-      }
-      .glass-card {
-        background: #ffffff !important;
-        border: 1px solid #cbd5e1 !important;
-        box-shadow: none !important;
-      }
-      #print-report-modal {
-        position: static !important;
-        display: block !important;
-        background: #ffffff !important;
-        padding: 0 !important;
-      }
+      body { background: #ffffff !important; color: #0f172a !important; }
+      .glass-card { background: #ffffff !important; border: 1px solid #cbd5e1 !important; box-shadow: none !important; }
+      #print-report-modal { position: static !important; display: block !important; background: #ffffff !important; padding: 0 !important; }
     }
   </style>
 </head>
 <body class="pb-28 sm:pb-32 selection:bg-sky-500/20">
 
-  <!-- Toast Message Box -->
+  <!-- Toast Notification -->
   <div id="toast-box" class="px-5 py-3 rounded-2xl bg-slate-900/95 dark:bg-amber-950/95 text-white dark:text-amber-100 border border-white/15 dark:border-amber-400/30 shadow-2xl flex items-center gap-2.5 text-sm font-bold">
     <span id="toast-icon">✨</span>
     <span id="toast-message">تم الحفظ</span>
   </div>
 
-  <!-- Compact Popup Modal for Viewing a Saved Lab Report -->
-  <div id="lab-result-modal" class="hidden fixed inset-0 z-[95] bg-slate-950/55 flex items-center justify-center p-3 sm:p-5 no-print" onclick="handleLabModalBackdropClick(event)">
+  <!-- Saved Lab Report Modal -->
+  <div id="lab-result-modal" class="hidden fixed inset-0 z-[95] bg-slate-950/55 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5 no-print" onclick="handleLabModalBackdropClick(event)">
     <div class="glass-card w-full max-w-xl max-h-[86vh] overflow-y-auto p-4 sm:p-6 space-y-4 relative" onclick="event.stopPropagation()">
       <div class="flex items-start justify-between gap-3 border-b border-slate-200/70 dark:border-amber-500/20 pb-3">
         <div class="min-w-0">
@@ -254,7 +241,7 @@
           <h4 id="lab-modal-title" class="text-base sm:text-lg font-black mt-1"></h4>
           <p id="lab-modal-date" class="text-[11px] opacity-70 font-bold"></p>
         </div>
-        <button type="button" onclick="closeLabResultModal()" class="clay-btn px-3 py-1.5 text-xs font-extrabold bg-rose-600/90 text-white shrink-0">
+        <button type="button" onclick="closeLabResultModal()" class="clay-btn px-3 py-1.5 text-xs font-extrabold bg-rose-600 text-white shrink-0">
           ✕ إغلاق
         </button>
       </div>
@@ -278,7 +265,7 @@
     </div>
   </div>
 
-  <!-- Doctor Smart Report Printable Modal -->
+  <!-- Doctor Printable Report Modal -->
   <div id="print-report-modal" class="hidden fixed inset-0 z-[100] bg-slate-950/60 backdrop-blur-sm p-3 sm:p-6 overflow-y-auto">
     <div class="glass-card max-w-3xl mx-auto p-5 sm:p-8 space-y-5">
       <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200/70 dark:border-amber-500/20 pb-4 no-print">
@@ -299,11 +286,11 @@
   <!-- Main Container -->
   <div class="max-w-5xl mx-auto px-3.5 sm:px-6 pt-4 space-y-5">
 
-    <!-- Top Header & Night Mode Switcher -->
+    <!-- Header -->
     <header class="flex items-center justify-between gap-3 no-print">
-      <div class="flex items-center gap-2.5">
-        <button type="button" onclick="openWelcomeHub()" class="w-11 h-11 rakan-logo-badge p-1 border border-slate-200/80 cursor-pointer shrink-0" title="الشاشة الترحيبية">
-          <img src="./logo.png" alt="شعار راكان" class="rakan-logo-img w-full h-full object-contain rounded-full" />
+      <div class="flex items-center gap-3">
+        <button type="button" onclick="openWelcomeHub()" class="w-12 h-12 rakan-logo-frame cursor-pointer shrink-0" title="الشاشة الترحيبية">
+          <img src="" alt="شعار راكان" class="rakan-logo-img" />
         </button>
         <div>
           <button type="button" onclick="openWelcomeHub()" class="text-xs font-extrabold tracking-wide text-sky-700 dark:text-amber-300 block text-right hover:underline">
@@ -318,9 +305,6 @@
       </div>
 
       <div class="flex items-center gap-2 flex-wrap justify-end">
-        <button id="pwa-install-btn" type="button" onclick="triggerPWAInstall()" class="hidden clay-btn px-3 py-2 text-xs font-extrabold bg-emerald-600 text-white">
-          📲 تثبيت التطبيق
-        </button>
         <button type="button" onclick="openWelcomeHub()" class="clay-btn px-3 py-2 text-xs font-extrabold bg-white/80 dark:bg-amber-950/80 border border-white/80 dark:border-amber-500/25">
           🏠 التطبيقات
         </button>
@@ -335,14 +319,14 @@
     </header>
 
     <!-- ========================================================= -->
-    <!-- WELCOME SCREEN & ICON-BASED STANDALONE APPS LAUNCHER      -->
+    <!-- WELCOME HUB & DAILY MOTHER MESSAGE + STANDALONE APPS      -->
     <!-- ========================================================= -->
     <section id="tab-welcome" class="tab-panel space-y-5">
       <div class="glass-card p-6 sm:p-8 space-y-6">
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-slate-200/70 dark:border-amber-500/20 pb-5">
           <div class="flex items-center gap-4">
-            <div class="w-20 h-20 sm:w-24 sm:h-24 rakan-logo-badge p-1.5 border border-slate-200/90 shrink-0">
-              <img src="./logo.png" alt="شعار تطبيق راكان" class="rakan-logo-img w-full h-full object-contain rounded-full" />
+            <div class="w-20 h-20 sm:w-24 sm:h-24 rakan-logo-frame shrink-0">
+              <img src="" alt="شعار تطبيق راكان" class="rakan-logo-img" />
             </div>
             <div class="space-y-1">
               <span class="inline-block px-3 py-1 rounded-full text-xs font-extrabold bg-sky-500/15 dark:bg-amber-500/20 text-sky-800 dark:text-amber-200">
@@ -360,11 +344,32 @@
           </div>
         </div>
 
+        <!-- Daily Educational Message for Mother -->
+        <div class="p-4 sm:p-5 rounded-3xl bg-gradient-to-l from-sky-500/12 via-emerald-500/10 to-amber-500/12 dark:from-amber-500/15 dark:via-amber-600/10 dark:to-amber-400/10 border border-white/85 dark:border-amber-500/20 space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="text-lg">💡</span>
+              <span class="text-xs sm:text-sm font-black text-sky-900 dark:text-amber-200">رسالة اليوم للأم</span>
+              <span id="daily-tip-tag" class="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-white/80 dark:bg-amber-950/70">رعاية يومية</span>
+            </div>
+            <span id="daily-tip-date" class="text-[11px] font-bold opacity-75"></span>
+          </div>
+          <h3 id="daily-tip-title" class="text-sm sm:text-base font-black"></h3>
+          <p id="daily-tip-body" class="text-xs sm:text-sm leading-relaxed opacity-90"></p>
+        </div>
+
+        <!-- Standalone Mini-Apps Grid -->
         <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4 sm:gap-5 pt-1">
           <button type="button" onclick="launchStandaloneApp('hub')" class="app-launcher-btn clay-btn p-4 bg-white/75 dark:bg-amber-950/45 border border-white/90 dark:border-amber-500/20 flex flex-col items-center justify-center text-center gap-2.5">
             <div class="app-icon-tile bg-sky-500/15 dark:bg-amber-400/15">🍼</div>
             <span class="text-xs sm:text-sm font-black leading-snug">الشاشة الرئيسية</span>
             <span class="text-[10px] font-bold opacity-70">الرضعات والعمر والروتين</span>
+          </button>
+
+          <button type="button" onclick="launchStandaloneApp('app-age')" class="app-launcher-btn clay-btn p-4 bg-white/75 dark:bg-amber-950/45 border border-white/90 dark:border-amber-500/20 flex flex-col items-center justify-center text-center gap-2.5">
+            <div class="app-icon-tile bg-cyan-500/15 dark:bg-amber-400/15">🧮</div>
+            <span class="text-xs sm:text-sm font-black leading-snug">حاسبة العمر</span>
+            <span class="text-[10px] font-bold opacity-70">حساب دقيق لأي تاريخ</span>
           </button>
 
           <button type="button" onclick="launchStandaloneApp('app-labs')" class="app-launcher-btn clay-btn p-4 bg-white/75 dark:bg-amber-950/45 border border-white/90 dark:border-amber-500/20 flex flex-col items-center justify-center text-center gap-2.5">
@@ -397,7 +402,7 @@
             <span class="text-[10px] font-bold opacity-70">الزيارات والمتابعة</span>
           </button>
 
-          <button type="button" onclick="launchStandaloneApp('app-dosage')" class="app-launcher-btn clay-btn p-4 bg-white/75 dark:bg-amber-950/45 border border-white/90 dark:border-amber-500/20 flex flex-col items-center justify-center text-center gap-2.5 col-span-2 sm:col-span-1">
+          <button type="button" onclick="launchStandaloneApp('app-dosage')" class="app-launcher-btn clay-btn p-4 bg-white/75 dark:bg-amber-950/45 border border-white/90 dark:border-amber-500/20 flex flex-col items-center justify-center text-center gap-2.5">
             <div class="app-icon-tile bg-violet-500/15 dark:bg-amber-400/15">💊</div>
             <span class="text-xs sm:text-sm font-black leading-snug">AI الجرعات والأدوية</span>
             <span class="text-[10px] font-bold opacity-70">سحب مل وسجل وأمان</span>
@@ -406,12 +411,14 @@
       </div>
     </section>
 
-    <!-- 1. Fixed Baby Identity Card + Live Age Ticker -->
+    <!-- ========================================================= -->
+    <!-- BABY IDENTITY CARD + LIVE AGE TICKER                      -->
+    <!-- ========================================================= -->
     <section id="baby-identity-card" class="glass-card p-5 sm:p-6 relative overflow-hidden">
       <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
         <div class="flex items-center gap-4">
-          <div class="w-16 h-16 sm:w-20 sm:h-20 rakan-logo-badge p-1.5 border border-white/90 shrink-0">
-            <img src="./logo.png" alt="شعار راكان" class="rakan-logo-img w-full h-full object-contain rounded-full" />
+          <div class="w-16 h-16 sm:w-20 sm:h-20 rakan-logo-frame shrink-0">
+            <img src="" alt="شعار راكان" class="rakan-logo-img" />
           </div>
           <div class="space-y-1">
             <div class="flex flex-wrap items-center gap-2">
@@ -429,7 +436,6 @@
           </div>
         </div>
 
-        <!-- Live Age Ticker -->
         <div class="bg-white/60 dark:bg-amber-950/45 border border-white/80 dark:border-amber-500/20 rounded-2xl p-3.5 sm:px-5">
           <div class="flex items-center justify-between gap-2 mb-2">
             <span class="text-[11px] font-extrabold opacity-75">⏳ عدّاد عمر راكان الحي</span>
@@ -458,7 +464,95 @@
     </section>
 
     <!-- ========================================================= -->
-    <!-- TAB 1: SMART HUB (Rings, Next Feed Timer, Timeline)      -->
+    <!-- STANDALONE AGE CALCULATOR MINI-APP                        -->
+    <!-- ========================================================= -->
+    <section id="tab-age" class="tab-panel hidden space-y-5">
+      <div class="glass-card p-5 sm:p-6 space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200/70 dark:border-amber-500/20 pb-4">
+          <div>
+            <h2 class="text-lg sm:text-xl font-black">🧮 حاسبة عمر راكان الذكية</h2>
+            <p class="text-xs opacity-75 font-semibold">اختر أي تاريخ ماضٍ أو قادم لمعرفة كم سيصبح عمر راكان بدقة</p>
+          </div>
+          <span class="px-3 py-1 rounded-full text-xs font-extrabold bg-cyan-500/15 dark:bg-amber-500/20 text-cyan-900 dark:text-amber-200">
+            الميلاد: ٢٨ أكتوبر ٢٠٢٦
+          </span>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 items-end">
+          <div class="p-4 rounded-2xl bg-white/65 dark:bg-amber-950/35 border border-white/80 dark:border-amber-500/15 space-y-2">
+            <label for="age-app-date-input" class="block text-xs font-black">اختر التاريخ المطلوب حساب العمر فيه:</label>
+            <input id="age-app-date-input" type="date" onchange="onAgeAppDateChange(this.value)" class="w-full rounded-xl px-3.5 py-2.5 text-sm font-extrabold bg-white/90 dark:bg-amber-950/85 border border-slate-200 dark:border-amber-500/25 outline-none" />
+          </div>
+
+          <div class="p-4 rounded-2xl bg-white/65 dark:bg-amber-950/35 border border-white/80 dark:border-amber-500/15 space-y-2">
+            <div class="text-xs font-black opacity-80">قفزات سريعة من اليوم:</div>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" onclick="setAgeAppOffsetMonths(0)" class="clay-btn px-3 py-1.5 text-xs font-extrabold bg-sky-600 text-white">اليوم</button>
+              <button type="button" onclick="setAgeAppOffsetMonths(1)" class="clay-btn px-3 py-1.5 text-xs font-extrabold bg-white/85 dark:bg-amber-900/50">+١ شهر</button>
+              <button type="button" onclick="setAgeAppOffsetMonths(3)" class="clay-btn px-3 py-1.5 text-xs font-extrabold bg-white/85 dark:bg-amber-900/50">+٣ أشهر</button>
+              <button type="button" onclick="setAgeAppOffsetMonths(6)" class="clay-btn px-3 py-1.5 text-xs font-extrabold bg-white/85 dark:bg-amber-900/50">+٦ أشهر</button>
+              <button type="button" onclick="setAgeAppOffsetMonths(12)" class="clay-btn px-3 py-1.5 text-xs font-extrabold bg-white/85 dark:bg-amber-900/50">+١ سنة</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="p-5 rounded-3xl bg-gradient-to-l from-cyan-500/12 via-sky-500/10 to-emerald-500/12 dark:from-amber-500/15 dark:to-amber-600/10 border border-white/85 dark:border-amber-500/20 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span id="age-app-selected-label" class="text-xs sm:text-sm font-black text-sky-900 dark:text-amber-200"></span>
+            <span id="age-app-relative-pill" class="text-xs font-extrabold px-3 py-1 rounded-full bg-white/85 dark:bg-amber-950/75"></span>
+          </div>
+
+          <div id="age-app-headline" class="text-base sm:text-xl font-black"></div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
+            <div class="p-3 rounded-2xl bg-white/80 dark:bg-amber-950/50">
+              <div id="age-app-years" class="text-xl sm:text-2xl font-black text-sky-700 dark:text-amber-300">0</div>
+              <div class="text-[11px] font-bold opacity-75">سنوات</div>
+            </div>
+            <div class="p-3 rounded-2xl bg-white/80 dark:bg-amber-950/50">
+              <div id="age-app-months" class="text-xl sm:text-2xl font-black text-emerald-700 dark:text-amber-200">0</div>
+              <div class="text-[11px] font-bold opacity-75">أشهر إضافية</div>
+            </div>
+            <div class="p-3 rounded-2xl bg-white/80 dark:bg-amber-950/50">
+              <div id="age-app-weeks" class="text-xl sm:text-2xl font-black text-amber-700 dark:text-amber-300">0</div>
+              <div class="text-[11px] font-bold opacity-75">أسابيع</div>
+            </div>
+            <div class="p-3 rounded-2xl bg-white/80 dark:bg-amber-950/50">
+              <div id="age-app-days" class="text-xl sm:text-2xl font-black text-indigo-700 dark:text-amber-200">0</div>
+              <div class="text-[11px] font-bold opacity-75">أيام</div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs font-bold">
+            <div class="p-3 rounded-2xl bg-white/70 dark:bg-amber-950/40">
+              <span class="opacity-70">إجمالي الأشهر:</span>
+              <strong id="age-app-total-months" class="mr-1">0 شهر</strong>
+            </div>
+            <div class="p-3 rounded-2xl bg-white/70 dark:bg-amber-950/40">
+              <span class="opacity-70">إجمالي الأسابيع:</span>
+              <strong id="age-app-total-weeks" class="mr-1">0 أسبوع</strong>
+            </div>
+            <div class="p-3 rounded-2xl bg-white/70 dark:bg-amber-950/40">
+              <span class="opacity-70">إجمالي الأيام:</span>
+              <strong id="age-app-total-days" class="mr-1">0 يوم</strong>
+            </div>
+          </div>
+
+          <div class="p-3.5 rounded-2xl bg-white/75 dark:bg-amber-950/45 text-xs font-bold">
+            <span class="opacity-75">🌱 المرحلة التطورية المتوقعة في هذا التاريخ:</span>
+            <span id="age-app-milestone" class="font-black text-emerald-800 dark:text-amber-200 mr-1"></span>
+          </div>
+        </div>
+
+        <div class="space-y-2.5">
+          <h3 class="text-sm font-black">📌 محطات عمرية قادمة لراكان (اضغط لعرض التاريخ)</h3>
+          <div id="age-app-milestones-list" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- SMART HUB: RINGS, NEXT FEED TIMER & TIMELINE              -->
     <!-- ========================================================= -->
     <section id="tab-hub" class="tab-panel hidden space-y-5">
       <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
@@ -560,7 +654,7 @@
     </section>
 
     <!-- ========================================================= -->
-    <!-- TAB 2: QUICK LOGS (Feeding, Diapers, Sleep & White Noise) -->
+    <!-- QUICK LOGS: FEEDING, DIAPERS, SLEEP & SOOTHING SOUNDS     -->
     <!-- ========================================================= -->
     <section id="tab-logs" class="tab-panel hidden space-y-5">
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
@@ -743,7 +837,7 @@
     </section>
 
     <!-- ========================================================= -->
-    <!-- TAB 3: GROWTH TRACKER (Chart.js + Birth Comparison)       -->
+    <!-- GROWTH TRACKER                                            -->
     <!-- ========================================================= -->
     <section id="tab-growth" class="tab-panel hidden space-y-5">
       <div class="glass-card p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
@@ -798,7 +892,7 @@
     </section>
 
     <!-- ========================================================= -->
-    <!-- TAB 4: HEALTH, VACCINES, AI LABS & MEDICAL Q&A            -->
+    <!-- HEALTH, LABS, MEDICAL Q&A & VACCINES                      -->
     <!-- ========================================================= -->
     <section id="tab-health" class="tab-panel hidden space-y-5">
       <div id="health-tools-row" class="grid grid-cols-1 lg:grid-cols-2 gap-4">
@@ -958,7 +1052,7 @@
     </section>
 
     <!-- ========================================================= -->
-    <!-- TAB 5: MILESTONES & MEMORIES                               -->
+    <!-- MILESTONES & MEMORIES                                     -->
     <!-- ========================================================= -->
     <section id="tab-milestones" class="tab-panel hidden space-y-5">
       <div class="glass-card p-5 space-y-4">
@@ -967,17 +1061,28 @@
             <h3 class="text-base sm:text-lg font-extrabold">🌟 ذكريات ومراحل راكان التطورية</h3>
             <p class="text-xs opacity-75">أضف صورة مضغوطة محلياً وتاريخ الإنجاز لكل ذكرى مميزة</p>
           </div>
-          <button type="button" onclick="addCustomMilestone()" class="clay-btn px-3.5 py-2 text-xs font-extrabold bg-sky-600 text-white">
+          <button type="button" onclick="toggleMilestoneForm()" class="clay-btn px-3.5 py-2 text-xs font-extrabold bg-sky-600 text-white">
             + ذكرى جديدة
           </button>
         </div>
+
+        <form id="new-milestone-form" onsubmit="addCustomMilestone(event)" class="hidden p-4 rounded-2xl bg-white/70 dark:bg-amber-950/40 border border-white/85 dark:border-amber-500/20 grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
+          <div class="sm:col-span-2">
+            <label for="new-milestone-title" class="block text-xs font-bold mb-1">عنوان الذكرى أو الإنجاز</label>
+            <input id="new-milestone-title" type="text" required placeholder="مثال: أول جلوس مستقل أو أول سفرة" class="w-full rounded-xl px-3 py-2 text-xs font-bold bg-white/90 dark:bg-amber-950/85 border border-slate-200 dark:border-amber-500/25 outline-none" />
+          </div>
+          <div class="flex gap-2">
+            <button type="submit" class="clay-btn flex-1 py-2 px-3 text-xs font-black bg-emerald-600 text-white">حفظ الذكرى</button>
+            <button type="button" onclick="toggleMilestoneForm(false)" class="clay-btn py-2 px-3 text-xs font-bold bg-slate-200 dark:bg-amber-900/60">إلغاء</button>
+          </div>
+        </form>
 
         <div id="milestones-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
       </div>
     </section>
 
     <!-- ========================================================= -->
-    <!-- TAB 7: HEALTH APPOINTMENTS MINI-APP                        -->
+    <!-- HEALTH APPOINTMENTS                                       -->
     <!-- ========================================================= -->
     <section id="tab-appointments" class="tab-panel hidden space-y-5">
       <div class="glass-card p-5 space-y-2">
@@ -1029,7 +1134,7 @@
     </section>
 
     <!-- ========================================================= -->
-    <!-- TAB 8: AI DOSAGE & MEDICATION CALCULATOR MINI-APP         -->
+    <!-- AI DOSAGE & MEDICATION CALCULATOR                         -->
     <!-- ========================================================= -->
     <section id="tab-dosage" class="tab-panel hidden space-y-5">
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -1156,7 +1261,7 @@
     </section>
 
     <!-- ========================================================= -->
-    <!-- TAB 6: SETTINGS, DOCTOR CARD, AI KEY & BACKUP             -->
+    <!-- SETTINGS, DOCTOR CARD, AI KEY & BACKUP                   -->
     <!-- ========================================================= -->
     <section id="tab-settings" class="tab-panel hidden space-y-5">
       <div class="glass-card p-5 space-y-3.5">
@@ -1188,7 +1293,7 @@
           </span>
         </div>
         <p class="text-xs opacity-75">
-          عند استضافة التطبيق على GitHub Pages، أدخل مفتاح Gemini API الخاص بك لتفعيل قارئ التحاليل والأسئلة الطبية.
+          أدخل مفتاح Gemini API الخاص بك لتفعيل قارئ التحاليل والأسئلة الطبية واستشارات الجرعات.
         </p>
         <div class="flex flex-col sm:flex-row gap-2.5">
           <input id="gemini-api-key-input" type="password" placeholder="AIzaSy..." class="flex-1 rounded-xl px-3 py-2 text-xs font-mono font-bold bg-white/85 dark:bg-amber-950/80 border border-slate-200 dark:border-amber-500/25 outline-none" />
@@ -1224,6 +1329,9 @@
     <button type="button" onclick="launchStandaloneApp('hub')" data-nav="hub" class="nav-pill px-3 py-2 rounded-2xl text-xs font-bold hover:bg-white/60 dark:hover:bg-amber-900/40 flex items-center gap-1 shrink-0">
       <span>🍼</span><span>الرئيسية</span>
     </button>
+    <button type="button" onclick="launchStandaloneApp('app-age')" data-nav="app-age" class="nav-pill px-3 py-2 rounded-2xl text-xs font-bold hover:bg-white/60 dark:hover:bg-amber-900/40 flex items-center gap-1 shrink-0">
+      <span>🧮</span><span>العمر</span>
+    </button>
     <button type="button" onclick="launchStandaloneApp('app-labs')" data-nav="app-labs" class="nav-pill px-3 py-2 rounded-2xl text-xs font-bold hover:bg-white/60 dark:hover:bg-amber-900/40 flex items-center gap-1 shrink-0">
       <span>🔬</span><span>التحاليل</span>
     </button>
@@ -1246,85 +1354,130 @@
 
   <script>
     // =========================================================================
-    // Embedded Vector Calligraphy Logo Fallback + Dynamic PWA Icons Generator
+    // Rakan Logo Renderer (Dark Rounded Badge + Gold Circle + 'R' + 'راكان')
     // =========================================================================
-    const RAKAN_FALLBACK_SVG_DATA_URL =
-      'data:image/svg+xml;utf8,' +
-      encodeURIComponent(
-        `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-          <circle cx="256" cy="256" r="244" fill="#ffffff"/>
-          <text x="256" y="295" text-anchor="middle" font-family="Cairo, Tajawal, sans-serif" font-weight="900" font-size="148" fill="#0f172a">راكان</text>
-        </svg>`
+    function generateRakanLogoDataUrl() {
+      const size = 512;
+      const canvas = document.createElement('canvas');
+      canvas.width = size;
+      canvas.height = size;
+      const ctx = canvas.getContext('2d');
+
+      const bgGrad = ctx.createRadialGradient(size * 0.5, size * 0.35, 30, size * 0.5, size * 0.5, size * 0.72);
+      bgGrad.addColorStop(0, '#27241d');
+      bgGrad.addColorStop(0.55, '#151821');
+      bgGrad.addColorStop(1, '#0a0c12');
+      ctx.fillStyle = bgGrad;
+      ctx.fillRect(0, 0, size, size);
+
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.14)';
+      ctx.lineWidth = 4;
+      const pad = 26;
+      const r = 92;
+      ctx.beginPath();
+      ctx.roundRect(pad, pad, size - pad * 2, size - pad * 2, r);
+      ctx.stroke();
+
+      const centerX = size * 0.5;
+      const circleY = size * 0.36;
+      const circleRadius = 112;
+
+      const goldGrad = ctx.createLinearGradient(
+        centerX - circleRadius,
+        circleY - circleRadius,
+        centerX + circleRadius,
+        circleY + circleRadius
       );
+      goldGrad.addColorStop(0, '#fcd34d');
+      goldGrad.addColorStop(0.5, '#f59e0b');
+      goldGrad.addColorStop(1, '#d97706');
 
-    function setupRakanLogoAndPWAIcons() {
-      const imgs = document.querySelectorAll('.rakan-logo-img');
-      imgs.forEach((img) => {
-        img.addEventListener('error', function onErr() {
-          img.removeEventListener('error', onErr);
-          img.src = RAKAN_FALLBACK_SVG_DATA_URL;
-        });
-      });
+      ctx.fillStyle = 'rgba(245, 158, 11, 0.08)';
+      ctx.beginPath();
+      ctx.arc(centerX, circleY, circleRadius, 0, Math.PI * 2);
+      ctx.fill();
 
-      const loader = new Image();
-      loader.onload = () => {
-        try {
-          const canvas = document.createElement('canvas');
-          canvas.width = 512;
-          canvas.height = 512;
-          const ctx = canvas.getContext('2d');
-          ctx.fillStyle = '#ffffff';
-          ctx.fillRect(0, 0, 512, 512);
-          ctx.drawImage(loader, 24, 24, 464, 464);
-          const pngUrl = canvas.toDataURL('image/png');
-          const fav = document.getElementById('favicon-link');
-          const apple = document.getElementById('apple-icon-link');
-          if (fav) fav.href = pngUrl;
-          if (apple) apple.href = pngUrl;
-        } catch (_) {}
-      };
-      loader.src = './logo.png';
+      ctx.strokeStyle = goldGrad;
+      ctx.lineWidth = 11;
+      ctx.beginPath();
+      ctx.arc(centerX, circleY, circleRadius, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.fillStyle = goldGrad;
+      ctx.font = '900 132px system-ui, -apple-system, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('R', centerX, circleY + 5);
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '900 84px "Cairo", "Tajawal", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('راكان', centerX, size * 0.74);
+
+      return canvas.toDataURL('image/png');
     }
 
-    // =========================================================================
-    // PWA Service Worker & Install Prompt
-    // =========================================================================
-    let deferredInstallPrompt = null;
-
-    window.addEventListener('beforeinstallprompt', (e) => {
-      e.preventDefault();
-      deferredInstallPrompt = e;
-      const installBtn = document.getElementById('pwa-install-btn');
-      if (installBtn) installBtn.classList.remove('hidden');
-    });
-
-    async function triggerPWAInstall() {
-      if (!deferredInstallPrompt) return;
-      deferredInstallPrompt.prompt();
-      const { outcome } = await deferredInstallPrompt.userChoice;
-      if (outcome === 'accepted') {
-        showToast('تم تثبيت تطبيق راكان على جهازك', '📲');
+    function applyRakanLogoEverywhere() {
+      try {
+        const logoUrl = generateRakanLogoDataUrl();
+        document.querySelectorAll('.rakan-logo-img').forEach((img) => {
+          img.src = logoUrl;
+        });
+        const fav = document.getElementById('favicon-link');
+        const apple = document.getElementById('apple-icon-link');
+        if (fav) fav.href = logoUrl;
+        if (apple) apple.href = logoUrl;
+      } catch (err) {
+        console.error('Logo generation error:', err);
       }
-      deferredInstallPrompt = null;
-      const installBtn = document.getElementById('pwa-install-btn');
-      if (installBtn) installBtn.classList.add('hidden');
-    }
-
-    if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js').catch((err) => {
-          console.warn('Service worker registration skipped:', err);
-        });
-      });
     }
 
     // =========================================================================
-    // Constants, State & LocalStorage Persistence (With Auto-Save & Drafts)
+    // Constants, Daily Mother Tips & State Persistence
     // =========================================================================
-    const STORAGE_KEY = 'rakan_tracker_state_v6';
+    const STORAGE_KEY = 'rakan_tracker_state_v7';
     const GEMINI_KEY_STORAGE = 'rakan_gemini_api_key';
     const BIRTH_TIMESTAMP = new Date('2026-10-28T12:36:00+03:00').getTime();
     const BIRTH_WEIGHT_KG = 2.9;
+
+    const DAILY_MOTHER_TIPS = [
+      {
+        tag: 'التواصل والهدوء',
+        title: 'نبرة صوتك هي أكثر ما يطمئن راكان',
+        body: 'حتى في الشهور الأولى، يميز الرضيع نبرات صوت أمه الهادئة. التحدث معه بنبرة لطيفة أثناء تغيير الحفاض أو الرضاعة يعزز شعوره بالأمان ويدعم نموه اللغوي المبكر.'
+      },
+      {
+        tag: 'الرضاعة والهضم',
+        title: 'التجشؤ اللطيف يريح البطن ويقلل الغازات',
+        body: 'خذي وقتاً هادئاً لمساعدة راكان على التجشؤ بين الرضعات أو بعدها مع إبقائه بوضع شبه مائل لعدة دقائق؛ فذلك يقلل التجشؤ المتكرر ويجعل نومه أكثر راحة.'
+      },
+      {
+        tag: 'سلامة النوم',
+        title: 'بيئة نوم آمنة وبسيطة في كل قيلولة',
+        body: 'احرصي على أن ينام راكان على ظهره فوق مرتبة ثابتة ومسطحة دون وسائد أو ألعاب أو أغطية فضفاضة داخل السرير، مع درجة حرارة غرفة معتدلة ومريحة.'
+      },
+      {
+        tag: 'العناية بالبشرة',
+        title: 'تجفيف طيات الجلد جيداً بعد الاستحمام',
+        body: 'بشرة الرضيع حساسة جداً؛ جففي جسم راكان بلطف بالتربيت لا بالفرك، واهتمي بتجفيف منطقة الحفاض وطيات الرقبة والفخذين قبل وضع المرطب أو الحفاض الجديد.'
+      },
+      {
+        tag: 'الوقت على البطن',
+        title: 'دقائق قصيرة ويقظة على البطن تقوي عضلاته',
+        body: 'خصصي فترات قصيرة أثناء استيقاظ راكان وتحت مراقبتك المباشرة لوضعه على بطنه؛ فهذا يساعد على تقوية عضلات الرقبة والكتفين والظهر تدريجياً.'
+      },
+      {
+        tag: 'الترطيب والترقب',
+        title: 'راقبي مؤشرات الشبع والترطيب اليومي',
+        body: 'تُعدّ الحفاضات المبللة المنتظمة وهدوء الطفل بعد الرضعة من أبرز المؤشرات العملية على كفاية التغذية والترطيب، مع متابعة أي تغير غير معتاد مع الطبيب.'
+      },
+      {
+        tag: 'رعاية الأم',
+        title: 'راحتك جزء أساسي من رعاية راكان',
+        body: 'التعافي والراحة وشرب الماء وتناول وجبات مغذية ليست رفاهية؛ كلما حصلت الأم على فترات راحة ولو قصيرة، ازدادت قدرتها على احتواء طفلها بهدوء وطمأنينة.'
+      }
+    ];
 
     const SAUDI_VACCINES = [
       { id: 'v_birth', ageLabel: 'عند الولادة (Birth)', months: 0, vaccines: ['الكبدي ب (HepB)', 'السل (BCG)'] },
@@ -1372,6 +1525,7 @@
           toolType: 'syringe'
         },
         drafts: {
+          smartAgeDate: '',
           stoolTexture: 'طبيعي',
           stoolColor: 'أصفر خردلي',
           diaperNote: '',
@@ -1394,8 +1548,8 @@
       try {
         const raw =
           localStorage.getItem(STORAGE_KEY) ||
-          localStorage.getItem('rakan_tracker_state_v5') ||
-          localStorage.getItem('rakan_tracker_state_v4');
+          localStorage.getItem('rakan_tracker_state_v6') ||
+          localStorage.getItem('rakan_tracker_state_v5');
         if (!raw) return createDefaultState();
         const parsed = JSON.parse(raw);
         const def = createDefaultState();
@@ -1417,7 +1571,7 @@
           celebratedMonths: Array.isArray(parsed.celebratedMonths) ? parsed.celebratedMonths : []
         };
       } catch (err) {
-        console.error('Failed to load state:', err);
+        console.error('State load fallback:', err);
         return createDefaultState();
       }
     }
@@ -1438,7 +1592,7 @@
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
         flashAutoSaveIndicator();
       } catch (err) {
-        console.error('Failed to save state:', err);
+        console.error('State save error:', err);
         showToast('تنبيه: المساحة المحلية ممتلئة جزئياً', '⚠️');
       }
     }
@@ -1464,6 +1618,7 @@
     let audioCtx = null;
     let activeSoundType = null;
     let soundNodes = [];
+    let soundIntervals = [];
     let soundAutoStopTimeout = null;
     let soundAutoStopInterval = null;
     let soundRemainingSec = 0;
@@ -1471,7 +1626,7 @@
     const charts = { weight: null, height: null, head: null };
 
     // =========================================================================
-    // UI Helpers: Toast, Haptics, Night Mode, Confetti
+    // Toast, Haptics, Night Mode & Confetti
     // =========================================================================
     let toastTimeout = null;
     function showToast(message, icon = '✨') {
@@ -1563,23 +1718,89 @@
     }
 
     // =========================================================================
-    // Live Age Ticker & Month Milestone Celebration
+    // Daily Educational Tip for Mother
     // =========================================================================
+    function renderDailyMotherTip() {
+      const now = new Date();
+      const startOfYear = new Date(now.getFullYear(), 0, 0);
+      const dayOfYear = Math.floor((now - startOfYear) / (1000 * 60 * 60 * 24));
+      const tip = DAILY_MOTHER_TIPS[dayOfYear % DAILY_MOTHER_TIPS.length];
+
+      const tagEl = document.getElementById('daily-tip-tag');
+      const dateEl = document.getElementById('daily-tip-date');
+      const titleEl = document.getElementById('daily-tip-title');
+      const bodyEl = document.getElementById('daily-tip-body');
+
+      if (tagEl) tagEl.textContent = tip.tag;
+      if (dateEl) {
+        dateEl.textContent = now.toLocaleDateString('ar-SA', {
+          weekday: 'long',
+          year: 'numeric',
+          month: 'long',
+          day: 'numeric'
+        });
+      }
+      if (titleEl) titleEl.textContent = tip.title;
+      if (bodyEl) bodyEl.textContent = tip.body;
+    }
+
+    // =========================================================================
+    // Age Calculations & Smart Age Calculator Mini-App
+    // =========================================================================
+    function computeCalendarDiffParts(fromTs, toTs) {
+      const start = new Date(fromTs);
+      const end = new Date(toTs);
+      if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime()) || end < start) {
+        return { years: 0, months: 0, totalMonths: 0, weeks: 0, days: 0, totalDays: 0, diffMs: 0 };
+      }
+
+      const diffMs = end.getTime() - start.getTime();
+      const totalDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
+
+      let years = end.getFullYear() - start.getFullYear();
+      let months = end.getMonth() - start.getMonth();
+      let dayDelta = end.getDate() - start.getDate();
+
+      if (dayDelta < 0) {
+        months -= 1;
+        const prevMonthDays = new Date(end.getFullYear(), end.getMonth(), 0).getDate();
+        dayDelta += prevMonthDays;
+      }
+      if (months < 0) {
+        years -= 1;
+        months += 12;
+      }
+
+      const totalMonths = Math.max(0, years * 12 + months);
+      const weeks = Math.floor(dayDelta / 7);
+      const days = dayDelta % 7;
+
+      return {
+        years: Math.max(0, years),
+        months: Math.max(0, months),
+        totalMonths,
+        weeks,
+        days,
+        totalDays,
+        diffMs
+      };
+    }
+
     function computeRakanAgeParts(nowTs = Date.now()) {
       const diffMs = Math.max(0, nowTs - BIRTH_TIMESTAMP);
       const totalSeconds = Math.floor(diffMs / 1000);
       const totalMinutes = Math.floor(totalSeconds / 60);
       const totalHours = Math.floor(totalMinutes / 60);
-      const totalDays = Math.floor(totalHours / 24);
+      const cal = computeCalendarDiffParts(BIRTH_TIMESTAMP, nowTs);
 
-      const months = Math.floor(totalDays / 30.4375);
-      const remDaysAfterMonths = Math.max(0, Math.floor(totalDays - months * 30.4375));
-      const weeks = Math.floor(remDaysAfterMonths / 7);
-      const days = remDaysAfterMonths % 7;
-      const hours = totalHours % 24;
-      const seconds = totalSeconds % 60;
-
-      return { months, weeks, days, hours, seconds, totalDays };
+      return {
+        months: cal.totalMonths,
+        weeks: cal.weeks,
+        days: cal.days,
+        hours: totalHours % 24,
+        seconds: totalSeconds % 60,
+        totalDays: cal.totalDays
+      };
     }
 
     function getRakanAgeSummaryText() {
@@ -1610,11 +1831,124 @@
           launchConfetti();
           showToast(`🎉 مبارك! أتم راكان ${p.months} شهر اليوم`, '🎉');
         }
+      } else if (badge) {
+        badge.classList.add('hidden');
+      }
+    }
+
+    function getExpectedMilestoneForMonths(totalMonths) {
+      if (totalMonths < 1) return 'حديث الولادة • التكيف والرضاعة والدفء';
+      if (totalMonths < 2) return 'الشهر الأول • بداية الابتسامة الاجتماعية ومتابعة الوجوه';
+      if (totalMonths < 4) return '٢–٣ أشهر • تثبيت الرأس والمناغاة والاستجابة للأصوات';
+      if (totalMonths < 6) return '٤–٥ أشهر • الانقلاب والوصول للألعاب والضحك';
+      if (totalMonths < 9) return '٦–٨ أشهر • الجلوس بدعم ثم مستقل وبداية إدخال الطعام';
+      if (totalMonths < 12) return '٩–١١ شهر • الحبو أو الحركة والوقوف بدعم والإشارة';
+      if (totalMonths < 24) return '١–٢ سنة • المشي والكلمات الأولى وتطور التفاعل';
+      return 'سنتان فأكثر • تطور اللغة واللعب التخيلي والاستقلالية';
+    }
+
+    function onAgeAppDateChange(val) {
+      if (!val) return;
+      if (!state.drafts) state.drafts = createDefaultState().drafts;
+      state.drafts.smartAgeDate = val;
+      saveState();
+      renderAgeCalculatorApp(val);
+    }
+
+    function setAgeAppOffsetMonths(monthsToAdd) {
+      const base = new Date();
+      base.setMonth(base.getMonth() + monthsToAdd);
+      const iso = base.toISOString().slice(0, 10);
+      onAgeAppDateChange(iso);
+      haptic(12);
+    }
+
+    function renderAgeCalculatorApp(targetDateStr) {
+      const dateInp = document.getElementById('age-app-date-input');
+      const todayIso = new Date().toISOString().slice(0, 10);
+      const chosenStr = targetDateStr || (state.drafts && state.drafts.smartAgeDate) || todayIso;
+      if (dateInp && dateInp.value !== chosenStr) {
+        dateInp.value = chosenStr;
+      }
+
+      const targetDate = new Date(`${chosenStr}T12:36:00+03:00`);
+      const selLabel = document.getElementById('age-app-selected-label');
+      const relPill = document.getElementById('age-app-relative-pill');
+      const headline = document.getElementById('age-app-headline');
+      const msEl = document.getElementById('age-app-milestone');
+
+      if (Number.isNaN(targetDate.getTime())) return;
+
+      const formattedDate = targetDate.toLocaleDateString('ar-SA', {
+        weekday: 'long',
+        year: 'numeric',
+        month: 'long',
+        day: 'numeric'
+      });
+      if (selLabel) selLabel.textContent = `التاريخ المختار: ${formattedDate}`;
+
+      const nowStartOfDay = new Date();
+      nowStartOfDay.setHours(0, 0, 0, 0);
+      const targetStartOfDay = new Date(targetDate.getFullYear(), targetDate.getMonth(), targetDate.getDate());
+      const diffDaysFromToday = Math.round((targetStartOfDay.getTime() - nowStartOfDay.getTime()) / (1000 * 60 * 60 * 24));
+
+      if (relPill) {
+        if (diffDaysFromToday === 0) relPill.textContent = 'اليوم';
+        else if (diffDaysFromToday > 0) relPill.textContent = `بعد ${diffDaysFromToday} يوم من اليوم`;
+        else relPill.textContent = `قبل ${Math.abs(diffDaysFromToday)} يوم من اليوم`;
+      }
+
+      if (targetDate.getTime() < BIRTH_TIMESTAMP) {
+        if (headline) headline.textContent = 'هذا التاريخ يسبق تاريخ ميلاد راكان (٢٨ أكتوبر ٢٠٢٦).';
+        ['age-app-years', 'age-app-months', 'age-app-weeks', 'age-app-days'].forEach((id) => {
+          const el = document.getElementById(id);
+          if (el) el.textContent = '0';
+        });
+        document.getElementById('age-app-total-months').textContent = '0 شهر';
+        document.getElementById('age-app-total-weeks').textContent = '0 أسبوع';
+        document.getElementById('age-app-total-days').textContent = '0 يوم';
+        if (msEl) msEl.textContent = 'قبل الميلاد';
+      } else {
+        const cal = computeCalendarDiffParts(BIRTH_TIMESTAMP, targetDate.getTime());
+        const totalWeeks = Math.floor(cal.totalDays / 7);
+
+        if (headline) {
+          headline.textContent = `في هذا التاريخ سيصبح عمر راكان: ${cal.totalMonths} شهر (${cal.years} سنة و${cal.months} شهر)، و${cal.weeks} أسبوع و${cal.days} يوم`;
+        }
+        document.getElementById('age-app-years').textContent = String(cal.years);
+        document.getElementById('age-app-months').textContent = String(cal.months);
+        document.getElementById('age-app-weeks').textContent = String(cal.weeks);
+        document.getElementById('age-app-days').textContent = String(cal.days);
+
+        document.getElementById('age-app-total-months').textContent = `${cal.totalMonths} شهر`;
+        document.getElementById('age-app-total-weeks').textContent = `${totalWeeks} أسبوع`;
+        document.getElementById('age-app-total-days').textContent = `${cal.totalDays} يوم`;
+        if (msEl) msEl.textContent = getExpectedMilestoneForMonths(cal.totalMonths);
+      }
+
+      const listEl = document.getElementById('age-app-milestones-list');
+      if (listEl) {
+        const checkpoints = [1, 2, 4, 6, 9, 12, 18, 24];
+        listEl.innerHTML = checkpoints
+          .map((m) => {
+            const d = new Date(BIRTH_TIMESTAMP);
+            d.setMonth(d.getMonth() + m);
+            const iso = d.toISOString().slice(0, 10);
+            const arDate = d.toLocaleDateString('ar-SA', { year: 'numeric', month: 'short', day: 'numeric' });
+            const lbl = m === 12 ? 'سنة كاملة (١٢ شهر)' : m === 24 ? 'سنتان (٢٤ شهر)' : `${m} أشهر`;
+            return `
+              <button type="button" onclick="onAgeAppDateChange('${iso}')" class="p-3 rounded-2xl bg-white/70 dark:bg-amber-950/40 border border-white/80 dark:border-amber-500/15 text-right hover:bg-white/90 transition">
+                <div class="text-xs font-black">${lbl}</div>
+                <div class="text-[11px] opacity-75 font-bold mt-0.5">${arDate}</div>
+              </button>
+            `;
+          })
+          .join('');
       }
     }
 
     // =========================================================================
-    // Navigation & Standalone Mini-Apps (Zero Tab Overlap)
+    // Navigation & Standalone Mini-Apps
     // =========================================================================
     function applyStandaloneAppScope(mode) {
       const idCard = document.getElementById('baby-identity-card');
@@ -1658,45 +1992,57 @@
       }
     }
 
-    function openWelcomeHub() {
-      document.querySelectorAll('.tab-panel').forEach((panel) => {
-        panel.classList.toggle('hidden', panel.id !== 'tab-welcome');
-      });
-      applyStandaloneAppScope('welcome');
+    function setActiveNavPill(navKey) {
       document.querySelectorAll('.nav-pill').forEach((btn) => {
-        const active = btn.getAttribute('data-nav') === 'welcome';
+        const active = btn.getAttribute('data-nav') === navKey;
         btn.classList.toggle('bg-sky-600', active);
         btn.classList.toggle('text-white', active);
         btn.classList.toggle('font-black', active);
         btn.classList.toggle('font-bold', !active);
       });
+    }
+
+    function openWelcomeHub() {
+      renderDailyMotherTip();
+      document.querySelectorAll('.tab-panel').forEach((panel) => {
+        panel.classList.toggle('hidden', panel.id !== 'tab-welcome');
+      });
+      applyStandaloneAppScope('welcome');
+      setActiveNavPill('welcome');
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     function launchStandaloneApp(appKey) {
-      if (appKey === 'app-labs') {
+      if (appKey === 'app-age') {
+        switchTab('age');
+        setActiveNavPill('app-age');
+        renderAgeCalculatorApp();
+      } else if (appKey === 'app-labs') {
         switchTab('health');
         applyStandaloneAppScope('app-labs');
+        setActiveNavPill('app-labs');
         renderLabArchive();
       } else if (appKey === 'app-qa') {
         switchTab('health');
         applyStandaloneAppScope('app-qa');
+        setActiveNavPill('app-qa');
         renderMedicalQAArchive();
       } else if (appKey === 'app-vaccines') {
         switchTab('health');
         applyStandaloneAppScope('app-vaccines');
+        setActiveNavPill('app-vaccines');
         renderVaccinesList();
       } else if (appKey === 'app-milestones') {
         switchTab('milestones');
-        applyStandaloneAppScope('app-milestones');
+        setActiveNavPill('app-milestones');
         renderMilestones();
       } else if (appKey === 'app-appointments') {
         switchTab('appointments');
-        applyStandaloneAppScope('app-appointments');
+        setActiveNavPill('app-appointments');
         renderAppointments();
       } else if (appKey === 'app-dosage') {
         switchTab('dosage');
-        applyStandaloneAppScope('app-dosage');
+        setActiveNavPill('app-dosage');
         calculateMedicationDose();
         renderMedicationsLog();
       } else {
@@ -1709,13 +2055,7 @@
           panel.classList.toggle('hidden', !show);
         });
         applyStandaloneAppScope('hub');
-        document.querySelectorAll('.nav-pill').forEach((btn) => {
-          const active = btn.getAttribute('data-nav') === 'hub';
-          btn.classList.toggle('bg-sky-600', active);
-          btn.classList.toggle('text-white', active);
-          btn.classList.toggle('font-black', active);
-          btn.classList.toggle('font-bold', !active);
-        });
+        setActiveNavPill('hub');
         renderHubAndTimeline();
         renderGrowthCharts();
         renderVitaminDStatus();
@@ -1731,16 +2071,11 @@
         panel.classList.toggle('hidden', panel.id !== `tab-${tabId}`);
       });
       applyStandaloneAppScope(tabId);
+      setActiveNavPill(tabId);
 
-      document.querySelectorAll('.nav-pill').forEach((btn) => {
-        const active = btn.getAttribute('data-nav') === tabId;
-        btn.classList.toggle('bg-sky-600', active);
-        btn.classList.toggle('text-white', active);
-        btn.classList.toggle('font-black', active);
-        btn.classList.toggle('font-bold', !active);
-      });
-
-      if (tabId === 'growth') {
+      if (tabId === 'age') {
+        renderAgeCalculatorApp();
+      } else if (tabId === 'growth') {
         renderGrowthCharts();
       } else if (tabId === 'health') {
         renderVaccinesList();
@@ -1777,7 +2112,7 @@
     }
 
     // =========================================================================
-    // Hub Rings, Next Feed Countdown, Hydration & Visual Timeline
+    // Hub Rings, Next Feed Timer & Visual Timeline
     // =========================================================================
     function isSameDay(tsA, tsB = Date.now()) {
       const a = new Date(tsA);
@@ -1887,14 +2222,12 @@
           } else if (ev.type === 'diaper') {
             icon = '🧷';
             title = `حفاض ${escapeHtml(ev.kind || 'مبلل')}`;
-            const details = [ev.texture, ev.color, ev.note].filter(Boolean).map(escapeHtml).join(' • ');
-            meta = details;
+            meta = [ev.texture, ev.color, ev.note].filter(Boolean).map(escapeHtml).join(' • ');
           } else if (ev.type === 'sleep') {
             icon = '😴';
             const mins = Math.max(1, Math.round((ev.durationSec || 0) / 60));
-            const hrsText = mins >= 60 ? `${(mins / 60).toFixed(1)} ساعة` : `${mins} دقيقة`;
             title = 'جلسة نوم';
-            meta = hrsText;
+            meta = mins >= 60 ? `${(mins / 60).toFixed(1)} ساعة` : `${mins} دقيقة`;
           }
 
           return `
@@ -1908,7 +2241,7 @@
               </div>
               <div class="flex items-center gap-2 shrink-0">
                 <span class="text-xs font-mono font-extrabold px-2.5 py-1 rounded-xl bg-white/80 dark:bg-amber-900/45">${timeStr}</span>
-                <button type="button" onclick="deleteTimelineEvent('${ev.id}')" class="text-xs font-extrabold text-rose-600 dark:text-rose-400 hover:underline px-1.5 py-1" title="حذف السجل">
+                <button type="button" onclick="deleteTimelineEvent('${ev.id}')" class="text-xs font-extrabold text-rose-600 dark:text-rose-400 hover:underline px-1.5 py-1">
                   حذف
                 </button>
               </div>
@@ -1939,8 +2272,7 @@
       }
 
       const intervalMs = 3 * 60 * 60 * 1000;
-      const lastFeedTs = feedEvents[0].timestamp;
-      const nextFeedTs = lastFeedTs + intervalMs;
+      const nextFeedTs = feedEvents[0].timestamp + intervalMs;
       const remainingMs = nextFeedTs - Date.now();
 
       if (remainingMs > 0) {
@@ -1964,7 +2296,7 @@
     }
 
     // =========================================================================
-    // Quick Logs: Feeding, Diapers, Sleep & Web Audio White Noise
+    // Quick Logs & Soothing Sound Generator
     // =========================================================================
     function updateFormula(val) {
       state.formula = val;
@@ -2013,9 +2345,7 @@
       if (!t) return;
       t.running = !t.running;
       const btn = document.getElementById(`breast-${side}-btn`);
-      if (btn) {
-        btn.textContent = t.running ? 'إيقاف' : 'ابدأ';
-      }
+      if (btn) btn.textContent = t.running ? 'إيقاف' : 'ابدأ';
       haptic(15);
     }
 
@@ -2193,6 +2523,11 @@
     }
 
     function stopSoothingSound() {
+      soundIntervals.forEach((id) => {
+        try { clearInterval(id); } catch (_) {}
+      });
+      soundIntervals = [];
+
       soundNodes.forEach((node) => {
         try {
           if (typeof node.stop === 'function') node.stop();
@@ -2293,13 +2628,13 @@
             osc.stop(now + offset + 0.16);
           });
         }, 900);
-        soundNodes.push({ stop: () => clearInterval(pulseInterval) });
+        soundIntervals.push(pulseInterval);
         showToast('تشغيل صوت نبض القلب المهدئ', '💓');
       }
     }
 
     // =========================================================================
-    // Growth Curves (Chart.js) & Weight Pride Comparison
+    // Growth Curves (Chart.js)
     // =========================================================================
     function addGrowthEntry(event) {
       event.preventDefault();
@@ -2356,9 +2691,7 @@
         const canvas = document.getElementById(canvasId);
         if (!canvas) return;
         const ctx = canvas.getContext('2d');
-        if (charts[key]) {
-          charts[key].destroy();
-        }
+        if (charts[key]) charts[key].destroy();
         charts[key] = new Chart(ctx, {
           type: 'line',
           data: {
@@ -2556,7 +2889,7 @@
         if (phEl) phEl.classList.add('hidden');
         showToast('تم تجهيز صورة التحليل', '📷');
       } catch (err) {
-        console.error('Lab image compression failed:', err);
+        console.error('Lab image compression error:', err);
         showToast('تعذر قراءة الصورة، جرّب صورة أخرى', '⚠️');
       } finally {
         event.target.value = '';
@@ -3057,15 +3390,31 @@
     // =========================================================================
     // Milestones & Memories
     // =========================================================================
-    function addCustomMilestone() {
-      const title = prompt('اكتب عنوان الذكرى أو المرحلة التطورية لراكان:');
-      if (!title || !title.trim()) return;
+    function toggleMilestoneForm(forceState) {
+      const form = document.getElementById('new-milestone-form');
+      const input = document.getElementById('new-milestone-title');
+      if (!form) return;
+      const shouldShow = typeof forceState === 'boolean' ? forceState : form.classList.contains('hidden');
+      form.classList.toggle('hidden', !shouldShow);
+      if (shouldShow && input) input.focus();
+    }
+
+    function addCustomMilestone(event) {
+      if (event) event.preventDefault();
+      const input = document.getElementById('new-milestone-title');
+      const title = (input?.value || '').trim();
+      if (!title) {
+        showToast('اكتب عنوان الذكرى أولاً', '🌟');
+        return;
+      }
       state.milestones.push({
         id: `ms_${Date.now()}`,
-        title: title.trim(),
+        title,
         date: new Date().toISOString().slice(0, 10),
         photo: ''
       });
+      if (input) input.value = '';
+      toggleMilestoneForm(false);
       saveState();
       haptic(20);
       renderMilestones();
@@ -3130,7 +3479,7 @@
     }
 
     // =========================================================================
-    // Health Appointments Mini-App
+    // Health Appointments
     // =========================================================================
     function addAppointment(event) {
       event.preventDefault();
@@ -3264,7 +3613,7 @@
     }
 
     // =========================================================================
-    // AI Dosage & Medication Calculator Mini-App
+    // AI Dosage & Medication Calculator
     // =========================================================================
     function getLatestWeightKg() {
       const sortedGrowth = [...state.growth].sort((a, b) => a.date.localeCompare(b.date));
@@ -3571,7 +3920,7 @@
     }
 
     // =========================================================================
-    // Settings, Doctor Card, Smart Doctor Report & JSON Backup/Restore
+    // Settings, Doctor Report & JSON Backup/Restore
     // =========================================================================
     function syncDoctorInputs() {
       document.getElementById('doc-name').value = state.doctor.name || '';
@@ -3796,7 +4145,9 @@
 
     function renderAll() {
       applyNightMode();
+      renderDailyMotherTip();
       updateLiveAge();
+      renderAgeCalculatorApp();
       syncSleepUI();
       renderHubAndTimeline();
       renderVitaminDStatus();
@@ -3814,7 +4165,7 @@
     }
 
     window.addEventListener('DOMContentLoaded', () => {
-      setupRakanLogoAndPWAIcons();
+      applyRakanLogoEverywhere();
       restoreInputsFromState();
       renderAll();
       openWelcomeHub();
@@ -3824,6 +4175,9 @@
         syncSleepUI();
         updateNextFeedCountdown();
         updateDosageSafetyTimer();
+        if (state.nightMode === 'auto') {
+          applyNightMode();
+        }
 
         ['left', 'right'].forEach((side) => {
           const t = breastTimers[side];
