@@ -3,19 +3,22 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#0f172a" />
+  <meta name="theme-color" content="#13141c" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="راكان" />
   <title>راكان — متابعة الصحة والنمو والروتين</title>
 
+  <!-- Dynamic App Icons -->
   <link id="favicon-link" rel="icon" type="image/png" href="" />
   <link id="apple-icon-link" rel="apple-touch-icon" href="" />
 
+  <!-- Arabic Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
 
+  <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
@@ -30,6 +33,7 @@
     };
   </script>
 
+  <!-- Chart.js for Growth Curves -->
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
 
   <style>
@@ -37,8 +41,8 @@
       --bg-a: #e0f2fe;
       --bg-b: #f0fdf4;
       --bg-c: #fefce8;
-      --card: rgba(255, 255, 255, 0.78);
-      --border: rgba(255, 255, 255, 0.92);
+      --card: rgba(255, 255, 255, 0.84);
+      --border: rgba(255, 255, 255, 0.94);
       --ink: #0f172a;
       --muted: #475569;
     }
@@ -47,8 +51,8 @@
       --bg-a: #120b06;
       --bg-b: #1c1108;
       --bg-c: #0d0805;
-      --card: rgba(34, 20, 10, 0.82);
-      --border: rgba(251, 191, 36, 0.24);
+      --card: rgba(34, 20, 10, 0.86);
+      --border: rgba(251, 191, 36, 0.25);
       --ink: #fef3c7;
       --muted: #fcd34d;
     }
@@ -109,24 +113,6 @@
       cursor: not-allowed;
     }
 
-    .app-icon-tile {
-      width: 66px;
-      height: 66px;
-      border-radius: 22px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 28px;
-      box-shadow:
-        0 10px 20px -6px rgba(15, 23, 42, 0.15),
-        inset 0 2px 4px rgba(255, 255, 255, 0.7);
-      transition: transform 0.18s ease;
-    }
-
-    .app-launcher-btn:hover .app-icon-tile {
-      transform: scale(1.06) rotate(-2deg);
-    }
-
     .rakan-logo-frame {
       background: #0b0e14;
       border-radius: 24px;
@@ -173,7 +159,7 @@
     }
 
     .floating-dock {
-      background: rgba(255, 255, 255, 0.88);
+      background: rgba(255, 255, 255, 0.92);
       backdrop-filter: blur(22px);
       -webkit-backdrop-filter: blur(22px);
       border: 1px solid rgba(255, 255, 255, 0.95);
@@ -181,7 +167,7 @@
     }
 
     html.dark .floating-dock {
-      background: rgba(30, 17, 8, 0.92);
+      background: rgba(30, 17, 8, 0.95);
       border-color: rgba(251, 191, 36, 0.25);
       box-shadow: 0 14px 36px -8px rgba(0, 0, 0, 0.78);
     }
@@ -190,7 +176,7 @@
       position: fixed;
       top: 18px;
       left: 50%;
-      transform: translateX(-50%) translateY(-140%);
+      transform: translateX(-50%) translateY(-150%);
       z-index: 120;
       transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
       max-width: 92vw;
@@ -203,6 +189,70 @@
     @keyframes confettiFall {
       0% { transform: translateY(-20px) rotate(0deg); opacity: 1; }
       100% { transform: translateY(100vh) rotate(540deg); opacity: 0; }
+    }
+
+    @keyframes babyFloat {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-6px) rotate(1.1deg); }
+    }
+
+    @keyframes babyWave {
+      0%, 100% { transform: rotate(0deg); }
+      50% { transform: rotate(-9deg); }
+    }
+
+    @keyframes babyKick {
+      0%, 100% { transform: rotate(0deg); }
+      50% { transform: rotate(6deg); }
+    }
+
+    @keyframes babyBlink {
+      0%, 92%, 100% { transform: scaleY(1); }
+      95% { transform: scaleY(0.1); }
+    }
+
+    @keyframes babyBreathe {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.028); }
+    }
+
+    @keyframes babyHeadTilt {
+      0%, 100% { transform: rotate(0deg); }
+      50% { transform: rotate(-2.5deg); }
+    }
+
+    .baby-stage-float {
+      animation: babyFloat 3.6s ease-in-out infinite;
+    }
+
+    .baby-arm-wave {
+      transform-box: fill-box;
+      transform-origin: 50% 85%;
+      animation: babyWave 2.4s ease-in-out infinite;
+    }
+
+    .baby-leg-kick {
+      transform-box: fill-box;
+      transform-origin: 50% 15%;
+      animation: babyKick 2.8s ease-in-out infinite;
+    }
+
+    .baby-eye-blink {
+      transform-box: fill-box;
+      transform-origin: 50% 50%;
+      animation: babyBlink 4.2s ease-in-out infinite;
+    }
+
+    .baby-chest-breathe {
+      transform-box: fill-box;
+      transform-origin: 50% 60%;
+      animation: babyBreathe 3.2s ease-in-out infinite;
+    }
+
+    .baby-head-tilt {
+      transform-box: fill-box;
+      transform-origin: 50% 85%;
+      animation: babyHeadTilt 4s ease-in-out infinite;
     }
 
     .confetti-piece {
@@ -319,94 +369,203 @@
     </header>
 
     <!-- ========================================================= -->
-    <!-- WELCOME HUB & DAILY MOTHER MESSAGE + STANDALONE APPS      -->
+    <!-- WELCOME HUB & INTEGRATED MINI-APPS + INTERACTIVE BABY      -->
     <!-- ========================================================= -->
-    <section id="tab-welcome" class="tab-panel space-y-5">
-      <div class="glass-card p-6 sm:p-8 space-y-6">
-        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-slate-200/70 dark:border-amber-500/20 pb-5">
-          <div class="flex items-center gap-4">
-            <div class="w-20 h-20 sm:w-24 sm:h-24 rakan-logo-frame shrink-0">
-              <img src="" alt="شعار تطبيق راكان" class="rakan-logo-img" />
-            </div>
-            <div class="space-y-1">
-              <span class="inline-block px-3 py-1 rounded-full text-xs font-extrabold bg-sky-500/15 dark:bg-amber-500/20 text-sky-800 dark:text-amber-200">
-                أهلاً بك في عالم راكان
+    <section id="tab-welcome" class="tab-panel space-y-4">
+      <div class="glass-card rounded-[34px] overflow-hidden relative">
+        <div class="pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 w-[135%] h-64 rounded-b-[100%] bg-gradient-to-b from-sky-400/20 via-emerald-300/10 to-transparent dark:from-amber-500/20 dark:via-amber-700/10 dark:to-transparent"></div>
+
+        <div class="relative z-10 p-5 sm:p-7 space-y-6">
+          <!-- Top Profile & Calendar Row -->
+          <div class="flex items-center justify-between gap-3">
+            <button type="button" onclick="launchStandaloneApp('app-age')" class="flex items-center gap-3 text-right group">
+              <div class="w-11 h-11 rounded-full bg-white/80 dark:bg-amber-950/75 border border-sky-500/30 dark:border-amber-400/35 flex items-center justify-center text-xl shadow-sm group-hover:scale-105 transition">
+                🦁
+              </div>
+              <div>
+                <div class="text-sm sm:text-base font-black leading-tight">راكان</div>
+                <div id="hero-actual-age-sub" class="text-xs font-bold text-sky-700 dark:text-amber-300">4 أسابيع</div>
+              </div>
+            </button>
+
+            <button type="button" onclick="launchStandaloneApp('app-appointments')" class="clay-btn px-3.5 py-2 rounded-2xl bg-white/80 dark:bg-amber-950/75 border border-white/90 dark:border-amber-500/25 flex items-center gap-2 text-xs sm:text-sm font-extrabold transition">
+              <span>📅</span>
+              <span>التقويم</span>
+            </button>
+          </div>
+
+          <!-- Interactive Age-Adaptive Realistic Baby Illustration -->
+          <div class="flex flex-col items-center justify-center pt-1">
+            <div onclick="triggerBabyInteractiveReaction()" role="button" tabindex="0" title="اضغط للتفاعل مع راكان" class="relative w-48 h-48 sm:w-56 sm:h-56 flex items-center justify-center cursor-pointer select-none group">
+              <div id="baby-stage-glow" class="absolute inset-3 rounded-full bg-sky-400/25 dark:bg-amber-400/20 blur-2xl group-hover:bg-sky-400/35 dark:group-hover:bg-amber-400/30 transition"></div>
+              <div id="baby-interactive-svg" class="baby-stage-float w-full h-full flex items-center justify-center transition-transform duration-300 group-active:scale-95"></div>
+              <span id="baby-reaction-bubble" class="opacity-0 scale-75 transition-all duration-300 absolute -top-1 right-1 px-3 py-1 rounded-full bg-sky-600 dark:bg-amber-400 text-white dark:text-amber-950 text-[11px] font-black shadow-lg">
+                يبتسم لك! 💕
               </span>
-              <h2 class="text-2xl sm:text-3xl font-black">تطبيقات راكان</h2>
-              <p class="text-xs sm:text-sm opacity-75 font-semibold">
-                اختر أيقونة التطبيق للانتقال مباشرة إلى القسم المطلوب
-              </p>
+            </div>
+            <span id="baby-stage-badge" class="mt-1 px-3.5 py-1 rounded-full text-[11px] font-extrabold bg-white/75 dark:bg-amber-950/65 text-sky-900 dark:text-amber-200 border border-white/90 dark:border-amber-500/25">
+              مرحلة التكيف والاستكشاف
+            </span>
+          </div>
+
+          <!-- Week Selector & Date Range -->
+          <div class="text-center space-y-2.5">
+            <div id="hero-week-daterange" class="text-xs sm:text-sm font-bold opacity-75">
+              25 نوفمبر - 1 ديسمبر
+            </div>
+
+            <div class="flex items-center justify-between max-w-sm mx-auto px-2">
+              <button type="button" onclick="stepHeroWeek(1)" class="flex items-center gap-1 text-sm sm:text-base font-extrabold text-sky-700 dark:text-amber-300 hover:opacity-80 transition px-2 py-1 rounded-xl">
+                <span>‹</span>
+                <span id="hero-next-week-num">6</span>
+              </button>
+
+              <div class="flex items-center gap-2">
+                <h2 class="text-2xl sm:text-3xl font-black tracking-tight">
+                  الأسبوع <span id="hero-current-week-num">5</span>
+                </h2>
+                <button type="button" id="hero-back-today-btn" onclick="resetHeroToCurrentWeek()" class="hidden px-2 py-0.5 rounded-full text-[10px] font-black bg-sky-500/15 dark:bg-amber-400/20 text-sky-800 dark:text-amber-200 border border-sky-500/25 dark:border-amber-400/30">
+                  الحالي
+                </button>
+              </div>
+
+              <button type="button" onclick="stepHeroWeek(-1)" id="hero-prev-week-btn" class="flex items-center gap-1 text-sm sm:text-base font-extrabold text-sky-700 dark:text-amber-300 hover:opacity-80 transition px-2 py-1 rounded-xl">
+                <span id="hero-prev-week-num">4</span>
+                <span>›</span>
+              </button>
+            </div>
+
+            <!-- Period Pill Badge -->
+            <div class="flex justify-center pt-0.5">
+              <span id="hero-period-pill" class="px-5 py-1.5 rounded-full text-xs sm:text-sm font-extrabold bg-white/75 dark:bg-amber-950/65 text-sky-900 dark:text-amber-200 border border-white/90 dark:border-amber-500/25">
+                فترة هادئة ومستقرة
+              </span>
             </div>
           </div>
-          <div class="p-3.5 rounded-2xl bg-white/70 dark:bg-amber-950/45 border border-white/80 dark:border-amber-500/20 text-xs font-bold shrink-0">
-            <div>الاسم: <strong>راكان</strong> • فصيلة الدم: <strong>A+</strong></div>
-            <div class="opacity-75 mt-0.5">الميلاد: ٢٨ أكتوبر ٢٠٢٦، ١٢:٣٦ ظهراً</div>
-          </div>
-        </div>
 
-        <!-- Daily Educational Message for Mother -->
-        <div class="p-4 sm:p-5 rounded-3xl bg-gradient-to-l from-sky-500/12 via-emerald-500/10 to-amber-500/12 dark:from-amber-500/15 dark:via-amber-600/10 dark:to-amber-400/10 border border-white/85 dark:border-amber-500/20 space-y-2.5">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div class="flex items-center gap-2">
-              <span class="text-lg">💡</span>
-              <span class="text-xs sm:text-sm font-black text-sky-900 dark:text-amber-200">رسالة اليوم للأم</span>
-              <span id="daily-tip-tag" class="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-white/80 dark:bg-amber-950/70">رعاية يومية</span>
+          <!-- Integrated Standalone Mini-Apps Grid -->
+          <div class="space-y-3 pt-1">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm sm:text-base font-black">تطبيقات راكان الذكية</h3>
+              <span class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-emerald-500/15 dark:bg-amber-400/15 text-emerald-800 dark:text-amber-200 border border-emerald-500/25 dark:border-amber-400/25">AI مدمج ✓</span>
             </div>
-            <span id="daily-tip-date" class="text-[11px] font-bold opacity-75"></span>
+
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3">
+              <button type="button" onclick="launchStandaloneApp('hub')" class="clay-btn p-3.5 rounded-3xl bg-white/75 hover:bg-white/95 dark:bg-amber-950/55 dark:hover:bg-amber-900/65 border border-white/90 dark:border-amber-500/20 flex flex-col items-center justify-center text-center gap-2 transition active:scale-95 group">
+                <div class="w-12 h-12 rounded-2xl bg-sky-500/15 dark:bg-amber-400/15 border border-sky-500/25 dark:border-amber-400/25 flex items-center justify-center text-2xl group-hover:scale-105 transition">🍼</div>
+                <div>
+                  <div class="text-xs sm:text-sm font-black leading-tight">لوحة المتابعة</div>
+                  <div class="text-[10px] font-bold opacity-70 mt-0.5">الرضعات والنمو والنوم</div>
+                </div>
+              </button>
+
+              <button type="button" onclick="launchStandaloneApp('app-age')" class="clay-btn p-3.5 rounded-3xl bg-white/75 hover:bg-white/95 dark:bg-amber-950/55 dark:hover:bg-amber-900/65 border border-white/90 dark:border-amber-500/20 flex flex-col items-center justify-center text-center gap-2 transition active:scale-95 group">
+                <div class="w-12 h-12 rounded-2xl bg-sky-500/15 dark:bg-amber-400/15 border border-sky-500/25 dark:border-amber-400/25 flex items-center justify-center text-2xl group-hover:scale-105 transition">🧮</div>
+                <div>
+                  <div class="text-xs sm:text-sm font-black leading-tight">حاسبة العمر</div>
+                  <div class="text-[10px] font-bold opacity-70 mt-0.5">حساب دقيق لأي تاريخ</div>
+                </div>
+              </button>
+
+              <button type="button" onclick="launchStandaloneApp('app-labs')" class="clay-btn p-3.5 rounded-3xl bg-white/75 hover:bg-white/95 dark:bg-amber-950/55 dark:hover:bg-amber-900/65 border border-white/90 dark:border-amber-500/20 flex flex-col items-center justify-center text-center gap-2 transition active:scale-95 group">
+                <div class="w-12 h-12 rounded-2xl bg-sky-500/15 dark:bg-amber-400/15 border border-sky-500/25 dark:border-amber-400/25 flex items-center justify-center text-2xl group-hover:scale-105 transition">🔬</div>
+                <div>
+                  <div class="text-xs sm:text-sm font-black leading-tight">التحاليل والـ AI</div>
+                  <div class="text-[10px] font-bold opacity-70 mt-0.5">تصوير وتحليل فوري</div>
+                </div>
+              </button>
+
+              <button type="button" onclick="launchStandaloneApp('app-qa')" class="clay-btn p-3.5 rounded-3xl bg-white/75 hover:bg-white/95 dark:bg-amber-950/55 dark:hover:bg-amber-900/65 border border-white/90 dark:border-amber-500/20 flex flex-col items-center justify-center text-center gap-2 transition active:scale-95 group">
+                <div class="w-12 h-12 rounded-2xl bg-sky-500/15 dark:bg-amber-400/15 border border-sky-500/25 dark:border-amber-400/25 flex items-center justify-center text-2xl group-hover:scale-105 transition">💬</div>
+                <div>
+                  <div class="text-xs sm:text-sm font-black leading-tight">الأسئلة الطبية</div>
+                  <div class="text-[10px] font-bold opacity-70 mt-0.5">استشارات فورية وأرشيف</div>
+                </div>
+              </button>
+
+              <button type="button" onclick="launchStandaloneApp('app-vaccines')" class="clay-btn p-3.5 rounded-3xl bg-white/75 hover:bg-white/95 dark:bg-amber-950/55 dark:hover:bg-amber-900/65 border border-white/90 dark:border-amber-500/20 flex flex-col items-center justify-center text-center gap-2 transition active:scale-95 group">
+                <div class="w-12 h-12 rounded-2xl bg-sky-500/15 dark:bg-amber-400/15 border border-sky-500/25 dark:border-amber-400/25 flex items-center justify-center text-2xl group-hover:scale-105 transition">💉</div>
+                <div>
+                  <div class="text-xs sm:text-sm font-black leading-tight">التطعيمات</div>
+                  <div class="text-[10px] font-bold opacity-70 mt-0.5">الجدول الوطني ومواعيده</div>
+                </div>
+              </button>
+
+              <button type="button" onclick="launchStandaloneApp('app-milestones')" class="clay-btn p-3.5 rounded-3xl bg-white/75 hover:bg-white/95 dark:bg-amber-950/55 dark:hover:bg-amber-900/65 border border-white/90 dark:border-amber-500/20 flex flex-col items-center justify-center text-center gap-2 transition active:scale-95 group">
+                <div class="w-12 h-12 rounded-2xl bg-sky-500/15 dark:bg-amber-400/15 border border-sky-500/25 dark:border-amber-400/25 flex items-center justify-center text-2xl group-hover:scale-105 transition">🌟</div>
+                <div>
+                  <div class="text-xs sm:text-sm font-black leading-tight">الذكريات والمايلستون</div>
+                  <div class="text-[10px] font-bold opacity-70 mt-0.5">المراحل والإنجازات</div>
+                </div>
+              </button>
+
+              <button type="button" onclick="launchStandaloneApp('app-appointments')" class="clay-btn p-3.5 rounded-3xl bg-white/75 hover:bg-white/95 dark:bg-amber-950/55 dark:hover:bg-amber-900/65 border border-white/90 dark:border-amber-500/20 flex flex-col items-center justify-center text-center gap-2 transition active:scale-95 group">
+                <div class="w-12 h-12 rounded-2xl bg-sky-500/15 dark:bg-amber-400/15 border border-sky-500/25 dark:border-amber-400/25 flex items-center justify-center text-2xl group-hover:scale-105 transition">📅</div>
+                <div>
+                  <div class="text-xs sm:text-sm font-black leading-tight">المواعيد الصحية</div>
+                  <div class="text-[10px] font-bold opacity-70 mt-0.5">الزيارات والمتابعة</div>
+                </div>
+              </button>
+
+              <button type="button" onclick="launchStandaloneApp('app-dosage')" class="clay-btn p-3.5 rounded-3xl bg-white/75 hover:bg-white/95 dark:bg-amber-950/55 dark:hover:bg-amber-900/65 border border-white/90 dark:border-amber-500/20 flex flex-col items-center justify-center text-center gap-2 transition active:scale-95 group">
+                <div class="w-12 h-12 rounded-2xl bg-sky-500/15 dark:bg-amber-400/15 border border-sky-500/25 dark:border-amber-400/25 flex items-center justify-center text-2xl group-hover:scale-105 transition">💊</div>
+                <div>
+                  <div class="text-xs sm:text-sm font-black leading-tight">AI الجرعات والأدوية</div>
+                  <div class="text-[10px] font-bold opacity-70 mt-0.5">سحب مل واستشارة AI</div>
+                </div>
+              </button>
+            </div>
           </div>
-          <h3 id="daily-tip-title" class="text-sm sm:text-base font-black"></h3>
-          <p id="daily-tip-body" class="text-xs sm:text-sm leading-relaxed opacity-90"></p>
-        </div>
 
-        <!-- Standalone Mini-Apps Grid -->
-        <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4 sm:gap-5 pt-1">
-          <button type="button" onclick="launchStandaloneApp('hub')" class="app-launcher-btn clay-btn p-4 bg-white/75 dark:bg-amber-950/45 border border-white/90 dark:border-amber-500/20 flex flex-col items-center justify-center text-center gap-2.5">
-            <div class="app-icon-tile bg-sky-500/15 dark:bg-amber-400/15">🍼</div>
-            <span class="text-xs sm:text-sm font-black leading-snug">الشاشة الرئيسية</span>
-            <span class="text-[10px] font-bold opacity-70">الرضعات والعمر والروتين</span>
-          </button>
+          <!-- This Week's Articles Horizontal Cards -->
+          <div class="space-y-3 pt-1">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm sm:text-base font-black">مقالات هذا الأسبوع</h3>
+              <span class="text-[11px] font-bold opacity-70">اضغط للقراءة</span>
+            </div>
 
-          <button type="button" onclick="launchStandaloneApp('app-age')" class="app-launcher-btn clay-btn p-4 bg-white/75 dark:bg-amber-950/45 border border-white/90 dark:border-amber-500/20 flex flex-col items-center justify-center text-center gap-2.5">
-            <div class="app-icon-tile bg-cyan-500/15 dark:bg-amber-400/15">🧮</div>
-            <span class="text-xs sm:text-sm font-black leading-snug">حاسبة العمر</span>
-            <span class="text-[10px] font-bold opacity-70">حساب دقيق لأي تاريخ</span>
-          </button>
+            <div id="hero-articles-row" class="grid grid-cols-3 gap-2.5 sm:gap-3.5"></div>
 
-          <button type="button" onclick="launchStandaloneApp('app-labs')" class="app-launcher-btn clay-btn p-4 bg-white/75 dark:bg-amber-950/45 border border-white/90 dark:border-amber-500/20 flex flex-col items-center justify-center text-center gap-2.5">
-            <div class="app-icon-tile bg-indigo-500/15 dark:bg-amber-400/15">🔬</div>
-            <span class="text-xs sm:text-sm font-black leading-snug">التحاليل والـ AI</span>
-            <span class="text-[10px] font-bold opacity-70">تصوير وتحليل وأرشيف</span>
-          </button>
+            <!-- Expanded Article Reader Drawer -->
+            <div id="hero-article-reader" class="hidden p-4 rounded-2xl bg-white/80 dark:bg-amber-950/65 border border-sky-500/30 dark:border-amber-400/30 space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <h4 id="hero-article-reader-title" class="text-xs sm:text-sm font-black text-sky-800 dark:text-amber-200"></h4>
+                <button type="button" onclick="closeHeroArticleReader()" class="text-xs font-extrabold opacity-70 hover:opacity-100 px-2 py-0.5">✕</button>
+              </div>
+              <p id="hero-article-reader-body" class="text-xs sm:text-sm leading-relaxed opacity-90"></p>
+            </div>
+          </div>
 
-          <button type="button" onclick="launchStandaloneApp('app-qa')" class="app-launcher-btn clay-btn p-4 bg-white/75 dark:bg-amber-950/45 border border-white/90 dark:border-amber-500/20 flex flex-col items-center justify-center text-center gap-2.5">
-            <div class="app-icon-tile bg-emerald-500/15 dark:bg-amber-400/15">💬</div>
-            <span class="text-xs sm:text-sm font-black leading-snug">الأسئلة الطبية</span>
-            <span class="text-[10px] font-bold opacity-70">استشارات وأرشيف صحي</span>
-          </button>
+          <!-- Segmented Switch: Information vs Exercises -->
+          <div class="space-y-3.5 pt-1">
+            <div class="grid grid-cols-2 p-1 rounded-full bg-white/65 dark:bg-amber-950/55 border border-white/85 dark:border-amber-500/20">
+              <button type="button" id="hero-seg-info" onclick="setHeroSegment('info')" class="py-2 rounded-full text-xs sm:text-sm font-black bg-sky-600 dark:bg-amber-500 text-white dark:text-amber-950 transition">
+                معلومات الأسبوع
+              </button>
+              <button type="button" id="hero-seg-exercises" onclick="setHeroSegment('exercises')" class="py-2 rounded-full text-xs sm:text-sm font-black opacity-75 hover:opacity-100 transition">
+                تمارين وأنشطة
+              </button>
+            </div>
 
-          <button type="button" onclick="launchStandaloneApp('app-vaccines')" class="app-launcher-btn clay-btn p-4 bg-white/75 dark:bg-amber-950/45 border border-white/90 dark:border-amber-500/20 flex flex-col items-center justify-center text-center gap-2.5">
-            <div class="app-icon-tile bg-amber-500/15 dark:bg-amber-400/15">💉</div>
-            <span class="text-xs sm:text-sm font-black leading-snug">التطعيمات</span>
-            <span class="text-[10px] font-bold opacity-70">الجدول الوطني ومواعيده</span>
-          </button>
+            <div class="p-4 rounded-2xl bg-white/70 dark:bg-amber-950/45 border border-white/85 dark:border-amber-500/20 text-center space-y-2">
+              <p id="hero-segment-headline" class="text-xs sm:text-sm font-bold leading-relaxed"></p>
+              <div id="hero-segment-bullets" class="text-right space-y-1.5 pt-1 text-xs opacity-85"></div>
+            </div>
+          </div>
 
-          <button type="button" onclick="launchStandaloneApp('app-milestones')" class="app-launcher-btn clay-btn p-4 bg-white/75 dark:bg-amber-950/45 border border-white/90 dark:border-amber-500/20 flex flex-col items-center justify-center text-center gap-2.5">
-            <div class="app-icon-tile bg-rose-500/15 dark:bg-amber-400/15">🌟</div>
-            <span class="text-xs sm:text-sm font-black leading-snug">الذكريات</span>
-            <span class="text-[10px] font-bold opacity-70">المراحل والإنجازات</span>
-          </button>
-
-          <button type="button" onclick="launchStandaloneApp('app-appointments')" class="app-launcher-btn clay-btn p-4 bg-white/75 dark:bg-amber-950/45 border border-white/90 dark:border-amber-500/20 flex flex-col items-center justify-center text-center gap-2.5">
-            <div class="app-icon-tile bg-teal-500/15 dark:bg-amber-400/15">📅</div>
-            <span class="text-xs sm:text-sm font-black leading-snug">المواعيد الصحية</span>
-            <span class="text-[10px] font-bold opacity-70">الزيارات والمتابعة</span>
-          </button>
-
-          <button type="button" onclick="launchStandaloneApp('app-dosage')" class="app-launcher-btn clay-btn p-4 bg-white/75 dark:bg-amber-950/45 border border-white/90 dark:border-amber-500/20 flex flex-col items-center justify-center text-center gap-2.5">
-            <div class="app-icon-tile bg-violet-500/15 dark:bg-amber-400/15">💊</div>
-            <span class="text-xs sm:text-sm font-black leading-snug">AI الجرعات والأدوية</span>
-            <span class="text-[10px] font-bold opacity-70">سحب مل وسجل وأمان</span>
-          </button>
+          <!-- Integrated Daily Educational Message for Mother -->
+          <div class="p-4 sm:p-5 rounded-3xl bg-white/75 dark:bg-amber-950/55 border border-white/90 dark:border-amber-500/20 space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="text-base">💡</span>
+                <span class="text-xs sm:text-sm font-black text-sky-800 dark:text-amber-200">رسالة اليوم للأم</span>
+                <span id="daily-tip-tag" class="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-sky-500/15 dark:bg-amber-400/15 text-sky-800 dark:text-amber-200">رعاية يومية</span>
+              </div>
+              <span id="daily-tip-date" class="text-[11px] font-bold opacity-70"></span>
+            </div>
+            <h3 id="daily-tip-title" class="text-xs sm:text-sm font-black"></h3>
+            <p id="daily-tip-body" class="text-xs leading-relaxed opacity-85"></p>
+          </div>
         </div>
       </div>
     </section>
@@ -414,7 +573,7 @@
     <!-- ========================================================= -->
     <!-- BABY IDENTITY CARD + LIVE AGE TICKER                      -->
     <!-- ========================================================= -->
-    <section id="baby-identity-card" class="glass-card p-5 sm:p-6 relative overflow-hidden">
+    <section id="baby-identity-card" class="hidden glass-card p-5 sm:p-6 relative overflow-hidden">
       <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
         <div class="flex items-center gap-4">
           <div class="w-16 h-16 sm:w-20 sm:h-20 rakan-logo-frame shrink-0">
@@ -934,10 +1093,10 @@
         <div id="lab-header-block" class="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h3 class="text-base sm:text-lg font-extrabold">🔬 قارئ التحاليل الطبية بالذكاء الاصطناعي</h3>
-            <p class="text-xs opacity-75">صوّر التحليل مباشرة أو اختر صورة من الجوال، واحصل على شرح مفصل وحفظ تلقائي في السجل الصحي</p>
+            <p class="text-xs opacity-75">صوّر التحليل مباشرة أو اختر صورة من الجوال، واحصل على شرح فوري وحفظ تلقائي في السجل الصحي</p>
           </div>
-          <span class="px-3 py-1 rounded-full text-xs font-extrabold bg-indigo-500/15 text-indigo-800 dark:bg-amber-500/20 dark:text-amber-200">
-            حفظ تلقائي محلي
+          <span class="px-3 py-1 rounded-full text-xs font-extrabold bg-emerald-500/15 text-emerald-800 dark:bg-amber-500/20 dark:text-amber-200">
+            ✨ يعمل مباشرة بدون إعداد
           </span>
         </div>
 
@@ -992,7 +1151,7 @@
             </div>
 
             <button id="analyze-lab-btn" type="button" onclick="analyzeAndSaveLabReport()" class="clay-btn w-full py-2.5 text-sm font-black bg-emerald-600 text-white">
-              ✨ تحليل وحفظ تلقائياً
+              ✨ تحليل فوري وحفظ تلقائياً
             </button>
           </div>
         </div>
@@ -1019,16 +1178,29 @@
         <div id="medical-qa-app-section" class="space-y-3 pt-4 border-t border-slate-200/70 dark:border-amber-500/15">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h4 class="text-sm sm:text-base font-extrabold">💬 أرشيف الأسئلة الطبية وسجل الحالة الصحية</h4>
-              <p class="text-xs opacity-70">ابحث في الأسئلة والإجابات الطبية السابقة وتُحفظ تلقائياً لتستفيد منها الأسئلة القادمة</p>
+              <h4 class="text-sm sm:text-base font-extrabold">💬 المساعد الطبي الذكي وأرشيف الاستشارات</h4>
+              <p class="text-xs opacity-70">اسأل أي سؤال صحي عن راكان وسيرد الذكاء الاصطناعي فوراً مع ربط الإجابة بسجله الصحي</p>
             </div>
             <input id="medical-qa-search" type="search" oninput="renderMedicalQAArchive()" placeholder="ابحث في الأسئلة والإجابات..." class="text-xs font-bold rounded-xl px-3 py-1.5 bg-white/85 dark:bg-amber-950/75 border border-slate-200 dark:border-amber-500/25 outline-none" />
           </div>
 
+          <!-- Quick Smart Suggestions -->
+          <div class="flex flex-wrap gap-1.5">
+            <button type="button" onclick="fillQuickMedicalPrompt('ما كمية الحليب المناسبة لراكان في عمره الحالي؟')" class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-sky-500/10 dark:bg-amber-500/10 text-sky-900 dark:text-amber-200 hover:bg-sky-500/20">
+              🍼 كمية الحليب المناسبة؟
+            </button>
+            <button type="button" onclick="fillQuickMedicalPrompt('كيف أخفف الغازات والمغص عند راكان بطريقة آمنة؟')" class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-sky-500/10 dark:bg-amber-500/10 text-sky-900 dark:text-amber-200 hover:bg-sky-500/20">
+              🌿 تخفيف الغازات والمغص
+            </button>
+            <button type="button" onclick="fillQuickMedicalPrompt('ما هي علامات الشبع والترطيب الجيد لراكان يومياً؟')" class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-sky-500/10 dark:bg-amber-500/10 text-sky-900 dark:text-amber-200 hover:bg-sky-500/20">
+              💧 علامات الشبع والترطيب
+            </button>
+          </div>
+
           <div class="p-3.5 rounded-2xl bg-white/60 dark:bg-amber-950/35 border border-white/80 dark:border-amber-500/15 flex flex-col sm:flex-row gap-2">
-            <input id="quick-medical-question-input" type="text" oninput="persistDraftField('medicalQuestion', this.value)" placeholder="اكتب سؤالاً صحياً جديداً عن راكان ليُجاب ويُحفظ في الأرشيف الصحي..." class="flex-1 px-3 py-2 rounded-xl text-xs font-bold bg-white/85 dark:bg-amber-950/75 border border-slate-200 dark:border-amber-500/20 outline-none" />
+            <input id="quick-medical-question-input" type="text" oninput="persistDraftField('medicalQuestion', this.value)" onkeydown="if(event.key==='Enter'){event.preventDefault();askAndSaveMedicalQuestion();}" placeholder="اكتب سؤالك الصحي عن راكان هنا..." class="flex-1 px-3 py-2 rounded-xl text-xs font-bold bg-white/85 dark:bg-amber-950/75 border border-slate-200 dark:border-amber-500/20 outline-none" />
             <button id="quick-medical-qa-btn" type="button" onclick="askAndSaveMedicalQuestion()" class="clay-btn px-4 py-2 text-xs font-extrabold bg-emerald-600 text-white shrink-0">
-              اسأل واحفظ في الأرشيف
+              ✨ اسأل الآن
             </button>
           </div>
 
@@ -1147,7 +1319,7 @@
           </div>
           <div class="flex items-center gap-2.5">
             <input id="dosage-weight-input" type="number" step="0.05" min="1" max="50" value="2.90" oninput="onDosageWeightInput()" class="w-32 rounded-xl px-3 py-2 text-lg font-black bg-white/85 dark:bg-amber-950/80 border border-slate-200 dark:border-amber-500/25 outline-none" />
-            <span class="text-xs font-extrabold opacity-80">كجم (يمكن كتابة الوزن أو تعديله مباشرة)</span>
+            <span class="text-xs font-extrabold opacity-80">كجم (يمكن تعديله مباشرة)</span>
           </div>
           <p class="text-xs opacity-75 font-bold">يُحدّث تلقائياً من أحدث قياس نمو، ويمكنك كتابة أي وزن يدوياً لحساب الجرعة فوراً.</p>
         </div>
@@ -1163,7 +1335,7 @@
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h3 class="text-base sm:text-lg font-extrabold">💊 حاسبة AI الجرعات والأدوية</h3>
-            <p class="text-xs opacity-75">اختر من قائمة أدوية أوسع، اكتب الوزن، واحسب كم مل بالسيرنج أو الغطاء مع فاصل الأمان</p>
+            <p class="text-xs opacity-75">اختر الدواء، عدّل الوزن إذا لزم، واحسب كم مل بالسيرنج أو الغطاء مع استشارة AI فورية</p>
           </div>
           <span class="px-3 py-1 rounded-full text-xs font-extrabold bg-violet-500/15 text-violet-800 dark:bg-amber-500/20 dark:text-amber-200">
             تنبيه استرشادي
@@ -1261,7 +1433,7 @@
     </section>
 
     <!-- ========================================================= -->
-    <!-- SETTINGS, DOCTOR CARD, AI KEY & BACKUP                   -->
+    <!-- SETTINGS, DOCTOR CARD & BACKUP                            -->
     <!-- ========================================================= -->
     <section id="tab-settings" class="tab-panel hidden space-y-5">
       <div class="glass-card p-5 space-y-3.5">
@@ -1285,22 +1457,16 @@
         </button>
       </div>
 
-      <div class="glass-card p-5 space-y-3.5">
+      <div class="glass-card p-5 space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
-          <h3 class="text-base sm:text-lg font-extrabold">🤖 إعداد الذكاء الاصطناعي (Gemini API Key)</h3>
-          <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-indigo-500/15 text-indigo-800 dark:bg-amber-500/20 dark:text-amber-200">
-            يُحفظ محلياً على جهازك فقط
+          <h3 class="text-base sm:text-lg font-extrabold">✨ حالة الذكاء الاصطناعي المدمج</h3>
+          <span class="px-3 py-1 rounded-full text-xs font-extrabold bg-emerald-500/15 text-emerald-800 dark:bg-emerald-500/20 dark:text-emerald-200">
+            نشط وتلقائي بالكامل ✓
           </span>
         </div>
-        <p class="text-xs opacity-75">
-          أدخل مفتاح Gemini API الخاص بك لتفعيل قارئ التحاليل والأسئلة الطبية واستشارات الجرعات.
+        <p class="text-xs opacity-80 leading-relaxed">
+          يعمل الذكاء الاصطناعي في التطبيق مباشرةً لقراءة صور التحاليل الطبية، والإجابة على الأسئلة الصحية، وتقديم إرشادات الجرعات دون الحاجة لإدخال أي مفتاح API يدوياً.
         </p>
-        <div class="flex flex-col sm:flex-row gap-2.5">
-          <input id="gemini-api-key-input" type="password" placeholder="AIzaSy..." class="flex-1 rounded-xl px-3 py-2 text-xs font-mono font-bold bg-white/85 dark:bg-amber-950/80 border border-slate-200 dark:border-amber-500/25 outline-none" />
-          <button type="button" onclick="saveGeminiApiKey()" class="clay-btn px-4 py-2 text-xs font-extrabold bg-indigo-600 text-white shrink-0">
-            حفظ المفتاح
-          </button>
-        </div>
       </div>
 
       <div class="glass-card p-5 space-y-4">
@@ -1354,7 +1520,7 @@
 
   <script>
     // =========================================================================
-    // Rakan Logo Renderer (Dark Rounded Badge + Gold Circle + 'R' + 'راكان')
+    // 1. Dynamic App Logo & Icons (Canvas Renderer)
     // =========================================================================
     function generateRakanLogoDataUrl() {
       const size = 512;
@@ -1434,10 +1600,9 @@
     }
 
     // =========================================================================
-    // Constants, Daily Mother Tips & State Persistence
+    // 2. Constants, Daily Tips & Local Storage State
     // =========================================================================
-    const STORAGE_KEY = 'rakan_tracker_state_v7';
-    const GEMINI_KEY_STORAGE = 'rakan_gemini_api_key';
+    const STORAGE_KEY = 'rakan_tracker_state_v9';
     const BIRTH_TIMESTAMP = new Date('2026-10-28T12:36:00+03:00').getTime();
     const BIRTH_WEIGHT_KG = 2.9;
 
@@ -1548,6 +1713,8 @@
       try {
         const raw =
           localStorage.getItem(STORAGE_KEY) ||
+          localStorage.getItem('rakan_tracker_state_v8') ||
+          localStorage.getItem('rakan_tracker_state_v7') ||
           localStorage.getItem('rakan_tracker_state_v6') ||
           localStorage.getItem('rakan_tracker_state_v5');
         if (!raw) return createDefaultState();
@@ -1609,6 +1776,10 @@
     let activeModalReportId = null;
     let selectedLabImageDataUrl = '';
     let currentAppointmentFilter = 'upcoming';
+    let heroSelectedWeek = null;
+    let heroSegmentMode = 'info';
+    let babyIsHappyExcited = false;
+    let babyReactionResetTimer = null;
 
     const breastTimers = {
       left: { running: false, elapsedSec: 0 },
@@ -1626,7 +1797,53 @@
     const charts = { weight: null, height: null, head: null };
 
     // =========================================================================
-    // Toast, Haptics, Night Mode & Confetti
+    // 3. Built-in Seamless Gemini AI Engine
+    // =========================================================================
+    async function callGeminiAI(payload, maxRetries = 3) {
+      const apiKey = "";
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+      let delay = 1000;
+      for (let attempt = 0; attempt <= maxRetries; attempt++) {
+        try {
+          const response = await fetch(apiUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+
+          if (!response.ok) {
+            if ((response.status === 429 || response.status >= 500) && attempt < maxRetries) {
+              await new Promise((r) => setTimeout(r, delay));
+              delay *= 2;
+              continue;
+            }
+            throw new Error(`API_ERROR_${response.status}`);
+          }
+
+          const result = await response.json();
+          const text = result?.candidates?.[0]?.content?.parts
+            ?.map((p) => p.text || '')
+            .join('\n')
+            .trim();
+
+          if (!text) {
+            throw new Error('EMPTY_AI_RESPONSE');
+          }
+          return text;
+        } catch (err) {
+          if (attempt < maxRetries) {
+            await new Promise((r) => setTimeout(r, delay));
+            delay *= 2;
+            continue;
+          }
+          throw err;
+        }
+      }
+    }
+
+    // =========================================================================
+    // 4. Toast, Haptics, Night Mode & Confetti
     // =========================================================================
     let toastTimeout = null;
     function showToast(message, icon = '✨') {
@@ -1699,6 +1916,7 @@
       state.nightMode = order[(idx + 1) % order.length];
       saveState();
       applyNightMode();
+      renderHeroWelcomeSection();
       haptic(15);
       const lbl = document.getElementById('night-btn-label')?.textContent || '';
       showToast(`تم تغيير وضع الإضاءة: ${lbl}`, '🌙');
@@ -1718,7 +1936,7 @@
     }
 
     // =========================================================================
-    // Daily Educational Tip for Mother
+    // 5. Daily Educational Tip for Mother
     // =========================================================================
     function renderDailyMotherTip() {
       const now = new Date();
@@ -1745,7 +1963,584 @@
     }
 
     // =========================================================================
-    // Age Calculations & Smart Age Calculator Mini-App
+    // 5B. Interactive Wonder-Weeks Welcome Screen & Realistic Baby Artwork
+    // =========================================================================
+    const LEAP_WEEKS = new Set([5, 8, 12, 19, 26, 37, 46, 55]);
+
+    function getRakanCurrentWeekNumber() {
+      const diffMs = Math.max(0, Date.now() - BIRTH_TIMESTAMP);
+      const days = Math.floor(diffMs / (1000 * 60 * 60 * 24));
+      return Math.max(1, Math.floor(days / 7) + 1);
+    }
+
+    function getBabyPoseAndMilestoneByWeek(weekNum) {
+      if (weekNum <= 6) {
+        return {
+          pose: 'newborn',
+          stageLabel: 'مرحلة حديث الولادة • التكيف والاحتواء',
+          headline: 'راكان يتعرف على العالم من حوله عبر صوتك الدافئ ورائحتك وحركاته اللطيفة.',
+          infoBullets: [
+            'يميز وجهك عند الاقتراب لمسافة ٢٠–٣٠ سم ويهدأ عند سماع صوتك.',
+            'تبدأ الابتسامة الاجتماعية بالظهور تدريجياً مع نهاية الشهر الأول.',
+            'يحتاج إلى فترات نوم متقطعة ورضعات متقاربة للشعور بالأمان.'
+          ],
+          exerciseBullets: [
+            'التواصل البصري والحديث الهادئ أثناء الرضاعة وتغيير الحفاض.',
+            'تلامس الجلد للجلد لمدة ١٠–١٥ دقيقة يومياً لتعزيز الطمأنينة.',
+            'تحريك لعبة ذات تباين لوني ببطء أمام عينيه لمتابعتها.'
+          ],
+          articles: [
+            {
+              title: `الأسبوع ${weekNum}: ماذا يحدث وكيف تتصرفين؟`,
+              badge: 'دليل الأسبوع',
+              theme: 'yellow',
+              body: `في الأسبوع ${weekNum} تتطور حواس راكان السمعية والبصرية بسرعة. الاستجابة السريعة لبكائه واحتضانه تبني لديه شعوراً عميقاً بالأمان وتنظم إيقاعه اليومي.`
+            },
+            {
+              title: 'لغة الإشارات المبكرة للجوع والشبع',
+              badge: 'تغذية',
+              theme: 'photo1',
+              body: 'تحريك الرأس يميناً ويساراً أو مص اليدين علامات مبكرة للجوع قبل البكاء، بينما إرخاء اليدين والابتعاد عن الحلمة يدل على الشبع.'
+            },
+            {
+              title: 'تهدئة المغص والغازات بلطف',
+              badge: 'راحة الطفل',
+              theme: 'photo2',
+              body: 'التجشؤ بعد كل رضعة وتدليك البطن بحركات دائرية باتجاه عقارب الساعة مع تمرين الدراجة للساقين يخفف الغازات بفعالية.'
+            }
+          ]
+        };
+      }
+      if (weekNum <= 14) {
+        return {
+          pose: 'tummy',
+          stageLabel: 'مرحلة المناغاة وتثبيت الرأس',
+          headline: 'وقت نشط: راكان يرفع رأسه بثبات أكبر ويبدأ بإصدار أصوات المناغاة اللطيفة.',
+          infoBullets: [
+            'يستطيع رفع رأسه وصدره قليلاً أثناء الاستلقاء على البطن.',
+            'يتفاعل بالابتسامة العريضة والضحك الخفيف عند مداعبته.',
+            'يكتشف يديه ويبدأ بفتحهما ومراقبتهما بفضول.'
+          ],
+          exerciseBullets: [
+            'تمرين وقت البطن (Tummy Time) لمدة ٥ دقائق ٣ مرات يومياً تحت إشرافك.',
+            'تقليد أصوات المناغاة التي يصدرها لتشجيعه على الحوار المبكر.',
+            'وضع ألعاب آمنة قريبة من متناول يده لتحفيز اللمس.'
+          ],
+          articles: [
+            {
+              title: `الأسبوع ${weekNum}: قفزة الأنماط السلسة`,
+              badge: 'نمو ذهني',
+              theme: 'yellow',
+              body: `في الأسبوع ${weekNum} يبدأ راكان بإدراك التغيرات التدريجية في الأصوات والضوء والحركة، مما يجعله أكثر انتباهاً وفضولاً لما يدور حوله.`
+            },
+            {
+              title: 'كيف تجعلين وقت البطن ممتعاً؟',
+              badge: 'حركة',
+              theme: 'photo1',
+              body: 'استلقي أمامه على مستوى نظره وابتسمي له أو ضعي مرآة آمنة للأطفال أمامه ليحافظ على رفع رأسه بسعادة.'
+            },
+            {
+              title: 'تنظيم روتين القيلولة النهارية',
+              badge: 'نوم',
+              theme: 'photo2',
+              body: 'مراقبة علامات النعاس المبكرة مثل فرك العينين أو التثاؤب وبدء طقوس تهدئة قصيرة يساعده على النوم دون إرهاق.'
+            }
+          ]
+        };
+      }
+      if (weekNum <= 24) {
+        return {
+          pose: 'roll',
+          stageLabel: 'مرحلة التقلب والإمساك بالألعاب',
+          headline: 'تطور حركي رائع: راكان يتدحرج ويتقلب ويمسك الألعاب بكلتا يديه.',
+          infoBullets: [
+            'يبدأ بالتقلب من البطن إلى الظهر ثم من الظهر إلى البطن.',
+            'يمد يده للإمساك بالألعاب وينقلها من يد لأخرى.',
+            'يضحك بصوت مرتفع ويلتفت فوراً نحو مصدر الصوت.'
+          ],
+          exerciseBullets: [
+            'تشجيعه على التقلب بوضع لعبته المفضلة على جانبه بمسافة قريبة.',
+            'قراءة الكتب القماشية المصورة بصوت معبّر يومياً.',
+            'مساعدته على الجلوس مدعوماً بالوسائد لفترات قصيرة.'
+          ],
+          articles: [
+            {
+              title: `الأسبوع ${weekNum}: عالم الأحداث المتسلسلة`,
+              badge: 'تطور',
+              theme: 'yellow',
+              body: `في الأسبوع ${weekNum} يربط راكان بين الفعل والنتيجة، مثل هز الخشخيشة لسماع الصوت أو مد يده لالتقاط لعبته.`
+            },
+            {
+              title: 'الاستعداد للمرحلة القادمة من التغذية',
+              badge: 'تغذية',
+              theme: 'photo1',
+              body: 'مراقبة علامات الجاهزية التطورية مثل ثبات الرأس والاهتمام بالطعام مع استشارة طبيب الأطفال في الموعد المناسب.'
+            },
+            {
+              title: 'ألعاب آمنة لتنمية التآزر البصري الحركي',
+              badge: 'أنشطة',
+              theme: 'photo2',
+              body: 'الألعاب ذات الملمس المتنوع والألوان الزاهية تحفز حاسة اللمس والتركيز لدى راكان.'
+            }
+          ]
+        };
+      }
+      if (weekNum <= 36) {
+        return {
+          pose: 'sit',
+          stageLabel: 'مرحلة الجلوس والفضول الاجتماعي',
+          headline: 'راكان يجلس بثبات وابتسامة مشرقة، ويستكشف الأصوات والوجوه بحماس!',
+          infoBullets: [
+            'يجلس دون مساعدة لفترات متزايدة ويستخدم يديه بحرية للعب.',
+            'يردد مقاطع صوتية متكررة مثل (با-با، ما-ما) للتواصل.',
+            'يميز الوجوه المألوفة ويتفاعل بحماس في ألعاب الاختفاء.'
+          ],
+          exerciseBullets: [
+            'لعبة الغميضة (Peek-a-boo) لتعزيز مفهوم بقاء الأشياء والضحك المشترك.',
+            'تسمية الأشياء اليومية بوضوح أثناء اللعب وتناول الطعام.',
+            'توفير مساحة آمنة على السجادة لتشجيعه على الانحناء والوصول للألعاب.'
+          ],
+          articles: [
+            {
+              title: `الأسبوع ${weekNum}: فهم العلاقات والمسافات`,
+              badge: 'قفزة معرفية',
+              theme: 'yellow',
+              body: `في الأسبوع ${weekNum} يبدأ راكان بإدراك المسافات بين الأشياء والعلاقات بينها، وقد يظهر تعلقاً أكبر بكِ وهو أمر طبيعي ومطمئن.`
+            },
+            {
+              title: 'تشجيع النطق والمناغاة التفاعلية',
+              badge: 'تواصل',
+              theme: 'photo1',
+              body: 'انتظري ردّه الصوتي بعد كل جملة تقولينها له؛ فهذا التناوب يعلّمه قواعد المحادثة منذ الصغر.'
+            },
+            {
+              title: 'تأمين المنزل للمستكشف الصغير',
+              badge: 'سلامة',
+              theme: 'photo2',
+              body: 'تغطية المقابس الكهربائية وإبعاد القطع الصغيرة عن متناول يديه يتيح له حرية استكشاف آمنة.'
+            }
+          ]
+        };
+      }
+      return {
+        pose: 'crawl',
+        stageLabel: 'مرحلة الحبو والاستكشاف النشط',
+        headline: 'مستكشف صغير لا يتوقف: راكان يتحرك بنشاط ويحاول الوقوف والتفاعل بذكاء!',
+        infoBullets: [
+          'يتنقل بالحبو السريع أو الزحف ويسحب نفسه للوقوف مستنداً للأثاث.',
+          'يفهم كلمات بسيطة مثل (تعال، لا، مع السلامة) ويلوّح بيده.',
+          'يستخدم السبابة والإبهام لالتقاط القطع الصغيرة بدقة.'
+        ],
+        exerciseBullets: [
+          'صنع مسار حواجز بسيط بالوسائد الناعمة لتشجيعه على التسلق والحبو.',
+          'ألعاب المكعبات والتصفيق والأغاني الحركية البسيطة.',
+          'تشجيعه على الإشارة إلى الصور في الكتب المصورة.'
+        ],
+        articles: [
+          {
+            title: `الأسبوع ${weekNum}: مهارات الاستقلالية والحركة`,
+            badge: 'إنجاز',
+            theme: 'yellow',
+            body: `في الأسبوع ${weekNum} تتسارع قدرات راكان الحركية والذهنية، ويستمتع بتجربة كل شيء بنفسه تحت إشرافك الدافئ.`
+          },
+          {
+            title: 'تنمية المهارات الحركية الدقيقة',
+            badge: 'تطوير',
+            theme: 'photo1',
+            body: 'وضع مكعبات كبيرة في وعاء وإخراجها يدرب عضلات الأصابع والتنسيق الذهني.'
+          },
+          {
+            title: 'ثبات روتين المساء لنوم هادئ',
+            badge: 'نوم',
+            theme: 'photo2',
+            body: 'حمام دافئ ثم قصة قصيرة وإضاءة خافتة يساعد راكان على تهدئة نشاطه الحركي قبل النوم.'
+          }
+        ]
+      };
+    }
+
+    function buildInteractiveBabySvg(pose, excited = false) {
+      const isDark = document.documentElement.classList.contains('dark');
+      const outfitColors = isDark
+        ? { top: '#fbbf24', mid: '#d97706', bot: '#92400e', lineLight: '#fef3c7', lineDark: '#78350f', shadowOpacity: '0.45' }
+        : { top: '#7dd3fc', mid: '#0284c7', bot: '#0369a1', lineLight: '#e0f2fe', lineDark: '#075985', shadowOpacity: '0.18' };
+
+      const defs = `
+        <defs>
+          <radialGradient id="skinGrad" cx="42%" cy="32%" r="68%">
+            <stop offset="0%" stop-color="#ffe2d1" />
+            <stop offset="62%" stop-color="#f7c2a3" />
+            <stop offset="100%" stop-color="#dfa07f" />
+          </radialGradient>
+          <radialGradient id="cheekGrad" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#f27d9b" stop-opacity="0.65" />
+            <stop offset="100%" stop-color="#f27d9b" stop-opacity="0" />
+          </radialGradient>
+          <linearGradient id="onesieGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="${outfitColors.top}" />
+            <stop offset="55%" stop-color="${outfitColors.mid}" />
+            <stop offset="100%" stop-color="${outfitColors.bot}" />
+          </linearGradient>
+          <linearGradient id="swaddleGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="${outfitColors.top}" />
+            <stop offset="100%" stop-color="${outfitColors.mid}" />
+          </linearGradient>
+          <radialGradient id="irisGrad" cx="40%" cy="35%" r="60%">
+            <stop offset="0%" stop-color="#6b442a" />
+            <stop offset="70%" stop-color="#2e1a0f" />
+            <stop offset="100%" stop-color="#140a05" />
+          </radialGradient>
+          <filter id="softShadow" x="-15%" y="-15%" width="130%" height="130%">
+            <feDropShadow dx="0" dy="8" stdDeviation="6" flood-color="#090a10" flood-opacity="${outfitColors.shadowOpacity}" />
+          </filter>
+        </defs>
+      `;
+
+      const renderDetailedEyes = (cxLeft, cxRight, cy, isOpen = true) => {
+        if (!isOpen && !excited) {
+          return `
+            <path d="M${cxLeft - 7} ${cy + 1} Q${cxLeft} ${cy + 6} ${cxLeft + 7} ${cy + 1}" fill="none" stroke="#5b3927" stroke-width="2.5" stroke-linecap="round" />
+            <path d="M${cxRight - 7} ${cy + 1} Q${cxRight} ${cy + 6} ${cxRight + 7} ${cy + 1}" fill="none" stroke="#5b3927" stroke-width="2.5" stroke-linecap="round" />
+          `;
+        }
+        if (excited) {
+          return `
+            <path d="M${cxLeft - 7} ${cy + 2} Q${cxLeft} ${cy - 7} ${cxLeft + 7} ${cy + 2}" fill="none" stroke="#4a2c1d" stroke-width="3" stroke-linecap="round" />
+            <path d="M${cxRight - 7} ${cy + 2} Q${cxRight} ${cy - 7} ${cxRight + 7} ${cy + 2}" fill="none" stroke="#4a2c1d" stroke-width="3" stroke-linecap="round" />
+          `;
+        }
+        return `
+          <g class="baby-eye-blink">
+            <ellipse cx="${cxLeft}" cy="${cy}" rx="6.2" ry="6.8" fill="#ffffff" />
+            <circle cx="${cxLeft}" cy="${cy + 0.5}" r="4.6" fill="url(#irisGrad)" />
+            <circle cx="${cxLeft - 1.6}" cy="${cy - 1.6}" r="1.7" fill="#ffffff" />
+            <circle cx="${cxLeft + 1.8}" cy="${cy + 1.8}" r="0.8" fill="#ffffff" opacity="0.85" />
+            <path d="M${cxLeft - 6.5} ${cy - 2.5} Q${cxLeft} ${cy - 7.5} ${cxLeft + 6.5} ${cy - 2.5}" fill="none" stroke="#4a2c1d" stroke-width="2" stroke-linecap="round" />
+
+            <ellipse cx="${cxRight}" cy="${cy}" rx="6.2" ry="6.8" fill="#ffffff" />
+            <circle cx="${cxRight}" cy="${cy + 0.5}" r="4.6" fill="url(#irisGrad)" />
+            <circle cx="${cxRight - 1.6}" cy="${cy - 1.6}" r="1.7" fill="#ffffff" />
+            <circle cx="${cxRight + 1.8}" cy="${cy + 1.8}" r="0.8" fill="#ffffff" opacity="0.85" />
+            <path d="M${cxRight - 6.5} ${cy - 2.5} Q${cxRight} ${cy - 7.5} ${cxRight + 6.5} ${cy - 2.5}" fill="none" stroke="#4a2c1d" stroke-width="2" stroke-linecap="round" />
+          </g>
+        `;
+      };
+
+      const renderMouth = (cx, cy, openLaugh = false) => {
+        if (openLaugh || excited) {
+          return `
+            <path d="M${cx - 8} ${cy - 1} Q${cx} ${cy + 11} ${cx + 8} ${cy - 1} Z" fill="#c94a63" stroke="#6e2636" stroke-width="1.6" stroke-linejoin="round" />
+            <path d="M${cx - 4} ${cy + 4.5} Q${cx} ${cy + 2.5} ${cx + 4} ${cy + 4.5}" fill="none" stroke="#ff9eb1" stroke-width="2" stroke-linecap="round" />
+          `;
+        }
+        return `
+          <path d="M${cx - 7} ${cy} Q${cx} ${cy + 7} ${cx + 7} ${cy}" fill="none" stroke="#6e3e2c" stroke-width="2.5" stroke-linecap="round" />
+        `;
+      };
+
+      if (pose === 'newborn') {
+        return `
+          <svg viewBox="0 0 240 240" class="w-48 h-48 sm:w-56 sm:h-56" filter="url(#softShadow)">
+            ${defs}
+            <ellipse cx="120" cy="212" rx="58" ry="11" fill="rgba(15,23,42,${outfitColors.shadowOpacity})" />
+            <g class="baby-chest-breathe">
+              <path d="M74 122 C66 164, 82 198, 120 198 C158 198, 174 164, 166 122 C160 100, 80 100, 74 122 Z" fill="url(#swaddleGrad)" />
+              <path d="M78 122 Q122 148 164 118" fill="none" stroke="${outfitColors.lineLight}" stroke-width="2.5" opacity="0.65" />
+              <path d="M76 146 Q120 172 165 144" fill="none" stroke="${outfitColors.lineDark}" stroke-width="2.5" opacity="0.45" />
+            </g>
+            <g class="baby-arm-wave">
+              <path d="M78 122 C56 108, 48 86, 62 76 C71 70, 84 86, 88 106 Z" fill="url(#skinGrad)" />
+              <circle cx="61" cy="77" r="7.5" fill="url(#skinGrad)" />
+            </g>
+            <path d="M162 122 C184 108, 192 86, 178 76 C169 70, 156 86, 152 106 Z" fill="url(#skinGrad)" />
+            <circle cx="179" cy="77" r="7.5" fill="url(#skinGrad)" />
+            <g class="baby-head-tilt">
+              <circle cx="81" cy="80" r="8.5" fill="url(#skinGrad)" />
+              <circle cx="159" cy="80" r="8.5" fill="url(#skinGrad)" />
+              <circle cx="120" cy="78" r="39" fill="url(#skinGrad)" />
+              <path d="M111 40 C116 28, 130 30, 126 42 C133 34, 141 39, 134 46" fill="none" stroke="#8a5a3c" stroke-width="3.2" stroke-linecap="round" />
+              <path d="M97 65 Q104 61 111 64" fill="none" stroke="#8a5a3c" stroke-width="1.8" stroke-linecap="round" />
+              <path d="M129 64 Q136 61 143 65" fill="none" stroke="#8a5a3c" stroke-width="1.8" stroke-linecap="round" />
+              ${renderDetailedEyes(104, 136, 76, excited)}
+              <path d="M117 83 Q120 86 123 83" fill="none" stroke="#b87858" stroke-width="2" stroke-linecap="round" />
+              <circle cx="95" cy="88" r="9" fill="url(#cheekGrad)" />
+              <circle cx="145" cy="88" r="9" fill="url(#cheekGrad)" />
+              ${renderMouth(120, 93, excited)}
+            </g>
+          </svg>
+        `;
+      }
+
+      if (pose === 'tummy' || pose === 'roll') {
+        return `
+          <svg viewBox="0 0 240 240" class="w-48 h-48 sm:w-56 sm:h-56" filter="url(#softShadow)">
+            ${defs}
+            <ellipse cx="122" cy="204" rx="72" ry="11" fill="rgba(15,23,42,${outfitColors.shadowOpacity})" />
+            <g class="baby-leg-kick">
+              <path d="M158 156 C188 144, 206 122, 196 110 C188 100, 166 122, 150 142 Z" fill="url(#skinGrad)" />
+              <ellipse cx="197" cy="111" rx="9" ry="6.5" transform="rotate(-32 197 111)" fill="url(#skinGrad)" />
+            </g>
+            <g class="baby-chest-breathe">
+              <path d="M78 136 C102 120, 148 124, 166 150 C172 164, 156 182, 130 182 L88 180 C72 178, 68 150, 78 136 Z" fill="url(#onesieGrad)" />
+              <circle cx="116" cy="150" r="3" fill="${outfitColors.lineLight}" opacity="0.7" />
+              <circle cx="138" cy="158" r="3" fill="${outfitColors.lineLight}" opacity="0.7" />
+            </g>
+            <path d="M76 154 C58 164, 54 186, 70 190 C84 192, 92 174, 94 162 Z" fill="url(#skinGrad)" />
+            <g class="baby-head-tilt">
+              <circle cx="52" cy="102" r="8" fill="url(#skinGrad)" />
+              <circle cx="116" cy="102" r="8" fill="url(#skinGrad)" />
+              <circle cx="84" cy="100" r="37" fill="url(#skinGrad)" />
+              <path d="M78 64 C84 52, 98 55, 93 67" fill="none" stroke="#8a5a3c" stroke-width="3.2" stroke-linecap="round" />
+              ${renderDetailedEyes(70, 96, 98, true)}
+              <path d="M80 105 Q83 108 86 105" fill="none" stroke="#b87858" stroke-width="2" stroke-linecap="round" />
+              <circle cx="62" cy="109" r="8.5" fill="url(#cheekGrad)" />
+              <circle cx="104" cy="109" r="8.5" fill="url(#cheekGrad)" />
+              ${renderMouth(83, 114, excited)}
+            </g>
+          </svg>
+        `;
+      }
+
+      if (pose === 'crawl') {
+        return `
+          <svg viewBox="0 0 240 240" class="w-48 h-48 sm:w-56 sm:h-56" filter="url(#softShadow)">
+            ${defs}
+            <ellipse cx="120" cy="206" rx="72" ry="11" fill="rgba(15,23,42,${outfitColors.shadowOpacity})" />
+            <g class="baby-leg-kick">
+              <path d="M150 156 L178 190 C183 197, 170 204, 161 195 L136 166 Z" fill="url(#skinGrad)" />
+            </g>
+            <g class="baby-chest-breathe">
+              <path d="M82 124 C112 112, 150 118, 162 146 C166 158, 150 172, 126 170 L86 166 C74 162, 72 134, 82 124 Z" fill="url(#onesieGrad)" />
+            </g>
+            <path d="M90 156 L84 194 C82 201, 69 199, 71 190 L78 152 Z" fill="url(#skinGrad)" />
+            <g class="baby-arm-wave">
+              <path d="M78 130 L46 102 C39 96, 48 85, 57 92 L86 118 Z" fill="url(#skinGrad)" />
+              <circle cx="48" cy="94" r="7.5" fill="url(#skinGrad)" />
+            </g>
+            <g class="baby-head-tilt">
+              <circle cx="50" cy="92" r="8" fill="url(#skinGrad)" />
+              <circle cx="114" cy="92" r="8" fill="url(#skinGrad)" />
+              <circle cx="82" cy="90" r="36" fill="url(#skinGrad)" />
+              <path d="M76 55 C82 43, 96 46, 91 58" fill="none" stroke="#8a5a3c" stroke-width="3.2" stroke-linecap="round" />
+              ${renderDetailedEyes(68, 94, 88, true)}
+              <path d="M78 95 Q81 98 84 95" fill="none" stroke="#b87858" stroke-width="2" stroke-linecap="round" />
+              <circle cx="60" cy="99" r="8.5" fill="url(#cheekGrad)" />
+              <circle cx="102" cy="99" r="8.5" fill="url(#cheekGrad)" />
+              ${renderMouth(81, 104, true)}
+            </g>
+          </svg>
+        `;
+      }
+
+      return `
+        <svg viewBox="0 0 240 240" class="w-48 h-48 sm:w-56 sm:h-56" filter="url(#softShadow)">
+          ${defs}
+          <ellipse cx="120" cy="212" rx="60" ry="11" fill="rgba(15,23,42,${outfitColors.shadowOpacity})" />
+          <g class="baby-arm-wave">
+            <path d="M92 110 C76 84, 68 60, 78 50 C86 43, 98 68, 105 98 Z" fill="url(#skinGrad)" />
+            <circle cx="78" cy="52" r="7.5" fill="url(#skinGrad)" />
+          </g>
+          <path d="M148 110 C164 84, 172 60, 162 50 C154 43, 142 68, 135 98 Z" fill="url(#skinGrad)" />
+          <circle cx="162" cy="52" r="7.5" fill="url(#skinGrad)" />
+
+          <path d="M90 164 C64 176, 66 200, 104 202 C122 203, 128 190, 116 180 Z" fill="url(#skinGrad)" />
+          <path d="M150 164 C176 176, 174 200, 136 202 C118 203, 112 190, 124 180 Z" fill="url(#skinGrad)" />
+          <ellipse cx="106" cy="197" rx="10" ry="6.5" fill="#ffe2d1" />
+          <ellipse cx="134" cy="197" rx="10" ry="6.5" fill="#ffe2d1" />
+
+          <g class="baby-chest-breathe">
+            <path d="M90 102 L150 102 L157 166 C157 178, 83 178, 83 166 Z" fill="url(#onesieGrad)" />
+            <path d="M104 102 Q120 116 136 102" fill="none" stroke="${outfitColors.lineLight}" stroke-width="3" stroke-linecap="round" />
+            <circle cx="106" cy="126" r="2.8" fill="${outfitColors.lineLight}" opacity="0.75" />
+            <circle cx="134" cy="134" r="2.8" fill="${outfitColors.lineLight}" opacity="0.75" />
+            <circle cx="114" cy="150" r="2.8" fill="${outfitColors.lineLight}" opacity="0.75" />
+            <circle cx="136" cy="156" r="2.8" fill="${outfitColors.lineLight}" opacity="0.75" />
+          </g>
+
+          <g class="baby-head-tilt">
+            <circle cx="84" cy="74" r="8" fill="url(#skinGrad)" />
+            <circle cx="156" cy="74" r="8" fill="url(#skinGrad)" />
+            <circle cx="120" cy="72" r="35" fill="url(#skinGrad)" />
+            <path d="M113 38 C118 27, 131 29, 127 40 C133 33, 140 38, 134 44" fill="none" stroke="#8a5a3c" stroke-width="3" stroke-linecap="round" />
+            <path d="M99 60 Q105 56 111 59" fill="none" stroke="#8a5a3c" stroke-width="1.8" stroke-linecap="round" />
+            <path d="M129 59 Q135 56 141 60" fill="none" stroke="#8a5a3c" stroke-width="1.8" stroke-linecap="round" />
+            ${renderDetailedEyes(105, 135, 70, true)}
+            <path d="M117 77 Q120 80 123 77" fill="none" stroke="#b87858" stroke-width="2" stroke-linecap="round" />
+            <circle cx="96" cy="81" r="8.5" fill="url(#cheekGrad)" />
+            <circle cx="144" cy="81" r="8.5" fill="url(#cheekGrad)" />
+            ${renderMouth(120, 86, excited)}
+          </g>
+        </svg>
+      `;
+    }
+
+    function triggerBabyInteractiveReaction() {
+      const bubble = document.getElementById('baby-reaction-bubble');
+      const phrases = ['يبتسم لك! 💕', 'يناغي بسعادة! 🎵', 'مستكشف نشيط! 🌟', 'أحبك يا ماما! 🤍', 'يصفق بيديه! 👏'];
+      babyIsHappyExcited = true;
+      renderHeroWelcomeSection();
+
+      if (bubble) {
+        bubble.textContent = phrases[Math.floor(Math.random() * phrases.length)];
+        bubble.classList.remove('opacity-0', 'scale-75');
+        bubble.classList.add('opacity-100', 'scale-100');
+      }
+
+      clearTimeout(babyReactionResetTimer);
+      babyReactionResetTimer = setTimeout(() => {
+        babyIsHappyExcited = false;
+        if (bubble) {
+          bubble.classList.remove('opacity-100', 'scale-100');
+          bubble.classList.add('opacity-0', 'scale-75');
+        }
+        renderHeroWelcomeSection();
+      }, 1900);
+      haptic(18);
+    }
+
+    function stepHeroWeek(delta) {
+      const actualWeek = getRakanCurrentWeekNumber();
+      const base = heroSelectedWeek || actualWeek;
+      heroSelectedWeek = Math.max(1, Math.min(104, base + delta));
+      haptic(12);
+      renderHeroWelcomeSection();
+    }
+
+    function resetHeroToCurrentWeek() {
+      heroSelectedWeek = getRakanCurrentWeekNumber();
+      haptic(12);
+      renderHeroWelcomeSection();
+    }
+
+    function setHeroSegment(mode) {
+      heroSegmentMode = mode === 'exercises' ? 'exercises' : 'info';
+      haptic(10);
+      renderHeroWelcomeSection();
+    }
+
+    function openHeroArticle(idx) {
+      const actualWeek = getRakanCurrentWeekNumber();
+      const viewWeek = heroSelectedWeek || actualWeek;
+      const data = getBabyPoseAndMilestoneByWeek(viewWeek);
+      const art = data.articles[idx];
+      if (!art) return;
+
+      const reader = document.getElementById('hero-article-reader');
+      const titleEl = document.getElementById('hero-article-reader-title');
+      const bodyEl = document.getElementById('hero-article-reader-body');
+      if (reader && titleEl && bodyEl) {
+        titleEl.textContent = art.title;
+        bodyEl.textContent = art.body;
+        reader.classList.remove('hidden');
+      }
+      haptic(12);
+    }
+
+    function closeHeroArticleReader() {
+      const reader = document.getElementById('hero-article-reader');
+      if (reader) reader.classList.add('hidden');
+    }
+
+    function renderHeroWelcomeSection() {
+      const actualWeek = getRakanCurrentWeekNumber();
+      if (!heroSelectedWeek) heroSelectedWeek = actualWeek;
+      const viewWeek = heroSelectedWeek;
+
+      const p = computeRakanAgeParts();
+      const subAgeEl = document.getElementById('hero-actual-age-sub');
+      if (subAgeEl) {
+        const totalWeeks = Math.floor(p.totalDays / 7);
+        subAgeEl.textContent = totalWeeks >= 1 ? `${totalWeeks} أسابيع` : `${p.totalDays} أيام`;
+      }
+
+      const weekStart = new Date(BIRTH_TIMESTAMP + (viewWeek - 1) * 7 * 24 * 60 * 60 * 1000);
+      const weekEnd = new Date(weekStart.getTime() + 6 * 24 * 60 * 60 * 1000);
+      const fmtOpts = { day: 'numeric', month: 'long' };
+      const rangeEl = document.getElementById('hero-week-daterange');
+      if (rangeEl) {
+        rangeEl.textContent = `${weekStart.toLocaleDateString('ar-SA', fmtOpts)} - ${weekEnd.toLocaleDateString('ar-SA', fmtOpts)}`;
+      }
+
+      const curNumEl = document.getElementById('hero-current-week-num');
+      const nextNumEl = document.getElementById('hero-next-week-num');
+      const prevNumEl = document.getElementById('hero-prev-week-num');
+      const prevBtn = document.getElementById('hero-prev-week-btn');
+      const backTodayBtn = document.getElementById('hero-back-today-btn');
+
+      if (curNumEl) curNumEl.textContent = String(viewWeek);
+      if (nextNumEl) nextNumEl.textContent = String(viewWeek + 1);
+      if (prevNumEl) prevNumEl.textContent = String(Math.max(1, viewWeek - 1));
+      if (prevBtn) prevBtn.classList.toggle('invisible', viewWeek <= 1);
+      if (backTodayBtn) backTodayBtn.classList.toggle('hidden', viewWeek === actualWeek);
+
+      const isLeap = LEAP_WEEKS.has(viewWeek);
+      const pillEl = document.getElementById('hero-period-pill');
+      if (pillEl) {
+        if (isLeap) {
+          pillEl.textContent = 'قفزة نمو ذهنية ⚡';
+          pillEl.className = 'px-5 py-1.5 rounded-full text-xs sm:text-sm font-extrabold bg-amber-500/20 text-amber-900 dark:text-amber-200 border border-amber-500/35';
+        } else {
+          pillEl.textContent = 'فترة هادئة ومستقرة';
+          pillEl.className = 'px-5 py-1.5 rounded-full text-xs sm:text-sm font-extrabold bg-white/75 dark:bg-amber-950/65 text-sky-900 dark:text-amber-200 border border-white/90 dark:border-amber-500/25';
+        }
+      }
+
+      const stageData = getBabyPoseAndMilestoneByWeek(viewWeek);
+      const svgHost = document.getElementById('baby-interactive-svg');
+      const stageBadge = document.getElementById('baby-stage-badge');
+      if (svgHost) svgHost.innerHTML = buildInteractiveBabySvg(stageData.pose, babyIsHappyExcited);
+      if (stageBadge) stageBadge.textContent = stageData.stageLabel;
+
+      const articlesRow = document.getElementById('hero-articles-row');
+      if (articlesRow) {
+        articlesRow.innerHTML = stageData.articles
+          .map((art, i) => {
+            if (art.theme === 'yellow') {
+              return `
+                <button type="button" onclick="openHeroArticle(${i})" class="clay-btn relative h-32 sm:h-36 rounded-2xl p-3 text-right overflow-hidden bg-gradient-to-br from-sky-500/20 to-emerald-500/20 dark:from-amber-500/25 dark:to-amber-700/25 border border-sky-500/30 dark:border-amber-400/35 flex flex-col justify-between group transition hover:scale-[1.02]">
+                  <span class="relative z-10 text-xs sm:text-sm font-black text-sky-900 dark:text-amber-200">الأسبوع ${viewWeek}</span>
+                  <div class="pointer-events-none absolute -bottom-6 -left-4 w-32 h-24 rounded-full bg-amber-300/60 dark:bg-amber-400/25"></div>
+                  <span class="relative z-10 text-[11px] sm:text-xs font-black leading-snug line-clamp-2">${escapeHtml(art.title)}</span>
+                </button>
+              `;
+            }
+            const accentIcon = art.theme === 'photo1' ? '🤲' : '🍼';
+            return `
+              <button type="button" onclick="openHeroArticle(${i})" class="clay-btn relative h-32 sm:h-36 rounded-2xl p-3 text-right overflow-hidden bg-white/75 dark:bg-amber-950/55 border border-white/90 dark:border-amber-500/25 flex flex-col justify-between group transition hover:scale-[1.02]">
+                <span class="relative z-10 self-end text-lg opacity-90">${accentIcon}</span>
+                <div class="pointer-events-none absolute -bottom-8 left-1/2 -translate-x-1/2 w-36 h-24 rounded-t-full bg-sky-400/20 dark:bg-amber-500/20"></div>
+                <span class="relative z-10 text-[11px] sm:text-xs font-black leading-snug line-clamp-2">${escapeHtml(art.title)}</span>
+              </button>
+            `;
+          })
+          .join('');
+      }
+
+      const infoBtn = document.getElementById('hero-seg-info');
+      const exBtn = document.getElementById('hero-seg-exercises');
+      if (infoBtn && exBtn) {
+        const isInfo = heroSegmentMode === 'info';
+        infoBtn.className = isInfo
+          ? 'py-2 rounded-full text-xs sm:text-sm font-black bg-sky-600 dark:bg-amber-500 text-white dark:text-amber-950 transition shadow-sm'
+          : 'py-2 rounded-full text-xs sm:text-sm font-black opacity-75 hover:opacity-100 transition';
+        exBtn.className = !isInfo
+          ? 'py-2 rounded-full text-xs sm:text-sm font-black bg-sky-600 dark:bg-amber-500 text-white dark:text-amber-950 transition shadow-sm'
+          : 'py-2 rounded-full text-xs sm:text-sm font-black opacity-75 hover:opacity-100 transition';
+      }
+
+      const headlineEl = document.getElementById('hero-segment-headline');
+      const bulletsEl = document.getElementById('hero-segment-bullets');
+      if (headlineEl) headlineEl.textContent = stageData.headline;
+      if (bulletsEl) {
+        const list = heroSegmentMode === 'exercises' ? stageData.exerciseBullets : stageData.infoBullets;
+        bulletsEl.innerHTML = list
+          .map((item) => `<div class="flex items-start gap-2"><span class="text-sky-600 dark:text-amber-300 font-black">•</span><span>${escapeHtml(item)}</span></div>`)
+          .join('');
+      }
+    }
+
+    // =========================================================================
+    // 6. Age Calculations & Smart Age Calculator Mini-App
     // =========================================================================
     function computeCalendarDiffParts(fromTs, toTs) {
       const start = new Date(fromTs);
@@ -1948,7 +2743,7 @@
     }
 
     // =========================================================================
-    // Navigation & Standalone Mini-Apps
+    // 7. Navigation & Standalone Mini-Apps
     // =========================================================================
     function applyStandaloneAppScope(mode) {
       const idCard = document.getElementById('baby-identity-card');
@@ -2003,6 +2798,7 @@
     }
 
     function openWelcomeHub() {
+      renderHeroWelcomeSection();
       renderDailyMotherTip();
       document.querySelectorAll('.tab-panel').forEach((panel) => {
         panel.classList.toggle('hidden', panel.id !== 'tab-welcome');
@@ -2112,7 +2908,7 @@
     }
 
     // =========================================================================
-    // Hub Rings, Next Feed Timer & Visual Timeline
+    // 8. Hub Rings, Next Feed Timer & Visual Timeline
     // =========================================================================
     function isSameDay(tsA, tsB = Date.now()) {
       const a = new Date(tsA);
@@ -2296,7 +3092,7 @@
     }
 
     // =========================================================================
-    // Quick Logs & Soothing Sound Generator
+    // 9. Quick Logs & Offline Soothing Sound Generator
     // =========================================================================
     function updateFormula(val) {
       state.formula = val;
@@ -2634,7 +3430,7 @@
     }
 
     // =========================================================================
-    // Growth Curves (Chart.js)
+    // 10. Growth Curves (Chart.js)
     // =========================================================================
     function addGrowthEntry(event) {
       event.preventDefault();
@@ -2726,7 +3522,7 @@
     }
 
     // =========================================================================
-    // Health, Thermometer, Vitamin D, Vaccines, AI Lab Reader & Medical Q&A
+    // 11. Health, Thermometer, Vitamin D, Vaccines, AI Lab Reader & Medical Q&A
     // =========================================================================
     function updateTempAndDosage(val) {
       const temp = parseFloat(val) || 36.8;
@@ -2887,7 +3683,7 @@
         if (imgEl) imgEl.src = dataUrl;
         if (boxEl) boxEl.classList.remove('hidden');
         if (phEl) phEl.classList.add('hidden');
-        showToast('تم تجهيز صورة التحليل', '📷');
+        showToast('تم تجهيز صورة التحليل للتحليل الذكي', '📷');
       } catch (err) {
         console.error('Lab image compression error:', err);
         showToast('تعذر قراءة الصورة، جرّب صورة أخرى', '⚠️');
@@ -2908,45 +3704,6 @@
       if (phEl) phEl.classList.remove('hidden');
       if (camInp) camInp.value = '';
       if (galInp) galInp.value = '';
-    }
-
-    function saveGeminiApiKey() {
-      const inp = document.getElementById('gemini-api-key-input');
-      const val = (inp?.value || '').trim();
-      localStorage.setItem(GEMINI_KEY_STORAGE, val);
-      haptic(15);
-      showToast(val ? 'تم حفظ مفتاح Gemini API محلياً' : 'تم مسح مفتاح Gemini API', '🤖');
-    }
-
-    async function callGeminiWithRetry(payload, maxRetries = 2) {
-      const savedKey = (localStorage.getItem(GEMINI_KEY_STORAGE) || '').trim();
-      if (!savedKey) {
-        throw new Error('NO_API_KEY');
-      }
-
-      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(savedKey)}`;
-      let attempt = 0;
-      let lastError = null;
-      while (attempt <= maxRetries) {
-        try {
-          const response = await fetch(endpoint, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(payload)
-          });
-          if (!response.ok) {
-            throw new Error(`HTTP ${response.status}`);
-          }
-          return await response.json();
-        } catch (err) {
-          lastError = err;
-          if (attempt < maxRetries) {
-            await new Promise((r) => setTimeout(r, 600 * (attempt + 1)));
-          }
-          attempt += 1;
-        }
-      }
-      throw lastError || new Error('Gemini request failed');
     }
 
     function buildHealthContextSummary() {
@@ -3007,9 +3764,9 @@
 
       const healthContext = buildHealthContextSummary();
       const systemPrompt = [
-        'أنت مساعد طبي توضيحي متخصص في قراءة تحاليل الرضع والأطفال باللغة العربية الواضحة والمنظمة.',
+        'أنت مساعد طبي ذكي وتوضيحي متخصص في قراءة تحاليل الرضع والأطفال باللغة العربية الواضحة والمنظمة.',
         healthContext,
-        'اشرح القيم والمؤشرات الظاهرة بلغة مبسطة للأهل، وأجب بوضوح عن أي سؤال للمستخدم، واذكر متى يُنصح بمراجعة طبيب الأطفال، مع تنويه بأن هذه القراءة توضيحية ولا تغني عن تقييم الطبيب.'
+        'اشرح القيم والمؤشرات الظاهرة بلغة مبسطة ومطمئنة للأهل، وأجب بوضوح عن أي سؤال للمستخدم، واذكر متى يُنصح بمراجعة طبيب الأطفال، مع تنويه موجز بأن هذه القراءة توضيحية ولا تغني عن تقييم الطبيب.'
       ].join('\n');
 
       const parts = [];
@@ -3036,14 +3793,10 @@
         if (btn) btn.disabled = true;
         showToast('جاري قراءة التحليل بالذكاء الاصطناعي...', '🔬');
 
-        const data = await callGeminiWithRetry({
+        const analysisText = await callGeminiAI({
           contents: [{ role: 'user', parts }],
           systemInstruction: { parts: [{ text: systemPrompt }] }
         });
-
-        const analysisText =
-          data?.candidates?.[0]?.content?.parts?.find((p) => p.text)?.text ||
-          'تم استلام التحليل، يرجى مراجعة طبيب الأطفال لتفسير القيم بدقة.';
 
         const newReport = {
           id: `lab_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
@@ -3084,11 +3837,7 @@
         showToast('تم تحليل التحليل وحفظه تلقائياً في الأرشيف', '✅');
       } catch (err) {
         console.error('Lab analysis error:', err);
-        if (err && err.message === 'NO_API_KEY') {
-          showToast('أدخل مفتاح Gemini API في الإعدادات لتفعيل الذكاء الاصطناعي', '🔑');
-        } else {
-          showToast('تعذر إتمام التحليل حالياً، تأكد من المفتاح والاتصال', '⚠️');
-        }
+        showToast('تعذر إتمام التحليل حالياً، يرجى المحاولة مرة أخرى', '⚠️');
       } finally {
         if (btn) btn.disabled = false;
       }
@@ -3236,13 +3985,10 @@
 
       try {
         if (btn) btn.disabled = true;
-        const data = await callGeminiWithRetry({
+        const ans = await callGeminiAI({
           contents: [{ role: 'user', parts: [{ text: q }] }],
           systemInstruction: { parts: [{ text: systemPrompt }] }
         });
-        const ans =
-          data?.candidates?.[0]?.content?.parts?.find((p) => p.text)?.text ||
-          'يرجى استشارة طبيب الأطفال بخصوص هذا السؤال.';
 
         rep.followUps = Array.isArray(rep.followUps) ? rep.followUps : [];
         rep.followUps.push({ q, a: ans, ts: Date.now() });
@@ -3259,11 +4005,7 @@
         showToast('تم حفظ الإجابة في سجل التحليل والأرشيف الصحي', '💬');
       } catch (err) {
         console.error('Follow-up error:', err);
-        if (err && err.message === 'NO_API_KEY') {
-          showToast('أدخل مفتاح Gemini API في الإعدادات أولاً', '🔑');
-        } else {
-          showToast('تعذر إرسال السؤال حالياً', '⚠️');
-        }
+        showToast('تعذر إرسال السؤال حالياً، حاول مرة أخرى', '⚠️');
       } finally {
         if (btn) btn.disabled = false;
       }
@@ -3277,6 +4019,15 @@
       showToast('تم حذف التحليل من الأرشيف', '🗑️');
     }
 
+    function fillQuickMedicalPrompt(promptText) {
+      const input = document.getElementById('quick-medical-question-input');
+      if (input) {
+        input.value = promptText;
+        persistDraftField('medicalQuestion', promptText);
+        input.focus();
+      }
+    }
+
     async function askAndSaveMedicalQuestion() {
       const input = document.getElementById('quick-medical-question-input');
       const btn = document.getElementById('quick-medical-qa-btn');
@@ -3288,23 +4039,19 @@
 
       const healthContext = buildHealthContextSummary();
       const systemPrompt = [
-        'أنت مساعد طبي توضيحي متخصص في صحة الرضع والأطفال باللغة العربية الواضحة والمنظمة.',
+        'أنت مساعد طبي ذكي وتوضيحي متخصص في صحة الرضع والأطفال باللغة العربية الواضحة والمنظمة.',
         healthContext,
-        'استفد من سجل راكان والأسئلة السابقة في الأرشيف لتقديم إجابة تراعي حالته وسياقه، مع تنويه واضح بأن هذه المعلومات توضيحية ولا تغني عن استشارة طبيب الأطفال.'
+        'استفد من سجل راكان والأسئلة السابقة في الأرشيف لتقديم إجابة تراعي حالته وعمره بدقة، مع تنويه واضح بأن هذه المعلومات توضيحية ولا تغني عن استشارة طبيب الأطفال.'
       ].join('\n');
 
       try {
         if (btn) btn.disabled = true;
-        showToast('جاري إعداد الإجابة وحفظها في الأرشيف الصحي...', '💬');
+        showToast('جاري إعداد الإجابة الذكية وحفظها...', '💬');
 
-        const data = await callGeminiWithRetry({
+        const ans = await callGeminiAI({
           contents: [{ role: 'user', parts: [{ text: q }] }],
           systemInstruction: { parts: [{ text: systemPrompt }] }
         });
-
-        const ans =
-          data?.candidates?.[0]?.content?.parts?.find((p) => p.text)?.text ||
-          'يرجى مراجعة طبيب الأطفال لتقييم حالة راكان مباشرة.';
 
         recordMedicalQAEntry({
           question: q,
@@ -3319,11 +4066,7 @@
         showToast('تمت الإجابة وحفظها في الأرشيف الصحي', '✅');
       } catch (err) {
         console.error('Medical Q&A error:', err);
-        if (err && err.message === 'NO_API_KEY') {
-          showToast('أدخل مفتاح Gemini API في الإعدادات لتفعيل الذكاء الاصطناعي', '🔑');
-        } else {
-          showToast('تعذر الحصول على إجابة حالياً', '⚠️');
-        }
+        showToast('تعذر الحصول على إجابة حالياً، حاول مرة أخرى', '⚠️');
       } finally {
         if (btn) btn.disabled = false;
       }
@@ -3355,20 +4098,20 @@
       if (!items.length) {
         listEl.innerHTML = `
           <div class="p-4 rounded-2xl bg-white/50 dark:bg-amber-950/25 text-center text-xs font-bold opacity-75">
-            ${query ? 'لا توجد نتائج مطابقة للبحث في الأرشيف الصحي.' : 'لا توجد أسئلة طبية محفوظة في الأرشيف بعد.'}
+            ${query ? 'لا توجد نتائج مطابقة للبحث في الأرشيف الصحي.' : 'لا توجد أسئلة طبية محفوظة في الأرشيف بعد — جرب طرح أول سؤال أعلاه!'}
           </div>
         `;
         return;
       }
 
       listEl.innerHTML = items
-        .map((item) => {
+        .map((item, idx) => {
           const dt = new Date(item.timestamp).toLocaleDateString('ar-SA', {
             month: 'short',
             day: 'numeric'
           });
           return `
-            <details class="p-3.5 rounded-2xl bg-white/70 dark:bg-amber-950/40 border border-white/80 dark:border-amber-500/15">
+            <details ${idx === 0 ? 'open' : ''} class="p-3.5 rounded-2xl bg-white/70 dark:bg-amber-950/40 border border-white/80 dark:border-amber-500/15">
               <summary class="cursor-pointer flex items-center justify-between gap-2 text-xs sm:text-sm font-black list-none">
                 <span class="truncate">❓ ${escapeHtml(item.question)}</span>
                 <span class="text-[11px] font-bold opacity-70 shrink-0">${escapeHtml(item.source || 'أرشيف')} • ${dt}</span>
@@ -3388,7 +4131,7 @@
     }
 
     // =========================================================================
-    // Milestones & Memories
+    // 12. Milestones & Memories
     // =========================================================================
     function toggleMilestoneForm(forceState) {
       const form = document.getElementById('new-milestone-form');
@@ -3479,7 +4222,7 @@
     }
 
     // =========================================================================
-    // Health Appointments
+    // 13. Health Appointments
     // =========================================================================
     function addAppointment(event) {
       event.preventDefault();
@@ -3613,7 +4356,7 @@
     }
 
     // =========================================================================
-    // AI Dosage & Medication Calculator
+    // 14. AI Dosage & Medication Calculator
     // =========================================================================
     function getLatestWeightKg() {
       const sortedGrowth = [...state.growth].sort((a, b) => a.date.localeCompare(b.date));
@@ -3876,9 +4619,9 @@
 
       const healthContext = buildHealthContextSummary();
       const systemPrompt = [
-        'أنت مساعد طبي توضيحي متخصص في سلامة أدوية الرضع والأطفال باللغة العربية الواضحة.',
+        'أنت مساعد طبي ذكي وتوضيحي متخصص في سلامة أدوية الرضع والأطفال باللغة العربية الواضحة.',
         healthContext,
-        'قدم توضيحاً مختصراً وواضحاً حول كيفية سحب الجرعة بدقة بالسيرنج أو الغطاء، وأهمية الالتزام بالفاصل الزمني، مع تنويه واضح بضرورة مراجعة الطبيب أو الصيدلي.'
+        'قدم توضيحاً مختصراً وعملياً حول كيفية سحب الجرعة بدقة بالسيرنج أو الغطاء، وأهمية الالتزام بالفاصل الزمني، مع تنويه واضح بضرورة مراجعة الطبيب أو الصيدلي.'
       ].join('\n');
 
       const prompt = [
@@ -3892,12 +4635,11 @@
 
       try {
         if (btn) btn.disabled = true;
-        showToast('جاري تجهيز الإرشاد حول الجرعة...', '💊');
-        const res = await callGeminiWithRetry({
+        showToast('جاري تجهيز الإرشاد الذكي حول الجرعة...', '💊');
+        const text = await callGeminiAI({
           contents: [{ role: 'user', parts: [{ text: prompt }] }],
           systemInstruction: { parts: [{ text: systemPrompt }] }
         });
-        const text = res?.candidates?.[0]?.content?.parts?.find((p) => p.text)?.text || 'تعذر الحصول على توضيح حالياً.';
         if (box) {
           box.textContent = text;
           box.classList.remove('hidden');
@@ -3909,27 +4651,19 @@
         });
       } catch (err) {
         console.error('AI dosage error:', err);
-        if (err && err.message === 'NO_API_KEY') {
-          showToast('أدخل مفتاح Gemini API في الإعدادات لتفعيل الذكاء الاصطناعي', '🔑');
-        } else {
-          showToast('تعذر الحصول على رد AI حالياً', '⚠️');
-        }
+        showToast('تعذر الحصول على رد AI حالياً، حاول مرة أخرى', '⚠️');
       } finally {
         if (btn) btn.disabled = false;
       }
     }
 
     // =========================================================================
-    // Settings, Doctor Report & JSON Backup/Restore
+    // 15. Settings, Doctor Report & JSON Backup/Restore
     // =========================================================================
     function syncDoctorInputs() {
       document.getElementById('doc-name').value = state.doctor.name || '';
       document.getElementById('doc-phone').value = state.doctor.phone || '';
       document.getElementById('doc-allergy').value = state.doctor.allergy || '';
-      const keyInp = document.getElementById('gemini-api-key-input');
-      if (keyInp) {
-        keyInp.value = localStorage.getItem(GEMINI_KEY_STORAGE) || '';
-      }
     }
 
     function saveDoctorInfo() {
@@ -4055,7 +4789,7 @@
     }
 
     // =========================================================================
-    // Restore Saved Inputs & Periodic Tickers
+    // 16. Restore Saved Inputs & Periodic Tickers
     // =========================================================================
     function restoreInputsFromState() {
       const todayIso = new Date().toISOString().slice(0, 10);
@@ -4145,6 +4879,7 @@
 
     function renderAll() {
       applyNightMode();
+      renderHeroWelcomeSection();
       renderDailyMotherTip();
       updateLiveAge();
       renderAgeCalculatorApp();
