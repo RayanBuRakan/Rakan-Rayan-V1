@@ -1,0 +1,3844 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0ea5e9" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="راكان" />
+  <title>راكان — متابعة الصحة والنمو والروتين</title>
+
+  <!-- PWA Manifest & Icons -->
+  <link rel="manifest" href="./manifest.json" />
+  <link id="favicon-link" rel="icon" type="image/png" href="./logo.png" />
+  <link id="apple-icon-link" rel="apple-touch-icon" href="./logo.png" />
+
+  <!-- Google Fonts: Cairo & Tajawal for clean Arabic UI -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Cairo', 'Tajawal', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Chart.js for interactive growth curves -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+
+  <style>
+    :root {
+      --bg-grad-start: #e0f2fe;
+      --bg-grad-mid: #f0fdf4;
+      --bg-grad-end: #fefce8;
+      --card-bg: rgba(255, 255, 255, 0.74);
+      --card-border: rgba(255, 255, 255, 0.92);
+      --text-main: #0f172a;
+      --text-muted: #475569;
+    }
+
+    html.dark {
+      --bg-grad-start: #120b06;
+      --bg-grad-mid: #1c1108;
+      --bg-grad-end: #0f0905;
+      --card-bg: rgba(34, 20, 10, 0.78);
+      --card-border: rgba(251, 191, 36, 0.24);
+      --text-main: #fef3c7;
+      --text-muted: #fcd34d;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Cairo', 'Tajawal', sans-serif;
+      color: var(--text-main);
+      background: radial-gradient(circle at top right, var(--bg-grad-start), transparent 55%),
+                  radial-gradient(circle at bottom left, var(--bg-grad-mid), transparent 55%),
+                  linear-gradient(160deg, var(--bg-grad-start), var(--bg-grad-mid) 52%, var(--bg-grad-end));
+      min-height: 100vh;
+      overflow-x: hidden;
+      transition: background 0.35s ease, color 0.3s ease;
+    }
+
+    .glass-card {
+      background: var(--card-bg);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--card-border);
+      border-radius: 26px;
+      box-shadow:
+        0 14px 34px -12px rgba(15, 23, 42, 0.09),
+        inset 0 1px 0 rgba(255, 255, 255, 0.85);
+    }
+
+    html.dark .glass-card {
+      box-shadow:
+        0 16px 36px -14px rgba(0, 0, 0, 0.65),
+        inset 0 1px 0 rgba(251, 191, 36, 0.14);
+    }
+
+    .clay-btn {
+      border-radius: 20px;
+      box-shadow:
+        0 6px 14px -4px rgba(15, 23, 42, 0.14),
+        inset 0 2px 3px rgba(255, 255, 255, 0.65),
+        inset 0 -2px 4px rgba(15, 23, 42, 0.08);
+      transition: transform 0.15s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+    }
+
+    .clay-btn:hover:not(:disabled) {
+      transform: translateY(-2px);
+    }
+
+    .clay-btn:active:not(:disabled) {
+      transform: scale(0.97);
+    }
+
+    .clay-btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .app-icon-tile {
+      width: 68px;
+      height: 68px;
+      border-radius: 22px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 30px;
+      box-shadow:
+        0 10px 20px -6px rgba(15, 23, 42, 0.16),
+        inset 0 2px 4px rgba(255, 255, 255, 0.7);
+      transition: transform 0.18s ease;
+    }
+
+    .app-launcher-btn:hover .app-icon-tile {
+      transform: scale(1.06) rotate(-2deg);
+    }
+
+    .rakan-logo-badge {
+      background: #ffffff;
+      border-radius: 9999px;
+      box-shadow: 0 8px 20px -6px rgba(15, 23, 42, 0.18);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    input[type="range"].rakan-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 12px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.3);
+      outline: none;
+    }
+
+    input[type="range"].rakan-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: #0284c7;
+      border: 4px solid #ffffff;
+      box-shadow: 0 4px 12px rgba(2, 132, 199, 0.45);
+      cursor: pointer;
+    }
+
+    html.dark input[type="range"].rakan-slider::-webkit-slider-thumb {
+      background: #d97706;
+      border-color: #fef3c7;
+      box-shadow: 0 4px 12px rgba(217, 119, 6, 0.45);
+    }
+
+    .floating-dock {
+      background: rgba(255, 255, 255, 0.86);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border: 1px solid rgba(255, 255, 255, 0.95);
+      box-shadow: 0 14px 36px -8px rgba(15, 23, 42, 0.18);
+    }
+
+    html.dark .floating-dock {
+      background: rgba(30, 17, 8, 0.9);
+      border-color: rgba(251, 191, 36, 0.25);
+      box-shadow: 0 14px 36px -8px rgba(0, 0, 0, 0.78);
+    }
+
+    #toast-box {
+      position: fixed;
+      top: 18px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-140%);
+      z-index: 120;
+      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+      max-width: 92vw;
+    }
+
+    #toast-box.show {
+      transform: translateX(-50%) translateY(0);
+    }
+
+    #lab-result-modal {
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+    }
+
+    @keyframes confettiFall {
+      0% { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(100vh) rotate(540deg); opacity: 0; }
+    }
+
+    .confetti-piece {
+      position: fixed;
+      top: -16px;
+      width: 10px;
+      height: 16px;
+      border-radius: 3px;
+      z-index: 130;
+      pointer-events: none;
+      animation: confettiFall 2.8s linear forwards;
+    }
+
+    @media print {
+      .no-print { display: none !important; }
+      body {
+        background: #ffffff !important;
+        color: #0f172a !important;
+      }
+      .glass-card {
+        background: #ffffff !important;
+        border: 1px solid #cbd5e1 !important;
+        box-shadow: none !important;
+      }
+      #print-report-modal {
+        position: static !important;
+        display: block !important;
+        background: #ffffff !important;
+        padding: 0 !important;
+      }
+    }
+  </style>
+</head>
+<body class="pb-28 sm:pb-32 selection:bg-sky-500/20">
+
+  <!-- Toast Message Box -->
+  <div id="toast-box" class="px-5 py-3 rounded-2xl bg-slate-900/95 dark:bg-amber-950/95 text-white dark:text-amber-100 border border-white/15 dark:border-amber-400/30 shadow-2xl flex items-center gap-2.5 text-sm font-bold">
+    <span id="toast-icon">✨</span>
+    <span id="toast-message">تم الحفظ</span>
+  </div>
+
+  <!-- Compact Popup Modal for Viewing a Saved Lab Report -->
+  <div id="lab-result-modal" class="hidden fixed inset-0 z-[95] bg-slate-950/55 flex items-center justify-center p-3 sm:p-5 no-print" onclick="handleLabModalBackdropClick(event)">
+    <div class="glass-card w-full max-w-xl max-h-[86vh] overflow-y-auto p-4 sm:p-6 space-y-4 relative" onclick="event.stopPropagation()">
+      <div class="flex items-start justify-between gap-3 border-b border-slate-200/70 dark:border-amber-500/20 pb-3">
+        <div class="min-w-0">
+          <span id="lab-modal-category" class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-sky-500/15 dark:bg-amber-500/15 text-sky-800 dark:text-amber-200"></span>
+          <h4 id="lab-modal-title" class="text-base sm:text-lg font-black mt-1"></h4>
+          <p id="lab-modal-date" class="text-[11px] opacity-70 font-bold"></p>
+        </div>
+        <button type="button" onclick="closeLabResultModal()" class="clay-btn px-3 py-1.5 text-xs font-extrabold bg-rose-600/90 text-white shrink-0">
+          ✕ إغلاق
+        </button>
+      </div>
+
+      <div id="lab-modal-photo-wrap" class="hidden">
+        <img id="lab-modal-photo" src="" alt="صورة التحليل" class="w-full max-h-52 object-contain rounded-2xl bg-black/5 dark:bg-black/30 border border-white/70" />
+      </div>
+
+      <div id="lab-modal-initial-q" class="hidden text-xs font-extrabold p-3 rounded-2xl bg-sky-500/10 dark:bg-amber-500/10 text-sky-900 dark:text-amber-200"></div>
+
+      <div id="lab-modal-analysis" class="text-xs sm:text-sm leading-relaxed whitespace-pre-line p-3.5 rounded-2xl bg-white/75 dark:bg-amber-950/55 border border-white/70 dark:border-amber-500/15"></div>
+
+      <div id="lab-modal-followups" class="space-y-2"></div>
+
+      <div class="flex gap-2 pt-1">
+        <input id="lab-modal-followup-input" type="text" placeholder="اطرح سؤالاً إضافياً حول هذا التحليل..." class="flex-1 px-3 py-2 rounded-xl text-xs font-bold bg-white/85 dark:bg-amber-950/75 border border-slate-200 dark:border-amber-500/20 outline-none" />
+        <button id="lab-modal-followup-btn" type="button" onclick="submitModalFollowUp()" class="clay-btn px-4 py-2 text-xs font-extrabold bg-indigo-600 text-white shrink-0">
+          إرسال السؤال
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Doctor Smart Report Printable Modal -->
+  <div id="print-report-modal" class="hidden fixed inset-0 z-[100] bg-slate-950/60 backdrop-blur-sm p-3 sm:p-6 overflow-y-auto">
+    <div class="glass-card max-w-3xl mx-auto p-5 sm:p-8 space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200/70 dark:border-amber-500/20 pb-4 no-print">
+        <h3 class="text-lg font-black">🩺 تقرير الطبيب الذكي (آخر 7 أيام)</h3>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="window.print()" class="clay-btn px-4 py-2 text-xs font-extrabold bg-sky-600 text-white">
+            🖨️ طباعة / حفظ PDF
+          </button>
+          <button type="button" onclick="closeDoctorReport()" class="clay-btn px-3.5 py-2 text-xs font-extrabold bg-slate-200 dark:bg-amber-900/60">
+            إغلاق
+          </button>
+        </div>
+      </div>
+      <div id="doctor-report-content" class="space-y-4 text-sm leading-relaxed"></div>
+    </div>
+  </div>
+
+  <!-- Main Container -->
+  <div class="max-w-5xl mx-auto px-3.5 sm:px-6 pt-4 space-y-5">
+
+    <!-- Top Header & Night Mode Switcher -->
+    <header class="flex items-center justify-between gap-3 no-print">
+      <div class="flex items-center gap-2.5">
+        <button type="button" onclick="openWelcomeHub()" class="w-11 h-11 rakan-logo-badge p-1 border border-slate-200/80 cursor-pointer shrink-0" title="الشاشة الترحيبية">
+          <img src="./logo.png" alt="شعار راكان" class="rakan-logo-img w-full h-full object-contain rounded-full" />
+        </button>
+        <div>
+          <button type="button" onclick="openWelcomeHub()" class="text-xs font-extrabold tracking-wide text-sky-700 dark:text-amber-300 block text-right hover:underline">
+            دفتر راكان الذكي • القائمة الترحيبية
+          </button>
+          <div class="flex items-center gap-2 text-[11px] opacity-75">
+            <span id="night-mode-status">الوضع الليلي: تلقائي</span>
+            <span>•</span>
+            <span id="autosave-indicator" class="font-bold text-emerald-700 dark:text-emerald-300">حفظ تلقائي نشط ✓</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 flex-wrap justify-end">
+        <button id="pwa-install-btn" type="button" onclick="triggerPWAInstall()" class="hidden clay-btn px-3 py-2 text-xs font-extrabold bg-emerald-600 text-white">
+          📲 تثبيت التطبيق
+        </button>
+        <button type="button" onclick="openWelcomeHub()" class="clay-btn px-3 py-2 text-xs font-extrabold bg-white/80 dark:bg-amber-950/80 border border-white/80 dark:border-amber-500/25">
+          🏠 التطبيقات
+        </button>
+        <button type="button" onclick="cycleNightMode()" class="clay-btn px-3.5 py-2 text-xs font-extrabold bg-white/80 dark:bg-amber-950/80 border border-white/80 dark:border-amber-500/25 flex items-center gap-1.5">
+          <span id="night-btn-icon">🌗</span>
+          <span id="night-btn-label">تلقائي</span>
+        </button>
+        <button type="button" onclick="switchTab('settings')" class="clay-btn px-3.5 py-2 text-xs font-extrabold bg-white/80 dark:bg-amber-950/80 border border-white/80 dark:border-amber-500/25">
+          ⚙️ الإعدادات
+        </button>
+      </div>
+    </header>
+
+    <!-- ========================================================= -->
+    <!-- WELCOME SCREEN & ICON-BASED STANDALONE APPS LAUNCHER      -->
+    <!-- ========================================================= -->
+    <section id="tab-welcome" class="tab-panel space-y-5">
+      <div class="glass-card p-6 sm:p-8 space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-slate-200/70 dark:border-amber-500/20 pb-5">
+          <div class="flex items-center gap-4">
+            <div class="w-20 h-20 sm:w-24 sm:h-24 rakan-logo-badge p-1.5 border border-slate-200/90 shrink-0">
+              <img src="./logo.png" alt="شعار تطبيق راكان" class="rakan-logo-img w-full h-full object-contain rounded-full" />
+            </div>
+            <div class="space-y-1">
+              <span class="inline-block px-3 py-1 rounded-full text-xs font-extrabold bg-sky-500/15 dark:bg-amber-500/20 text-sky-800 dark:text-amber-200">
+                أهلاً بك في عالم راكان
+              </span>
+              <h2 class="text-2xl sm:text-3xl font-black">تطبيقات راكان</h2>
+              <p class="text-xs sm:text-sm opacity-75 font-semibold">
+                اختر أيقونة التطبيق للانتقال مباشرة إلى القسم المطلوب
+              </p>
+            </div>
+          </div>
+          <div class="p-3.5 rounded-2xl bg-white/70 dark:bg-amber-950/45 border border-white/80 dark:border-amber-500/20 text-xs font-bold shrink-0">
+            <div>الاسم: <strong>راكان</strong> • فصيلة الدم: <strong>A+</strong></div>
+            <div class="opacity-75 mt-0.5">الميلاد: ٢٨ أكتوبر ٢٠٢٦، ١٢:٣٦ ظهراً</div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4 sm:gap-5 pt-1">
+          <button type="button" onclick="launchStandaloneApp('hub')" class="app-launcher-btn clay-btn p-4 bg-white/75 dark:bg-amber-950/45 border border-white/90 dark:border-amber-500/20 flex flex-col items-center justify-center text-center gap-2.5">
+            <div class="app-icon-tile bg-sky-500/15 dark:bg-amber-400/15">🍼</div>
+            <span class="text-xs sm:text-sm font-black leading-snug">الشاشة الرئيسية</span>
+            <span class="text-[10px] font-bold opacity-70">الرضعات والعمر والروتين</span>
+          </button>
+
+          <button type="button" onclick="launchStandaloneApp('app-labs')" class="app-launcher-btn clay-btn p-4 bg-white/75 dark:bg-amber-950/45 border border-white/90 dark:border-amber-500/20 flex flex-col items-center justify-center text-center gap-2.5">
+            <div class="app-icon-tile bg-indigo-500/15 dark:bg-amber-400/15">🔬</div>
+            <span class="text-xs sm:text-sm font-black leading-snug">التحاليل والـ AI</span>
+            <span class="text-[10px] font-bold opacity-70">تصوير وتحليل وأرشيف</span>
+          </button>
+
+          <button type="button" onclick="launchStandaloneApp('app-qa')" class="app-launcher-btn clay-btn p-4 bg-white/75 dark:bg-amber-950/45 border border-white/90 dark:border-amber-500/20 flex flex-col items-center justify-center text-center gap-2.5">
+            <div class="app-icon-tile bg-emerald-500/15 dark:bg-amber-400/15">💬</div>
+            <span class="text-xs sm:text-sm font-black leading-snug">الأسئلة الطبية</span>
+            <span class="text-[10px] font-bold opacity-70">استشارات وأرشيف صحي</span>
+          </button>
+
+          <button type="button" onclick="launchStandaloneApp('app-vaccines')" class="app-launcher-btn clay-btn p-4 bg-white/75 dark:bg-amber-950/45 border border-white/90 dark:border-amber-500/20 flex flex-col items-center justify-center text-center gap-2.5">
+            <div class="app-icon-tile bg-amber-500/15 dark:bg-amber-400/15">💉</div>
+            <span class="text-xs sm:text-sm font-black leading-snug">التطعيمات</span>
+            <span class="text-[10px] font-bold opacity-70">الجدول الوطني ومواعيده</span>
+          </button>
+
+          <button type="button" onclick="launchStandaloneApp('app-milestones')" class="app-launcher-btn clay-btn p-4 bg-white/75 dark:bg-amber-950/45 border border-white/90 dark:border-amber-500/20 flex flex-col items-center justify-center text-center gap-2.5">
+            <div class="app-icon-tile bg-rose-500/15 dark:bg-amber-400/15">🌟</div>
+            <span class="text-xs sm:text-sm font-black leading-snug">الذكريات</span>
+            <span class="text-[10px] font-bold opacity-70">المراحل والإنجازات</span>
+          </button>
+
+          <button type="button" onclick="launchStandaloneApp('app-appointments')" class="app-launcher-btn clay-btn p-4 bg-white/75 dark:bg-amber-950/45 border border-white/90 dark:border-amber-500/20 flex flex-col items-center justify-center text-center gap-2.5">
+            <div class="app-icon-tile bg-teal-500/15 dark:bg-amber-400/15">📅</div>
+            <span class="text-xs sm:text-sm font-black leading-snug">المواعيد الصحية</span>
+            <span class="text-[10px] font-bold opacity-70">الزيارات والمتابعة</span>
+          </button>
+
+          <button type="button" onclick="launchStandaloneApp('app-dosage')" class="app-launcher-btn clay-btn p-4 bg-white/75 dark:bg-amber-950/45 border border-white/90 dark:border-amber-500/20 flex flex-col items-center justify-center text-center gap-2.5 col-span-2 sm:col-span-1">
+            <div class="app-icon-tile bg-violet-500/15 dark:bg-amber-400/15">💊</div>
+            <span class="text-xs sm:text-sm font-black leading-snug">AI الجرعات والأدوية</span>
+            <span class="text-[10px] font-bold opacity-70">سحب مل وسجل وأمان</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 1. Fixed Baby Identity Card + Live Age Ticker -->
+    <section id="baby-identity-card" class="glass-card p-5 sm:p-6 relative overflow-hidden">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        <div class="flex items-center gap-4">
+          <div class="w-16 h-16 sm:w-20 sm:h-20 rakan-logo-badge p-1.5 border border-white/90 shrink-0">
+            <img src="./logo.png" alt="شعار راكان" class="rakan-logo-img w-full h-full object-contain rounded-full" />
+          </div>
+          <div class="space-y-1">
+            <div class="flex flex-wrap items-center gap-2">
+              <h1 class="text-2xl sm:text-3xl font-black">راكان</h1>
+              <span class="px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-rose-500/15 text-rose-700 dark:bg-amber-400/20 dark:text-amber-200 border border-rose-500/20 dark:border-amber-400/30">
+                فصيلة الدم: A+
+              </span>
+              <span id="month-badge" class="hidden px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-amber-400/25 text-amber-800 dark:text-amber-200 animate-pulse">
+                🎉 شهر جديد!
+              </span>
+            </div>
+            <p class="text-xs sm:text-sm opacity-75 font-semibold">
+              وُلد في ٢٨ أكتوبر ٢٠٢٦، الساعة ١٢:٣٦ ظهراً
+            </p>
+          </div>
+        </div>
+
+        <!-- Live Age Ticker -->
+        <div class="bg-white/60 dark:bg-amber-950/45 border border-white/80 dark:border-amber-500/20 rounded-2xl p-3.5 sm:px-5">
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <span class="text-[11px] font-extrabold opacity-75">⏳ عدّاد عمر راكان الحي</span>
+            <span id="age-seconds-pill" class="text-[11px] font-mono font-bold px-2 py-0.5 rounded-full bg-sky-500/15 dark:bg-amber-400/15">00ث</span>
+          </div>
+          <div class="grid grid-cols-4 gap-2 text-center">
+            <div class="px-2 py-1.5 rounded-xl bg-white/75 dark:bg-amber-900/35">
+              <div id="age-months" class="text-lg sm:text-xl font-black text-sky-700 dark:text-amber-300">0</div>
+              <div class="text-[10px] font-bold opacity-75">أشهر</div>
+            </div>
+            <div class="px-2 py-1.5 rounded-xl bg-white/75 dark:bg-amber-900/35">
+              <div id="age-weeks" class="text-lg sm:text-xl font-black text-emerald-700 dark:text-amber-200">0</div>
+              <div class="text-[10px] font-bold opacity-75">أسابيع</div>
+            </div>
+            <div class="px-2 py-1.5 rounded-xl bg-white/75 dark:bg-amber-900/35">
+              <div id="age-days" class="text-lg sm:text-xl font-black text-amber-700 dark:text-amber-300">0</div>
+              <div class="text-[10px] font-bold opacity-75">أيام</div>
+            </div>
+            <div class="px-2 py-1.5 rounded-xl bg-white/75 dark:bg-amber-900/35">
+              <div id="age-hours" class="text-lg sm:text-xl font-black text-indigo-700 dark:text-amber-200">0</div>
+              <div class="text-[10px] font-bold opacity-75">ساعات</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- TAB 1: SMART HUB (Rings, Next Feed Timer, Timeline)      -->
+    <!-- ========================================================= -->
+    <section id="tab-hub" class="tab-panel hidden space-y-5">
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <div class="glass-card p-5 lg:col-span-2 flex flex-col justify-between gap-4">
+          <div class="flex items-center justify-between">
+            <h2 class="text-base sm:text-lg font-extrabold">🎯 حلقات نشاط راكان اليوم</h2>
+            <span class="text-xs font-bold opacity-70">تحديث فوري</span>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2 sm:gap-4 items-center">
+            <div class="flex flex-col items-center gap-1.5 p-2 rounded-2xl bg-white/45 dark:bg-amber-950/30">
+              <div class="relative w-24 h-24 sm:w-28 sm:h-28 flex items-center justify-center">
+                <svg class="w-full h-full -rotate-90" viewBox="0 0 100 100">
+                  <circle cx="50" cy="50" r="40" stroke="currentColor" stroke-width="9" fill="transparent" class="text-slate-300/35" />
+                  <circle id="ring-milk" cx="50" cy="50" r="40" stroke="#0ea5e9" stroke-width="9" stroke-linecap="round" fill="transparent" stroke-dasharray="251.2" stroke-dashoffset="251.2" style="transition: stroke-dashoffset 0.6s ease;" />
+                </svg>
+                <div class="absolute inset-0 flex flex-col items-center justify-center text-center">
+                  <span id="ring-milk-val" class="text-sm sm:text-base font-black">0</span>
+                  <span class="text-[10px] font-bold opacity-75">مل</span>
+                </div>
+              </div>
+              <div class="text-center">
+                <div class="text-xs font-extrabold">🍼 الحليب</div>
+                <div id="ring-milk-pct" class="text-[11px] opacity-75 font-bold">0% من الهدف</div>
+              </div>
+            </div>
+
+            <div class="flex flex-col items-center gap-1.5 p-2 rounded-2xl bg-white/45 dark:bg-amber-950/30">
+              <div class="relative w-24 h-24 sm:w-28 sm:h-28 flex items-center justify-center">
+                <svg class="w-full h-full -rotate-90" viewBox="0 0 100 100">
+                  <circle cx="50" cy="50" r="40" stroke="currentColor" stroke-width="9" fill="transparent" class="text-slate-300/35" />
+                  <circle id="ring-sleep" cx="50" cy="50" r="40" stroke="#8b5cf6" stroke-width="9" stroke-linecap="round" fill="transparent" stroke-dasharray="251.2" stroke-dashoffset="251.2" style="transition: stroke-dashoffset 0.6s ease;" />
+                </svg>
+                <div class="absolute inset-0 flex flex-col items-center justify-center text-center">
+                  <span id="ring-sleep-val" class="text-sm sm:text-base font-black">0.0</span>
+                  <span class="text-[10px] font-bold opacity-75">ساعة</span>
+                </div>
+              </div>
+              <div class="text-center">
+                <div class="text-xs font-extrabold">😴 النوم</div>
+                <div id="ring-sleep-pct" class="text-[11px] opacity-75 font-bold">0% من الهدف</div>
+              </div>
+            </div>
+
+            <div class="flex flex-col items-center gap-1.5 p-2 rounded-2xl bg-white/45 dark:bg-amber-950/30">
+              <div class="relative w-24 h-24 sm:w-28 sm:h-28 flex items-center justify-center">
+                <svg class="w-full h-full -rotate-90" viewBox="0 0 100 100">
+                  <circle cx="50" cy="50" r="40" stroke="currentColor" stroke-width="9" fill="transparent" class="text-slate-300/35" />
+                  <circle id="ring-diaper" cx="50" cy="50" r="40" stroke="#10b981" stroke-width="9" stroke-linecap="round" fill="transparent" stroke-dasharray="251.2" stroke-dashoffset="251.2" style="transition: stroke-dashoffset 0.6s ease;" />
+                </svg>
+                <div class="absolute inset-0 flex flex-col items-center justify-center text-center">
+                  <span id="ring-diaper-val" class="text-sm sm:text-base font-black">0</span>
+                  <span class="text-[10px] font-bold opacity-75">حفاض</span>
+                </div>
+              </div>
+              <div class="text-center">
+                <div class="text-xs font-extrabold">🧷 الحفاضات</div>
+                <div id="ring-diaper-pct" class="text-[11px] opacity-75 font-bold">0% من الهدف</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="p-3 rounded-2xl bg-sky-500/10 dark:bg-amber-500/10 border border-sky-500/20 dark:border-amber-500/20 flex flex-wrap items-center justify-between gap-2 text-xs">
+            <span class="font-extrabold">💧 مؤشر الترطيب اليومي (الحفاضات المبللة):</span>
+            <span id="hydration-status-text" class="font-bold">بانتظار تسجيل أول حفاض اليوم</span>
+          </div>
+        </div>
+
+        <div class="glass-card p-5 flex flex-col items-center justify-center text-center space-y-3">
+          <div class="text-xs font-extrabold opacity-75">⏱️ مؤقت الرضعة القادمة الذكي</div>
+          <div class="relative w-32 h-32 flex items-center justify-center">
+            <svg class="w-32 h-32 -rotate-90" viewBox="0 0 120 120">
+              <circle cx="60" cy="60" r="50" stroke="currentColor" stroke-width="10" fill="transparent" class="text-slate-300/35" />
+              <circle id="next-feed-ring" cx="60" cy="60" r="50" stroke="#10b981" stroke-width="10" stroke-linecap="round" fill="transparent" stroke-dasharray="314.16" stroke-dashoffset="0" style="transition: stroke-dashoffset 0.5s linear, stroke 0.5s ease;" />
+            </svg>
+            <div class="absolute inset-0 flex flex-col items-center justify-center">
+              <span id="next-feed-countdown" class="text-lg font-black font-mono">--:--</span>
+              <span class="text-[10px] opacity-70 font-bold">كل 3 ساعات</span>
+            </div>
+          </div>
+          <p id="next-feed-caption" class="text-xs font-bold opacity-80">سجّل رضعة لبدء العدّ التلقائي</p>
+          <button type="button" onclick="scrollToQuickLogs()" class="clay-btn px-4 py-2 text-xs font-extrabold bg-sky-600 text-white w-full">
+            + تسجيل رضعة الآن
+          </button>
+        </div>
+      </div>
+
+      <div class="glass-card p-5 space-y-4">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-base sm:text-lg font-extrabold">🕒 الخط الزمني البصري لليوم</h2>
+            <p class="text-xs opacity-70">ترتيب زمني لأحداث راكان اليومية لاكتشاف روتينه بسهولة</p>
+          </div>
+          <span id="timeline-count" class="px-3 py-1 rounded-full text-xs font-extrabold bg-sky-500/15 dark:bg-amber-500/15">0 أحداث</span>
+        </div>
+
+        <div id="timeline-container" class="space-y-2.5"></div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- TAB 2: QUICK LOGS (Feeding, Diapers, Sleep & White Noise) -->
+    <!-- ========================================================= -->
+    <section id="tab-logs" class="tab-panel hidden space-y-5">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div class="glass-card p-5 space-y-4">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="text-base sm:text-lg font-extrabold">🍼 الرضاعة اليومية</h3>
+            <div class="flex items-center gap-1.5">
+              <label for="formula-select" class="text-[11px] font-bold opacity-75">نوع الحليب:</label>
+              <select id="formula-select" onchange="updateFormula(this.value)" class="text-xs font-extrabold rounded-xl px-2.5 py-1.5 bg-white/85 dark:bg-amber-950/80 border border-slate-200 dark:border-amber-500/25 outline-none">
+                <option value="Novalac">Novalac</option>
+                <option value="Similac">Similac</option>
+                <option value="Bebelac">Bebelac</option>
+                <option value="Aptamil">Aptamil</option>
+                <option value="حليب أم">حليب أم</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-white/60 dark:bg-amber-950/35 border border-white/80 dark:border-amber-500/15 space-y-4">
+            <div class="flex items-center gap-4">
+              <div class="w-16 h-24 shrink-0 flex items-center justify-center">
+                <svg viewBox="0 0 80 120" class="w-16 h-24">
+                  <path d="M30 22 C30 8, 50 8, 50 22 L54 28 L26 28 Z" fill="#f59e0b" opacity="0.85" />
+                  <rect x="22" y="28" width="36" height="9" rx="4" fill="#0284c7" />
+                  <rect x="18" y="37" width="44" height="72" rx="12" fill="rgba(255,255,255,0.6)" stroke="#94a3b8" stroke-width="2.5" />
+                  <defs>
+                    <clipPath id="bottle-clip">
+                      <rect x="20.5" y="39.5" width="39" height="67" rx="9.5" />
+                    </clipPath>
+                  </defs>
+                  <g clip-path="url(#bottle-clip)">
+                    <rect id="bottle-liquid" x="20" y="75" width="40" height="70" fill="#38bdf8" style="transition: y 0.2s ease;" />
+                  </g>
+                  <line x1="48" y1="54" x2="58" y2="54" stroke="#64748b" stroke-width="1.5" />
+                  <line x1="48" y1="72" x2="58" y2="72" stroke="#64748b" stroke-width="1.5" />
+                  <line x1="48" y1="90" x2="58" y2="90" stroke="#64748b" stroke-width="1.5" />
+                </svg>
+              </div>
+
+              <div class="flex-1 space-y-2">
+                <div class="flex items-baseline justify-between">
+                  <span class="text-xs font-bold opacity-75">كمية الرضعة الصناعية</span>
+                  <span class="text-2xl font-black text-sky-700 dark:text-amber-300"><span id="milk-slider-val">120</span> <span class="text-xs">مل</span></span>
+                </div>
+                <input id="milk-slider" type="range" min="30" max="240" step="10" value="120" oninput="onMilkSliderChange(this.value)" class="w-full rakan-slider" />
+                <div class="flex justify-between text-[10px] font-bold opacity-60">
+                  <span>30 مل</span>
+                  <span>120 مل</span>
+                  <span>240 مل</span>
+                </div>
+              </div>
+            </div>
+
+            <button type="button" onclick="logBottleFeed()" class="clay-btn w-full py-3 text-sm font-black bg-sky-600 text-white">
+              🍼 حفظ رضعة (<span id="milk-btn-ml">120</span> مل)
+            </button>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-white/60 dark:bg-amber-950/35 border border-white/80 dark:border-amber-500/15 space-y-3">
+            <div class="text-xs font-extrabold">🤱 مؤقت رضاعة طبيعية حي لكل جهة</div>
+            <div class="grid grid-cols-2 gap-3">
+              <div class="p-3 rounded-xl bg-rose-500/10 dark:bg-amber-500/10 text-center space-y-2">
+                <div class="text-xs font-extrabold">الجهة اليسرى</div>
+                <div id="breast-left-timer" class="text-lg font-black font-mono">00:00</div>
+                <div class="flex gap-1.5 justify-center">
+                  <button type="button" onclick="toggleBreastTimer('left')" id="breast-left-btn" class="clay-btn px-3 py-1.5 text-xs font-extrabold bg-rose-600 text-white">
+                    ابدأ
+                  </button>
+                  <button type="button" onclick="saveBreastSession('left')" class="clay-btn px-2.5 py-1.5 text-xs font-extrabold bg-emerald-600 text-white">
+                    حفظ
+                  </button>
+                </div>
+              </div>
+
+              <div class="p-3 rounded-xl bg-amber-500/10 dark:bg-amber-500/10 text-center space-y-2">
+                <div class="text-xs font-extrabold">الجهة اليمنى</div>
+                <div id="breast-right-timer" class="text-lg font-black font-mono">00:00</div>
+                <div class="flex gap-1.5 justify-center">
+                  <button type="button" onclick="toggleBreastTimer('right')" id="breast-right-btn" class="clay-btn px-3 py-1.5 text-xs font-extrabold bg-amber-600 text-white">
+                    ابدأ
+                  </button>
+                  <button type="button" onclick="saveBreastSession('right')" class="clay-btn px-2.5 py-1.5 text-xs font-extrabold bg-emerald-600 text-white">
+                    حفظ
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="space-y-4">
+          <div class="glass-card p-5 space-y-3.5">
+            <h3 class="text-base sm:text-lg font-extrabold">🧷 الحفاضات والهضم</h3>
+
+            <div class="grid grid-cols-3 gap-2">
+              <button type="button" onclick="selectDiaperKind('مبلل')" id="diaper-btn-مبلل" class="clay-btn py-2.5 px-2 text-xs font-extrabold bg-sky-600 text-white">
+                💧 مبلل
+              </button>
+              <button type="button" onclick="selectDiaperKind('متسخ')" id="diaper-btn-متسخ" class="clay-btn py-2.5 px-2 text-xs font-extrabold bg-white/80 dark:bg-amber-950/60">
+                💩 متسخ
+              </button>
+              <button type="button" onclick="selectDiaperKind('مبلل ومتسخ')" id="diaper-btn-مبلل ومتسخ" class="clay-btn py-2.5 px-2 text-xs font-extrabold bg-white/80 dark:bg-amber-950/60">
+                ✨ كلاهما
+              </button>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2.5 text-xs">
+              <div>
+                <label for="stool-texture" class="block font-bold opacity-75 mb-1">القوام</label>
+                <select id="stool-texture" onchange="persistDraftField('stoolTexture', this.value)" class="w-full rounded-xl px-2.5 py-2 font-bold bg-white/85 dark:bg-amber-950/80 border border-slate-200 dark:border-amber-500/25 outline-none">
+                  <option value="طبيعي">طبيعي</option>
+                  <option value="لين">لين</option>
+                  <option value="سائل">سائل</option>
+                  <option value="متماسك">متماسك</option>
+                </select>
+              </div>
+              <div>
+                <label for="stool-color" class="block font-bold opacity-75 mb-1">اللون</label>
+                <select id="stool-color" onchange="persistDraftField('stoolColor', this.value)" class="w-full rounded-xl px-2.5 py-2 font-bold bg-white/85 dark:bg-amber-950/80 border border-slate-200 dark:border-amber-500/25 outline-none">
+                  <option value="أصفر خردلي">🟡 أصفر خردلي</option>
+                  <option value="بني فاتح">🟤 بني فاتح</option>
+                  <option value="أخضر">🟢 أخضر</option>
+                  <option value="أخرى">⚪ أخرى</option>
+                </select>
+              </div>
+            </div>
+
+            <input id="diaper-note" type="text" oninput="persistDraftField('diaperNote', this.value)" placeholder="ملاحظة راحة البطن (مثال: غازات خفيفة، تجشؤ مريح...)" class="w-full rounded-xl px-3 py-2 text-xs font-bold bg-white/85 dark:bg-amber-950/80 border border-slate-200 dark:border-amber-500/25 outline-none" />
+
+            <button type="button" onclick="logDiaper()" class="clay-btn w-full py-2.5 text-sm font-black bg-emerald-600 text-white">
+              ✓ تسجيل تغيير الحفاض
+            </button>
+          </div>
+
+          <div class="glass-card p-5 space-y-4">
+            <div class="flex items-center justify-between">
+              <h3 class="text-base sm:text-lg font-extrabold">😴 النوم وأصوات التهدئة</h3>
+              <span id="sleep-active-badge" class="text-xs font-extrabold px-2.5 py-1 rounded-full bg-indigo-500/15 text-indigo-700 dark:bg-amber-500/20 dark:text-amber-200">مستيقظ</span>
+            </div>
+
+            <div class="p-3.5 rounded-2xl bg-white/60 dark:bg-amber-950/35 flex items-center justify-between gap-3">
+              <div>
+                <div class="text-xs opacity-70 font-bold">مدة جلسة النوم الحالية</div>
+                <div id="sleep-timer-display" class="text-xl font-black font-mono">00:00:00</div>
+              </div>
+              <button type="button" id="sleep-toggle-btn" onclick="toggleSleepSession()" class="clay-btn px-4 py-2.5 text-xs font-black bg-indigo-600 text-white">
+                بدء النوم
+              </button>
+            </div>
+
+            <div class="p-3.5 rounded-2xl bg-white/60 dark:bg-amber-950/35 space-y-3">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-extrabold">🎵 مولّد أصوات التهدئة (بدون إنترنت)</span>
+                <span id="sound-auto-off-label" class="text-[11px] font-bold opacity-75">إيقاف تلقائي: معطّل</span>
+              </div>
+
+              <div class="grid grid-cols-3 gap-2">
+                <button type="button" onclick="toggleSoothingSound('white')" id="sound-btn-white" class="clay-btn py-2 px-2 text-xs font-extrabold bg-white/85 dark:bg-amber-950/70">
+                  ☁️ ضوضاء بيضاء
+                </button>
+                <button type="button" onclick="toggleSoothingSound('rain')" id="sound-btn-rain" class="clay-btn py-2 px-2 text-xs font-extrabold bg-white/85 dark:bg-amber-950/70">
+                  🌧️ مطر هادئ
+                </button>
+                <button type="button" onclick="toggleSoothingSound('heartbeat')" id="sound-btn-heartbeat" class="clay-btn py-2 px-2 text-xs font-extrabold bg-white/85 dark:bg-amber-950/70">
+                  💓 نبض قلب
+                </button>
+              </div>
+
+              <div class="flex items-center gap-2 text-xs">
+                <span class="font-bold opacity-75 shrink-0">مؤقت الإيقاف:</span>
+                <button type="button" onclick="setSoundAutoStop(0)" class="px-2.5 py-1 rounded-lg font-bold bg-slate-200/70 dark:bg-amber-900/50">إيقاف</button>
+                <button type="button" onclick="setSoundAutoStop(15)" class="px-2.5 py-1 rounded-lg font-bold bg-slate-200/70 dark:bg-amber-900/50">15د</button>
+                <button type="button" onclick="setSoundAutoStop(30)" class="px-2.5 py-1 rounded-lg font-bold bg-slate-200/70 dark:bg-amber-900/50">30د</button>
+                <button type="button" onclick="setSoundAutoStop(60)" class="px-2.5 py-1 rounded-lg font-bold bg-slate-200/70 dark:bg-amber-900/50">60د</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- TAB 3: GROWTH TRACKER (Chart.js + Birth Comparison)       -->
+    <!-- ========================================================= -->
+    <section id="tab-growth" class="tab-panel hidden space-y-5">
+      <div class="glass-card p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div class="space-y-1">
+          <div class="text-xs font-extrabold text-emerald-700 dark:text-amber-300">🌱 مقارنة النمو منذ الولادة</div>
+          <h3 class="text-xl sm:text-2xl font-black">
+            الوزن الحالي: <span id="current-weight-val">2.90</span> كجم
+            <span class="text-sm font-extrabold text-emerald-600 dark:text-emerald-400">(زيادة <span id="weight-gain-val">+0.00</span> كجم عن 2.9 كجم)</span>
+          </h3>
+        </div>
+        <div class="text-xs opacity-75 font-bold">
+          قياس الولادة: 2.90 كجم • 28 أكتوبر 2026
+        </div>
+      </div>
+
+      <form onsubmit="addGrowthEntry(event)" class="glass-card p-5 grid grid-cols-2 sm:grid-cols-5 gap-3 items-end">
+        <div>
+          <label for="growth-date" class="block text-xs font-bold mb-1">التاريخ</label>
+          <input id="growth-date" type="date" required class="w-full rounded-xl px-3 py-2 text-xs font-bold bg-white/85 dark:bg-amber-950/80 border border-slate-200 dark:border-amber-500/25 outline-none" />
+        </div>
+        <div>
+          <label for="growth-weight" class="block text-xs font-bold mb-1">الوزن (كجم)</label>
+          <input id="growth-weight" type="number" step="0.01" min="1.5" max="25" placeholder="مثال: 3.45" required class="w-full rounded-xl px-3 py-2 text-xs font-bold bg-white/85 dark:bg-amber-950/80 border border-slate-200 dark:border-amber-500/25 outline-none" />
+        </div>
+        <div>
+          <label for="growth-height" class="block text-xs font-bold mb-1">الطول (سم)</label>
+          <input id="growth-height" type="number" step="0.1" min="35" max="120" placeholder="مثال: 51.5" class="w-full rounded-xl px-3 py-2 text-xs font-bold bg-white/85 dark:bg-amber-950/80 border border-slate-200 dark:border-amber-500/25 outline-none" />
+        </div>
+        <div>
+          <label for="growth-head" class="block text-xs font-bold mb-1">محيط الرأس (سم)</label>
+          <input id="growth-head" type="number" step="0.1" min="25" max="60" placeholder="مثال: 35.5" class="w-full rounded-xl px-3 py-2 text-xs font-bold bg-white/85 dark:bg-amber-950/80 border border-slate-200 dark:border-amber-500/25 outline-none" />
+        </div>
+        <button type="submit" class="clay-btn col-span-2 sm:col-span-1 py-2.5 px-4 text-xs font-black bg-sky-600 text-white">
+          + حفظ القياس
+        </button>
+      </form>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="glass-card p-4 space-y-2">
+          <h4 class="text-sm font-extrabold">⚖️ منحنى الوزن (كجم)</h4>
+          <div class="h-52"><canvas id="weightChart"></canvas></div>
+        </div>
+        <div class="glass-card p-4 space-y-2">
+          <h4 class="text-sm font-extrabold">📏 منحنى الطول (سم)</h4>
+          <div class="h-52"><canvas id="heightChart"></canvas></div>
+        </div>
+        <div class="glass-card p-4 space-y-2">
+          <h4 class="text-sm font-extrabold">🧠 منحنى محيط الرأس (سم)</h4>
+          <div class="h-52"><canvas id="headChart"></canvas></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- TAB 4: HEALTH, VACCINES, AI LABS & MEDICAL Q&A            -->
+    <!-- ========================================================= -->
+    <section id="tab-health" class="tab-panel hidden space-y-5">
+      <div id="health-tools-row" class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div class="glass-card p-5 space-y-4">
+          <h3 class="text-base sm:text-lg font-extrabold">🌡️ مقياس الحرارة وحاسبة خافض الحرارة</h3>
+
+          <div class="p-4 rounded-2xl bg-white/60 dark:bg-amber-950/35 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold opacity-75">درجة الحرارة</span>
+              <span id="temp-display" class="text-2xl font-black text-emerald-600">36.8°C</span>
+            </div>
+            <input id="temp-slider" type="range" min="35.5" max="40.5" step="0.1" value="36.8" oninput="updateTempAndDosage(this.value)" class="w-full rakan-slider" />
+            <div id="temp-status-badge" class="text-xs font-extrabold text-emerald-700 dark:text-emerald-300">طبيعية ومطمئنة</div>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-amber-500/10 border border-amber-500/25 space-y-1.5 text-xs">
+            <div class="font-extrabold">💊 جرعة الباراسيتامول الاسترشادية (15 ملغ/كجم):</div>
+            <p id="paracetamol-suggestion" class="text-sm font-black text-amber-800 dark:text-amber-200"></p>
+            <p class="text-[11px] opacity-75">تنبيه مهم: هذه حاسبة استرشادية بناءً على آخر وزن مسجل، ويجب دائماً مراجعة الطبيب أو الصيدلي قبل إعطاء أي دواء للرضيع.</p>
+          </div>
+        </div>
+
+        <div class="glass-card p-5 flex flex-col justify-between space-y-4">
+          <div class="space-y-2">
+            <h3 class="text-base sm:text-lg font-extrabold">☀️ فيتامين (د) اليومي</h3>
+            <p class="text-xs opacity-75">تذكير يومي بجرعة فيتامين (د) المعتادة لراكان بضغطة زر واحدة.</p>
+            <div id="vitd-today-status" class="p-3 rounded-2xl bg-white/60 dark:bg-amber-950/35 text-xs font-extrabold">
+              لم تُسجل جرعة اليوم بعد
+            </div>
+          </div>
+
+          <button type="button" onclick="logVitaminDToday()" class="clay-btn w-full py-3 text-sm font-black bg-amber-500 text-slate-950">
+            ☀️ تم إعطاء جرعة فيتامين (د) اليوم
+          </button>
+        </div>
+      </div>
+
+      <div id="ai-lab-app-card" class="glass-card p-5 space-y-5">
+        <div id="lab-header-block" class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="text-base sm:text-lg font-extrabold">🔬 قارئ التحاليل الطبية بالذكاء الاصطناعي</h3>
+            <p class="text-xs opacity-75">صوّر التحليل مباشرة أو اختر صورة من الجوال، واحصل على شرح مفصل وحفظ تلقائي في السجل الصحي</p>
+          </div>
+          <span class="px-3 py-1 rounded-full text-xs font-extrabold bg-indigo-500/15 text-indigo-800 dark:bg-amber-500/20 dark:text-amber-200">
+            حفظ تلقائي محلي
+          </span>
+        </div>
+
+        <div id="lab-capture-block" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="p-4 rounded-2xl bg-white/60 dark:bg-amber-950/35 border border-white/80 dark:border-amber-500/15 space-y-3">
+            <div class="grid grid-cols-2 gap-2">
+              <label for="lab-camera-input" class="clay-btn py-2.5 px-3 text-xs font-black bg-sky-600 text-white text-center cursor-pointer flex items-center justify-center gap-1.5">
+                <span>📷</span>
+                <span>تصوير التحليل</span>
+              </label>
+              <input id="lab-camera-input" type="file" accept="image/*" capture="environment" class="hidden" onchange="handleLabImageSelected(event)" />
+
+              <label for="lab-gallery-input" class="clay-btn py-2.5 px-3 text-xs font-black bg-indigo-600 text-white text-center cursor-pointer flex items-center justify-center gap-1.5">
+                <span>🖼️</span>
+                <span>تحميل من الجوال</span>
+              </label>
+              <input id="lab-gallery-input" type="file" accept="image/*" class="hidden" onchange="handleLabImageSelected(event)" />
+            </div>
+
+            <div id="lab-preview-box" class="hidden relative rounded-2xl overflow-hidden border border-white/80 bg-black/5">
+              <img id="lab-preview-img" src="" alt="معاينة التحليل" class="w-full max-h-52 object-contain mx-auto" />
+              <button type="button" onclick="clearSelectedLabImage()" class="clay-btn absolute top-2 left-2 px-2.5 py-1 text-[11px] font-extrabold bg-rose-600 text-white">
+                ✕ مسح الصورة
+              </button>
+            </div>
+            <div id="lab-no-photo-placeholder" class="h-36 rounded-2xl border-2 border-dashed border-slate-300 dark:border-amber-500/25 flex flex-col items-center justify-center text-center p-3 text-xs opacity-70">
+              <span class="text-2xl mb-1">📄</span>
+              <span>اختر «تصوير التحليل» بالكاميرا أو «تحميل من الجوال» من الاستوديو</span>
+            </div>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-white/60 dark:bg-amber-950/35 border border-white/80 dark:border-amber-500/15 space-y-3">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div>
+                <label for="lab-title-input" class="block text-xs font-bold mb-1">اسم التحليل</label>
+                <input id="lab-title-input" type="text" oninput="persistDraftField('labTitle', this.value)" placeholder="مثال: صورة دم كاملة CBC" class="w-full rounded-xl px-3 py-2 text-xs font-bold bg-white/85 dark:bg-amber-950/80 border border-slate-200 dark:border-amber-500/25 outline-none" />
+              </div>
+              <div>
+                <label for="lab-category-input" class="block text-xs font-bold mb-1">التصنيف</label>
+                <select id="lab-category-input" onchange="persistDraftField('labCategory', this.value)" class="w-full rounded-xl px-3 py-2 text-xs font-bold bg-white/85 dark:bg-amber-950/80 border border-slate-200 dark:border-amber-500/25 outline-none">
+                  <option value="تحليل دم">تحليل دم</option>
+                  <option value="فيتامينات ومعادن">فيتامينات ومعادن</option>
+                  <option value="براز وبول">براز وبول</option>
+                  <option value="فحص عام">فحص عام</option>
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <label for="lab-question-input" class="block text-xs font-bold mb-1">سؤالك حول التحليل (اختياري)</label>
+              <input id="lab-question-input" type="text" oninput="persistDraftField('labQuestion', this.value)" placeholder="مثال: هل نسبة الهيموغلوبين مناسبة لعمر راكان؟" class="w-full rounded-xl px-3 py-2 text-xs font-bold bg-white/85 dark:bg-amber-950/80 border border-slate-200 dark:border-amber-500/25 outline-none" />
+            </div>
+
+            <button id="analyze-lab-btn" type="button" onclick="analyzeAndSaveLabReport()" class="clay-btn w-full py-2.5 text-sm font-black bg-emerald-600 text-white">
+              ✨ تحليل وحفظ تلقائياً
+            </button>
+          </div>
+        </div>
+
+        <div id="lab-current-result-wrap" class="hidden p-4 rounded-2xl bg-white/75 dark:bg-amber-950/50 border border-white/80 dark:border-amber-500/20 space-y-2">
+          <div class="text-xs font-extrabold text-sky-700 dark:text-amber-300">📋 نتيجة القراءة التفصيلية</div>
+          <div id="lab-current-result-text" class="text-xs sm:text-sm leading-relaxed whitespace-pre-line"></div>
+        </div>
+
+        <div id="lab-archive-block" class="space-y-3 pt-3 border-t border-slate-200/70 dark:border-amber-500/15">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h4 class="text-sm sm:text-base font-extrabold">🗂️ أرشيف التحاليل المحفوظة</h4>
+            <select id="lab-archive-filter" onchange="renderLabArchive()" class="text-xs font-bold rounded-xl px-3 py-1.5 bg-white/85 dark:bg-amber-950/80 border border-slate-200 dark:border-amber-500/25 outline-none">
+              <option value="ALL">كل التصنيفات</option>
+              <option value="تحليل دم">تحليل دم</option>
+              <option value="فيتامينات ومعادن">فيتامينات ومعادن</option>
+              <option value="براز وبول">براز وبول</option>
+              <option value="فحص عام">فحص عام</option>
+            </select>
+          </div>
+          <div id="lab-archive-container" class="space-y-3"></div>
+        </div>
+
+        <div id="medical-qa-app-section" class="space-y-3 pt-4 border-t border-slate-200/70 dark:border-amber-500/15">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h4 class="text-sm sm:text-base font-extrabold">💬 أرشيف الأسئلة الطبية وسجل الحالة الصحية</h4>
+              <p class="text-xs opacity-70">ابحث في الأسئلة والإجابات الطبية السابقة وتُحفظ تلقائياً لتستفيد منها الأسئلة القادمة</p>
+            </div>
+            <input id="medical-qa-search" type="search" oninput="renderMedicalQAArchive()" placeholder="ابحث في الأسئلة والإجابات..." class="text-xs font-bold rounded-xl px-3 py-1.5 bg-white/85 dark:bg-amber-950/75 border border-slate-200 dark:border-amber-500/25 outline-none" />
+          </div>
+
+          <div class="p-3.5 rounded-2xl bg-white/60 dark:bg-amber-950/35 border border-white/80 dark:border-amber-500/15 flex flex-col sm:flex-row gap-2">
+            <input id="quick-medical-question-input" type="text" oninput="persistDraftField('medicalQuestion', this.value)" placeholder="اكتب سؤالاً صحياً جديداً عن راكان ليُجاب ويُحفظ في الأرشيف الصحي..." class="flex-1 px-3 py-2 rounded-xl text-xs font-bold bg-white/85 dark:bg-amber-950/75 border border-slate-200 dark:border-amber-500/20 outline-none" />
+            <button id="quick-medical-qa-btn" type="button" onclick="askAndSaveMedicalQuestion()" class="clay-btn px-4 py-2 text-xs font-extrabold bg-emerald-600 text-white shrink-0">
+              اسأل واحفظ في الأرشيف
+            </button>
+          </div>
+
+          <div id="medical-qa-archive-list" class="space-y-2.5"></div>
+        </div>
+      </div>
+
+      <div id="vaccines-app-card" class="glass-card p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="text-base sm:text-lg font-extrabold">💉 جدول التطعيمات الوطني (وزارة الصحة السعودية)</h3>
+            <p class="text-xs opacity-75">يُحسب تاريخ الاستحقاق تلقائياً بناءً على ميلاد راكان (28/10/2026) مع تنويه لقاح الإنفلونزا السنوي</p>
+          </div>
+          <span id="next-vaccine-pill" class="px-3 py-1 rounded-full text-xs font-extrabold bg-sky-500/15 text-sky-800 dark:bg-amber-500/20 dark:text-amber-200">
+            جاري الحساب...
+          </span>
+        </div>
+
+        <div id="vaccines-list" class="space-y-2.5"></div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- TAB 5: MILESTONES & MEMORIES                               -->
+    <!-- ========================================================= -->
+    <section id="tab-milestones" class="tab-panel hidden space-y-5">
+      <div class="glass-card p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="text-base sm:text-lg font-extrabold">🌟 ذكريات ومراحل راكان التطورية</h3>
+            <p class="text-xs opacity-75">أضف صورة مضغوطة محلياً وتاريخ الإنجاز لكل ذكرى مميزة</p>
+          </div>
+          <button type="button" onclick="addCustomMilestone()" class="clay-btn px-3.5 py-2 text-xs font-extrabold bg-sky-600 text-white">
+            + ذكرى جديدة
+          </button>
+        </div>
+
+        <div id="milestones-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- TAB 7: HEALTH APPOINTMENTS MINI-APP                        -->
+    <!-- ========================================================= -->
+    <section id="tab-appointments" class="tab-panel hidden space-y-5">
+      <div class="glass-card p-5 space-y-2">
+        <div class="text-xs font-extrabold text-teal-700 dark:text-amber-300">📌 الموعد الصحي القادم</div>
+        <div id="next-appointment-box" class="p-4 rounded-2xl bg-white/65 dark:bg-amber-950/35 border border-white/80 dark:border-amber-500/15 text-xs sm:text-sm font-bold">
+          لا توجد مواعيد قادمة مسجلة حالياً.
+        </div>
+      </div>
+
+      <form onsubmit="addAppointment(event)" class="glass-card p-5 space-y-4">
+        <h3 class="text-base sm:text-lg font-extrabold">📅 إضافة موعد صحي جديد لراكان</h3>
+        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
+          <div>
+            <label for="appt-title" class="block text-xs font-bold mb-1">عنوان / نوع الموعد</label>
+            <input id="appt-title" type="text" required oninput="persistDraftField('apptTitle', this.value)" placeholder="مثال: مراجعة نمو أو فحص سمع" class="w-full rounded-xl px-3 py-2 text-xs font-bold bg-white/85 dark:bg-amber-950/80 border border-slate-200 dark:border-amber-500/25 outline-none" />
+          </div>
+          <div>
+            <label for="appt-date" class="block text-xs font-bold mb-1">التاريخ</label>
+            <input id="appt-date" type="date" required onchange="persistDraftField('apptDate', this.value)" class="w-full rounded-xl px-3 py-2 text-xs font-bold bg-white/85 dark:bg-amber-950/80 border border-slate-200 dark:border-amber-500/25 outline-none" />
+          </div>
+          <div>
+            <label for="appt-time" class="block text-xs font-bold mb-1">الوقت</label>
+            <input id="appt-time" type="time" value="10:00" onchange="persistDraftField('apptTime', this.value)" class="w-full rounded-xl px-3 py-2 text-xs font-bold bg-white/85 dark:bg-amber-950/80 border border-slate-200 dark:border-amber-500/25 outline-none" />
+          </div>
+          <div>
+            <label for="appt-clinic" class="block text-xs font-bold mb-1">الطبيب / المركز الصحي</label>
+            <input id="appt-clinic" type="text" oninput="persistDraftField('apptClinic', this.value)" placeholder="مثال: عيادة الأطفال" class="w-full rounded-xl px-3 py-2 text-xs font-bold bg-white/85 dark:bg-amber-950/80 border border-slate-200 dark:border-amber-500/25 outline-none" />
+          </div>
+        </div>
+        <div class="flex flex-col sm:flex-row gap-3">
+          <input id="appt-notes" type="text" oninput="persistDraftField('apptNotes', this.value)" placeholder="ملاحظات ما قبل الزيارة أو ملخص ما بعد الزيارة..." class="flex-1 rounded-xl px-3 py-2 text-xs font-bold bg-white/85 dark:bg-amber-950/80 border border-slate-200 dark:border-amber-500/25 outline-none" />
+          <button type="submit" class="clay-btn px-5 py-2.5 text-xs font-black bg-teal-600 text-white shrink-0">
+            + حفظ الموعد
+          </button>
+        </div>
+      </form>
+
+      <div class="glass-card p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h3 class="text-base sm:text-lg font-extrabold">🗂️ سجل المواعيد الصحية</h3>
+          <div class="flex items-center gap-1.5 text-xs font-extrabold">
+            <button type="button" onclick="setAppointmentFilter('upcoming')" id="appt-filter-upcoming" class="px-3 py-1.5 rounded-xl bg-teal-600 text-white">قادمة</button>
+            <button type="button" onclick="setAppointmentFilter('completed')" id="appt-filter-completed" class="px-3 py-1.5 rounded-xl bg-white/80 dark:bg-amber-950/60">مكتملة</button>
+            <button type="button" onclick="setAppointmentFilter('postponed')" id="appt-filter-postponed" class="px-3 py-1.5 rounded-xl bg-white/80 dark:bg-amber-950/60">مؤجلة</button>
+          </div>
+        </div>
+        <div id="appointments-list" class="space-y-2.5"></div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- TAB 8: AI DOSAGE & MEDICATION CALCULATOR MINI-APP         -->
+    <!-- ========================================================= -->
+    <section id="tab-dosage" class="tab-panel hidden space-y-5">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="glass-card p-5 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <div class="text-xs font-extrabold text-violet-700 dark:text-amber-300">⚖️ وزن راكان المعتمد للحساب</div>
+            <button type="button" onclick="useLatestRecordedWeight()" class="text-[11px] font-extrabold px-2.5 py-1 rounded-xl bg-violet-500/15 dark:bg-amber-500/20 text-violet-800 dark:text-amber-200 hover:opacity-90">
+              استعادة آخر وزن (<span id="latest-recorded-weight-hint">2.90</span> كجم)
+            </button>
+          </div>
+          <div class="flex items-center gap-2.5">
+            <input id="dosage-weight-input" type="number" step="0.05" min="1" max="50" value="2.90" oninput="onDosageWeightInput()" class="w-32 rounded-xl px-3 py-2 text-lg font-black bg-white/85 dark:bg-amber-950/80 border border-slate-200 dark:border-amber-500/25 outline-none" />
+            <span class="text-xs font-extrabold opacity-80">كجم (يمكن كتابة الوزن أو تعديله مباشرة)</span>
+          </div>
+          <p class="text-xs opacity-75 font-bold">يُحدّث تلقائياً من أحدث قياس نمو، ويمكنك كتابة أي وزن يدوياً لحساب الجرعة فوراً.</p>
+        </div>
+
+        <div class="glass-card p-5 space-y-2">
+          <div class="text-xs font-extrabold text-amber-700 dark:text-amber-300">🛡️ مؤقت الأمان بين الجرعات</div>
+          <div id="dosage-safety-countdown" class="text-xl sm:text-2xl font-black font-mono">آمن الآن</div>
+          <p id="dosage-safety-caption" class="text-xs opacity-75 font-bold">لا توجد جرعة مقيدة بوقت انتظار حالياً.</p>
+        </div>
+      </div>
+
+      <div class="glass-card p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="text-base sm:text-lg font-extrabold">💊 حاسبة AI الجرعات والأدوية</h3>
+            <p class="text-xs opacity-75">اختر من قائمة أدوية أوسع، اكتب الوزن، واحسب كم مل بالسيرنج أو الغطاء مع فاصل الأمان</p>
+          </div>
+          <span class="px-3 py-1 rounded-full text-xs font-extrabold bg-violet-500/15 text-violet-800 dark:bg-amber-500/20 dark:text-amber-200">
+            تنبيه استرشادي
+          </span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label for="med-preset-select" class="block text-xs font-bold mb-1">الدواء / التركيز</label>
+            <select id="med-preset-select" onchange="onMedPresetChange()" class="w-full rounded-xl px-3 py-2 text-xs font-bold bg-white/85 dark:bg-amber-950/80 border border-slate-200 dark:border-amber-500/25 outline-none">
+              <optgroup label="خافضات الحرارة والمسكنات">
+                <option value="paracetamol_120_5">باراسيتامول شراب (120 ملغ / 5 مل • 15 ملغ/كجم • كل 6س)</option>
+                <option value="paracetamol_100_1">نقط باراسيتامول (100 ملغ / 1 مل • 15 ملغ/كجم • كل 6س)</option>
+                <option value="paracetamol_250_5">باراسيتامول تركيز عالٍ (250 ملغ / 5 مل • 15 ملغ/كجم • كل 6س)</option>
+                <option value="ibuprofen_100_5">إيبوبروفين شراب (100 ملغ / 5 مل • 10 ملغ/كجم • كل 8س • +6 أشهر)</option>
+              </optgroup>
+              <optgroup label="المغص والغازات والارتجاع">
+                <option value="simethicone_40_06">سيميثيكون نقط غازات (40 ملغ / 0.6 مل • 0.3 مل/كجم • كل 6س)</option>
+                <option value="domperidone_1_1">دومبيريدون معلق (1 ملغ / 1 مل • 0.25 ملغ/كجم • كل 8س)</option>
+              </optgroup>
+              <optgroup label="مضادات حيوية شائعة (بوصفة الطبيب)">
+                <option value="amox_125_5">أموكسيسيلين شراب (125 ملغ / 5 مل • 25 ملغ/كجم • كل 12س)</option>
+                <option value="amox_250_5">أموكسيسيلين شراب (250 ملغ / 5 مل • 25 ملغ/كجم • كل 12س)</option>
+                <option value="aug_457_5">أوغمنتين معلق (457 ملغ / 5 مل • 25 ملغ/كجم • كل 12س)</option>
+                <option value="azithro_200_5">أزيثروميسين شراب (200 ملغ / 5 مل • 10 ملغ/كجم • كل 24س)</option>
+              </optgroup>
+              <optgroup label="الفيتامينات والحديد ومضادات التحسس">
+                <option value="iron_drops_15_1">نقط الحديد للرضع (15 ملغ / 1 مل • 1 ملغ/كجم • كل 24س)</option>
+                <option value="vitd_400_1">نقط فيتامين د3 (400 وحدة / 1 مل • 1 مل/يوم • كل 24س)</option>
+                <option value="cetirizine_5_5">سيتيريزين شراب للحساسية (5 ملغ / 5 مل • 0.25 ملغ/كجم • كل 12س)</option>
+                <option value="custom">تركيز مخصص</option>
+              </optgroup>
+            </select>
+          </div>
+
+          <div>
+            <label for="med-strength-mg" class="block text-xs font-bold mb-1">تركيز الدواء (ملغ أو وحدة)</label>
+            <input id="med-strength-mg" type="number" step="0.1" min="0.1" value="120" oninput="onCustomMedFieldInput()" class="w-full rounded-xl px-3 py-2 text-xs font-bold bg-white/85 dark:bg-amber-950/80 border border-slate-200 dark:border-amber-500/25 outline-none" />
+          </div>
+
+          <div>
+            <label for="med-strength-ml" class="block text-xs font-bold mb-1">لكل كم (مل)؟</label>
+            <input id="med-strength-ml" type="number" step="0.1" min="0.1" value="5" oninput="onCustomMedFieldInput()" class="w-full rounded-xl px-3 py-2 text-xs font-bold bg-white/85 dark:bg-amber-950/80 border border-slate-200 dark:border-amber-500/25 outline-none" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label for="med-dose-mg-kg" class="block text-xs font-bold mb-1">الجرعة المطلوبة (لكل كجم)</label>
+            <input id="med-dose-mg-kg" type="number" step="0.05" min="0.05" max="100" value="15" oninput="onCustomMedFieldInput()" class="w-full rounded-xl px-3 py-2 text-xs font-bold bg-white/85 dark:bg-amber-950/80 border border-slate-200 dark:border-amber-500/25 outline-none" />
+          </div>
+
+          <div>
+            <label for="med-interval-hours" class="block text-xs font-bold mb-1">فاصل الأمان بين الجرعات (ساعات)</label>
+            <input id="med-interval-hours" type="number" step="0.5" min="2" max="48" value="6" oninput="onCustomMedFieldInput()" class="w-full rounded-xl px-3 py-2 text-xs font-bold bg-white/85 dark:bg-amber-950/80 border border-slate-200 dark:border-amber-500/25 outline-none" />
+          </div>
+
+          <div>
+            <label for="med-tool-type" class="block text-xs font-bold mb-1">أداة القياس</label>
+            <select id="med-tool-type" onchange="onCustomMedFieldInput()" class="w-full rounded-xl px-3 py-2 text-xs font-bold bg-white/85 dark:bg-amber-950/80 border border-slate-200 dark:border-amber-500/25 outline-none">
+              <option value="syringe">سيرنج فموي (Syringe)</option>
+              <option value="cap">غطاء / مكيال مدرّج (Cap)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="p-4 rounded-2xl bg-violet-500/10 dark:bg-amber-500/10 border border-violet-500/25 dark:border-amber-500/25 space-y-2">
+          <div id="med-draw-summary" class="text-sm sm:text-base font-black text-violet-900 dark:text-amber-200"></div>
+          <div id="med-age-warning" class="hidden text-xs font-extrabold text-rose-700 dark:text-rose-300"></div>
+          <p class="text-[11px] opacity-75">
+            تنبيه: الحساب استرشادي بناءً على الوزن والتركيز المدخل، ويجب التأكد من وصفة الطبيب أو الصيدلي قبل الإعطاء.
+          </p>
+        </div>
+
+        <div class="flex flex-col sm:flex-row gap-2.5">
+          <input id="med-custom-note" type="text" oninput="persistDraftField('medNote', this.value)" placeholder="ملاحظة مع الجرعة (مثال: بعد الرضعة أو بسبب حرارة...)" class="flex-1 rounded-xl px-3 py-2 text-xs font-bold bg-white/85 dark:bg-amber-950/80 border border-slate-200 dark:border-amber-500/25 outline-none" />
+          <button type="button" onclick="logMedicationDose()" class="clay-btn px-4 py-2.5 text-xs font-black bg-emerald-600 text-white shrink-0">
+            ✓ تسجيل إعطاء الجرعة
+          </button>
+          <button id="ask-ai-dosage-btn" type="button" onclick="askAIDosageGuidance()" class="clay-btn px-4 py-2.5 text-xs font-extrabold bg-indigo-600 text-white shrink-0">
+            ✨ استشارة AI حول الجرعة
+          </button>
+        </div>
+
+        <div id="med-ai-response-box" class="hidden p-4 rounded-2xl bg-white/75 dark:bg-amber-950/55 border border-white/80 dark:border-amber-500/20 text-xs sm:text-sm leading-relaxed whitespace-pre-line"></div>
+      </div>
+
+      <div class="glass-card p-5 space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 class="text-base sm:text-lg font-extrabold">📋 سجل الأدوية المعطاة</h3>
+          <span id="med-log-count" class="text-xs font-bold opacity-75">0 جرعات</span>
+        </div>
+        <div id="medications-log-list" class="space-y-2.5"></div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- TAB 6: SETTINGS, DOCTOR CARD, AI KEY & BACKUP             -->
+    <!-- ========================================================= -->
+    <section id="tab-settings" class="tab-panel hidden space-y-5">
+      <div class="glass-card p-5 space-y-3.5">
+        <h3 class="text-base sm:text-lg font-extrabold">🏥 بطاقة معلومات الطبيب والطوارئ</h3>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label for="doc-name" class="block text-xs font-bold mb-1">اسم طبيب الأطفال</label>
+            <input id="doc-name" type="text" placeholder="د. ..." class="w-full rounded-xl px-3 py-2 text-xs font-bold bg-white/85 dark:bg-amber-950/80 border border-slate-200 dark:border-amber-500/25 outline-none" />
+          </div>
+          <div>
+            <label for="doc-phone" class="block text-xs font-bold mb-1">رقم العيادة / الطوارئ</label>
+            <input id="doc-phone" type="tel" placeholder="05..." class="w-full rounded-xl px-3 py-2 text-xs font-bold bg-white/85 dark:bg-amber-950/80 border border-slate-200 dark:border-amber-500/25 outline-none" />
+          </div>
+          <div>
+            <label for="doc-allergy" class="block text-xs font-bold mb-1">حساسية أو ملاحظات طبية</label>
+            <input id="doc-allergy" type="text" placeholder="لا توجد" class="w-full rounded-xl px-3 py-2 text-xs font-bold bg-white/85 dark:bg-amber-950/80 border border-slate-200 dark:border-amber-500/25 outline-none" />
+          </div>
+        </div>
+        <button type="button" onclick="saveDoctorInfo()" class="clay-btn px-4 py-2 text-xs font-extrabold bg-emerald-600 text-white">
+          حفظ بيانات الطبيب
+        </button>
+      </div>
+
+      <div class="glass-card p-5 space-y-3.5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h3 class="text-base sm:text-lg font-extrabold">🤖 إعداد الذكاء الاصطناعي (Gemini API Key)</h3>
+          <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-indigo-500/15 text-indigo-800 dark:bg-amber-500/20 dark:text-amber-200">
+            يُحفظ محلياً على جهازك فقط
+          </span>
+        </div>
+        <p class="text-xs opacity-75">
+          عند استضافة التطبيق على GitHub Pages، أدخل مفتاح Gemini API الخاص بك لتفعيل قارئ التحاليل والأسئلة الطبية.
+        </p>
+        <div class="flex flex-col sm:flex-row gap-2.5">
+          <input id="gemini-api-key-input" type="password" placeholder="AIzaSy..." class="flex-1 rounded-xl px-3 py-2 text-xs font-mono font-bold bg-white/85 dark:bg-amber-950/80 border border-slate-200 dark:border-amber-500/25 outline-none" />
+          <button type="button" onclick="saveGeminiApiKey()" class="clay-btn px-4 py-2 text-xs font-extrabold bg-indigo-600 text-white shrink-0">
+            حفظ المفتاح
+          </button>
+        </div>
+      </div>
+
+      <div class="glass-card p-5 space-y-4">
+        <h3 class="text-base sm:text-lg font-extrabold">📁 النسخ الاحتياطي وتقرير الطبيب الذكي</h3>
+        <div class="flex flex-wrap gap-2.5">
+          <button type="button" onclick="openDoctorReport()" class="clay-btn px-4 py-2.5 text-xs font-black bg-sky-600 text-white">
+            🩺 تقرير الطبيب الذكي (آخر 7 أيام)
+          </button>
+          <button type="button" onclick="exportBackupJSON()" class="clay-btn px-4 py-2.5 text-xs font-extrabold bg-indigo-600 text-white">
+            ⬇️ تصدير نسخة احتياطية (JSON)
+          </button>
+          <label for="import-json-input" class="clay-btn px-4 py-2.5 text-xs font-extrabold bg-emerald-600 text-white cursor-pointer">
+            ⬆️ استيراد بيانات (JSON)
+          </label>
+          <input id="import-json-input" type="file" accept="application/json" class="hidden" onchange="importBackupJSON(event)" />
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Floating Bottom Dock Navigation -->
+  <nav class="floating-dock fixed bottom-3 left-1/2 -translate-x-1/2 z-50 px-2.5 py-2 rounded-3xl flex items-center gap-1 sm:gap-2 max-w-[96vw] overflow-x-auto no-print">
+    <button type="button" onclick="openWelcomeHub()" data-nav="welcome" class="nav-pill px-3 py-2 rounded-2xl text-xs font-bold hover:bg-white/60 dark:hover:bg-amber-900/40 flex items-center gap-1 shrink-0">
+      <span>✨</span><span>التطبيقات</span>
+    </button>
+    <button type="button" onclick="launchStandaloneApp('hub')" data-nav="hub" class="nav-pill px-3 py-2 rounded-2xl text-xs font-bold hover:bg-white/60 dark:hover:bg-amber-900/40 flex items-center gap-1 shrink-0">
+      <span>🍼</span><span>الرئيسية</span>
+    </button>
+    <button type="button" onclick="launchStandaloneApp('app-labs')" data-nav="app-labs" class="nav-pill px-3 py-2 rounded-2xl text-xs font-bold hover:bg-white/60 dark:hover:bg-amber-900/40 flex items-center gap-1 shrink-0">
+      <span>🔬</span><span>التحاليل</span>
+    </button>
+    <button type="button" onclick="launchStandaloneApp('app-qa')" data-nav="app-qa" class="nav-pill px-3 py-2 rounded-2xl text-xs font-bold hover:bg-white/60 dark:hover:bg-amber-900/40 flex items-center gap-1 shrink-0">
+      <span>💬</span><span>الأسئلة</span>
+    </button>
+    <button type="button" onclick="launchStandaloneApp('app-vaccines')" data-nav="app-vaccines" class="nav-pill px-3 py-2 rounded-2xl text-xs font-bold hover:bg-white/60 dark:hover:bg-amber-900/40 flex items-center gap-1 shrink-0">
+      <span>💉</span><span>التطعيمات</span>
+    </button>
+    <button type="button" onclick="launchStandaloneApp('app-milestones')" data-nav="app-milestones" class="nav-pill px-3 py-2 rounded-2xl text-xs font-bold hover:bg-white/60 dark:hover:bg-amber-900/40 flex items-center gap-1 shrink-0">
+      <span>🌟</span><span>الذكريات</span>
+    </button>
+    <button type="button" onclick="launchStandaloneApp('app-appointments')" data-nav="app-appointments" class="nav-pill px-3 py-2 rounded-2xl text-xs font-bold hover:bg-white/60 dark:hover:bg-amber-900/40 flex items-center gap-1 shrink-0">
+      <span>📅</span><span>المواعيد</span>
+    </button>
+    <button type="button" onclick="launchStandaloneApp('app-dosage')" data-nav="app-dosage" class="nav-pill px-3 py-2 rounded-2xl text-xs font-bold hover:bg-white/60 dark:hover:bg-amber-900/40 flex items-center gap-1 shrink-0">
+      <span>💊</span><span>الجرعات</span>
+    </button>
+  </nav>
+
+  <script>
+    // =========================================================================
+    // Embedded Vector Calligraphy Logo Fallback + Dynamic PWA Icons Generator
+    // =========================================================================
+    const RAKAN_FALLBACK_SVG_DATA_URL =
+      'data:image/svg+xml;utf8,' +
+      encodeURIComponent(
+        `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+          <circle cx="256" cy="256" r="244" fill="#ffffff"/>
+          <text x="256" y="295" text-anchor="middle" font-family="Cairo, Tajawal, sans-serif" font-weight="900" font-size="148" fill="#0f172a">راكان</text>
+        </svg>`
+      );
+
+    function setupRakanLogoAndPWAIcons() {
+      const imgs = document.querySelectorAll('.rakan-logo-img');
+      imgs.forEach((img) => {
+        img.addEventListener('error', function onErr() {
+          img.removeEventListener('error', onErr);
+          img.src = RAKAN_FALLBACK_SVG_DATA_URL;
+        });
+      });
+
+      const loader = new Image();
+      loader.onload = () => {
+        try {
+          const canvas = document.createElement('canvas');
+          canvas.width = 512;
+          canvas.height = 512;
+          const ctx = canvas.getContext('2d');
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(0, 0, 512, 512);
+          ctx.drawImage(loader, 24, 24, 464, 464);
+          const pngUrl = canvas.toDataURL('image/png');
+          const fav = document.getElementById('favicon-link');
+          const apple = document.getElementById('apple-icon-link');
+          if (fav) fav.href = pngUrl;
+          if (apple) apple.href = pngUrl;
+        } catch (_) {}
+      };
+      loader.src = './logo.png';
+    }
+
+    // =========================================================================
+    // PWA Service Worker & Install Prompt
+    // =========================================================================
+    let deferredInstallPrompt = null;
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      const installBtn = document.getElementById('pwa-install-btn');
+      if (installBtn) installBtn.classList.remove('hidden');
+    });
+
+    async function triggerPWAInstall() {
+      if (!deferredInstallPrompt) return;
+      deferredInstallPrompt.prompt();
+      const { outcome } = await deferredInstallPrompt.userChoice;
+      if (outcome === 'accepted') {
+        showToast('تم تثبيت تطبيق راكان على جهازك', '📲');
+      }
+      deferredInstallPrompt = null;
+      const installBtn = document.getElementById('pwa-install-btn');
+      if (installBtn) installBtn.classList.add('hidden');
+    }
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch((err) => {
+          console.warn('Service worker registration skipped:', err);
+        });
+      });
+    }
+
+    // =========================================================================
+    // Constants, State & LocalStorage Persistence (With Auto-Save & Drafts)
+    // =========================================================================
+    const STORAGE_KEY = 'rakan_tracker_state_v6';
+    const GEMINI_KEY_STORAGE = 'rakan_gemini_api_key';
+    const BIRTH_TIMESTAMP = new Date('2026-10-28T12:36:00+03:00').getTime();
+    const BIRTH_WEIGHT_KG = 2.9;
+
+    const SAUDI_VACCINES = [
+      { id: 'v_birth', ageLabel: 'عند الولادة (Birth)', months: 0, vaccines: ['الكبدي ب (HepB)', 'السل (BCG)'] },
+      { id: 'v_2m', ageLabel: 'عمر شهرين (2 Months)', months: 2, vaccines: ['الثلاثي البكتيري (DTP)', 'شلل الأطفال المعطل (IPV)', 'شلل الأطفال الفموي (OPV)', 'المستديمة النزلية (Hib)', 'العقدية الرئوية المدمج (PCV)', 'فيروس الروتا (RV)'] },
+      { id: 'v_4m', ageLabel: 'عمر ٤ شهور (4 Months)', months: 4, vaccines: ['الثلاثي البكتيري (DTP)', 'شلل الأطفال المعطل (IPV)', 'شلل الأطفال الفموي (OPV)', 'المستديمة النزلية (Hib)', 'العقدية الرئوية المدمج (PCV)', 'فيروس الروتا (RV)'] },
+      { id: 'v_6m', ageLabel: 'عمر ٦ شهور (6 Months)', months: 6, vaccines: ['الثلاثي البكتيري (DTP)', 'شلل الأطفال المعطل (IPV)', 'شلل الأطفال الفموي (OPV)', 'المستديمة النزلية (Hib)', 'العقدية الرئوية المدمج (PCV)', 'فيروس الروتا (RV)', 'الكبدي ب (HepB)'] },
+      { id: 'v_9m', ageLabel: 'عمر ٩ شهور (9 Months)', months: 9, vaccines: ['الحصبة المفردة (Measles)', 'شلل الأطفال الفموي (OPV)'] },
+      { id: 'v_12m', ageLabel: 'عمر ١٢ شهر (12 Months)', months: 12, vaccines: ['الثلاثي الفيروسي (MMR)', 'العقدية الرئوية المدمج (PCV)', 'الحمى الشوكية الرباعي المدمج (MCV4)', 'شلل الأطفال الفموي (OPV)'] },
+      { id: 'v_18m', ageLabel: 'عمر ١٨ شهر (18 Months)', months: 18, vaccines: ['الثلاثي البكتيري (DTP)', 'شلل الأطفال المعطل (IPV)', 'شلل الأطفال الفموي (OPV)', 'المستديمة النزلية (Hib)', 'الكبدي أ (HepA)', 'الجديري المائي (Varicella)'] },
+      { id: 'v_24m', ageLabel: 'عمر ٢٤ شهر (24 Months)', months: 24, vaccines: ['الكبدي أ (HepA)'] },
+      { id: 'v_flu_note', ageLabel: 'تنويه سنوي — لقاح الإنفلونزا', months: 6, vaccines: ['تطعيم الإنفلونزا (Influenza): يُعطى سنوياً وفق توصيات وزارة الصحة السعودية'] }
+    ];
+
+    function createDefaultState() {
+      return {
+        nightMode: 'auto',
+        formula: 'Novalac',
+        milkMlDraft: 120,
+        diaperKind: 'مبلل',
+        activeSleepStart: null,
+        events: [],
+        growth: [
+          { id: 'g_birth', date: '2026-10-28', weight: 2.9, height: 49.5, head: 34.5 }
+        ],
+        doneVaccines: {},
+        vitaminDLogs: [],
+        labReports: [],
+        medicalQA: [],
+        appointments: [],
+        medications: [],
+        milestones: [
+          { id: 'ms_1', title: 'أول ابتسامة لراكان 😊', date: '', photo: '' },
+          { id: 'ms_2', title: 'تثبيت الرأس والالتفات للأصوات 👀', date: '', photo: '' },
+          { id: 'ms_3', title: 'أول تقلب على البطن 🔄', date: '', photo: '' },
+          { id: 'ms_4', title: 'أول ضحكة بصوت مسموع 💕', date: '', photo: '' }
+        ],
+        doctor: { name: '', phone: '', allergy: '' },
+        dosageConfig: {
+          weightOverrideKg: null,
+          preset: 'paracetamol_120_5',
+          strengthMg: 120,
+          strengthMl: 5,
+          dosePerKg: 15,
+          intervalHrs: 6,
+          toolType: 'syringe'
+        },
+        drafts: {
+          stoolTexture: 'طبيعي',
+          stoolColor: 'أصفر خردلي',
+          diaperNote: '',
+          labTitle: '',
+          labCategory: 'تحليل دم',
+          labQuestion: '',
+          medicalQuestion: '',
+          apptTitle: '',
+          apptDate: '',
+          apptTime: '10:00',
+          apptClinic: '',
+          apptNotes: '',
+          medNote: ''
+        },
+        celebratedMonths: []
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw =
+          localStorage.getItem(STORAGE_KEY) ||
+          localStorage.getItem('rakan_tracker_state_v5') ||
+          localStorage.getItem('rakan_tracker_state_v4');
+        if (!raw) return createDefaultState();
+        const parsed = JSON.parse(raw);
+        const def = createDefaultState();
+        return {
+          ...def,
+          ...parsed,
+          doctor: { ...def.doctor, ...(parsed.doctor && typeof parsed.doctor === 'object' ? parsed.doctor : {}) },
+          dosageConfig: { ...def.dosageConfig, ...(parsed.dosageConfig && typeof parsed.dosageConfig === 'object' ? parsed.dosageConfig : {}) },
+          drafts: { ...def.drafts, ...(parsed.drafts && typeof parsed.drafts === 'object' ? parsed.drafts : {}) },
+          growth: Array.isArray(parsed.growth) && parsed.growth.length ? parsed.growth : def.growth,
+          milestones: Array.isArray(parsed.milestones) && parsed.milestones.length ? parsed.milestones : def.milestones,
+          labReports: Array.isArray(parsed.labReports) ? parsed.labReports : [],
+          medicalQA: Array.isArray(parsed.medicalQA) ? parsed.medicalQA : [],
+          appointments: Array.isArray(parsed.appointments) ? parsed.appointments : [],
+          medications: Array.isArray(parsed.medications) ? parsed.medications : [],
+          doneVaccines: parsed.doneVaccines && typeof parsed.doneVaccines === 'object' ? parsed.doneVaccines : {},
+          vitaminDLogs: Array.isArray(parsed.vitaminDLogs) ? parsed.vitaminDLogs : [],
+          events: Array.isArray(parsed.events) ? parsed.events : [],
+          celebratedMonths: Array.isArray(parsed.celebratedMonths) ? parsed.celebratedMonths : []
+        };
+      } catch (err) {
+        console.error('Failed to load state:', err);
+        return createDefaultState();
+      }
+    }
+
+    let autoSaveBadgeTimer = null;
+    function flashAutoSaveIndicator(text = 'تم الحفظ تلقائياً ✓') {
+      const el = document.getElementById('autosave-indicator');
+      if (!el) return;
+      el.textContent = text;
+      clearTimeout(autoSaveBadgeTimer);
+      autoSaveBadgeTimer = setTimeout(() => {
+        el.textContent = 'حفظ تلقائي نشط ✓';
+      }, 1800);
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        flashAutoSaveIndicator();
+      } catch (err) {
+        console.error('Failed to save state:', err);
+        showToast('تنبيه: المساحة المحلية ممتلئة جزئياً', '⚠️');
+      }
+    }
+
+    function persistDraftField(fieldKey, value) {
+      if (!state.drafts || typeof state.drafts !== 'object') {
+        state.drafts = createDefaultState().drafts;
+      }
+      state.drafts[fieldKey] = value;
+      saveState();
+    }
+
+    let state = loadState();
+    let activeModalReportId = null;
+    let selectedLabImageDataUrl = '';
+    let currentAppointmentFilter = 'upcoming';
+
+    const breastTimers = {
+      left: { running: false, elapsedSec: 0 },
+      right: { running: false, elapsedSec: 0 }
+    };
+
+    let audioCtx = null;
+    let activeSoundType = null;
+    let soundNodes = [];
+    let soundAutoStopTimeout = null;
+    let soundAutoStopInterval = null;
+    let soundRemainingSec = 0;
+
+    const charts = { weight: null, height: null, head: null };
+
+    // =========================================================================
+    // UI Helpers: Toast, Haptics, Night Mode, Confetti
+    // =========================================================================
+    let toastTimeout = null;
+    function showToast(message, icon = '✨') {
+      const box = document.getElementById('toast-box');
+      const msgEl = document.getElementById('toast-message');
+      const iconEl = document.getElementById('toast-icon');
+      if (!box || !msgEl || !iconEl) return;
+
+      iconEl.textContent = icon;
+      msgEl.textContent = message;
+      box.classList.add('show');
+
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        box.classList.remove('show');
+      }, 2800);
+    }
+
+    function haptic(pattern = 15) {
+      try {
+        if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
+          navigator.vibrate(pattern);
+        }
+      } catch (_) {}
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function isAutoNightHour() {
+      const hr = new Date().getHours();
+      return hr >= 20 || hr < 6;
+    }
+
+    function applyNightMode() {
+      const htmlEl = document.documentElement;
+      const mode = state.nightMode || 'auto';
+      const shouldBeDark = mode === 'on' || (mode === 'auto' && isAutoNightHour());
+
+      htmlEl.classList.toggle('dark', shouldBeDark);
+
+      const iconEl = document.getElementById('night-btn-icon');
+      const labelEl = document.getElementById('night-btn-label');
+      const statusEl = document.getElementById('night-mode-status');
+
+      if (mode === 'auto') {
+        if (iconEl) iconEl.textContent = '🌗';
+        if (labelEl) labelEl.textContent = 'تلقائي';
+        if (statusEl) statusEl.textContent = shouldBeDark ? 'الوضع الليلي: تلقائي (مفعّل الآن)' : 'الوضع الليلي: تلقائي (نهاري)';
+      } else if (mode === 'on') {
+        if (iconEl) iconEl.textContent = '🕯️';
+        if (labelEl) labelEl.textContent = 'ليلي دافئ';
+        if (statusEl) statusEl.textContent = 'الوضع الليلي: مفعّل يدوياً لراحة العين';
+      } else {
+        if (iconEl) iconEl.textContent = '☀️';
+        if (labelEl) labelEl.textContent = 'نهاري';
+        if (statusEl) statusEl.textContent = 'الوضع الليلي: متوقف يدوياً';
+      }
+    }
+
+    function cycleNightMode() {
+      const order = ['auto', 'on', 'off'];
+      const idx = order.indexOf(state.nightMode);
+      state.nightMode = order[(idx + 1) % order.length];
+      saveState();
+      applyNightMode();
+      haptic(15);
+      const lbl = document.getElementById('night-btn-label')?.textContent || '';
+      showToast(`تم تغيير وضع الإضاءة: ${lbl}`, '🌙');
+    }
+
+    function launchConfetti() {
+      const colors = ['#0ea5e9', '#10b981', '#f59e0b', '#f43f5e', '#8b5cf6'];
+      for (let i = 0; i < 36; i++) {
+        const piece = document.createElement('div');
+        piece.className = 'confetti-piece';
+        piece.style.left = `${Math.random() * 100}vw`;
+        piece.style.backgroundColor = colors[i % colors.length];
+        piece.style.animationDelay = `${Math.random() * 0.6}s`;
+        document.body.appendChild(piece);
+        setTimeout(() => piece.remove(), 3400);
+      }
+    }
+
+    // =========================================================================
+    // Live Age Ticker & Month Milestone Celebration
+    // =========================================================================
+    function computeRakanAgeParts(nowTs = Date.now()) {
+      const diffMs = Math.max(0, nowTs - BIRTH_TIMESTAMP);
+      const totalSeconds = Math.floor(diffMs / 1000);
+      const totalMinutes = Math.floor(totalSeconds / 60);
+      const totalHours = Math.floor(totalMinutes / 60);
+      const totalDays = Math.floor(totalHours / 24);
+
+      const months = Math.floor(totalDays / 30.4375);
+      const remDaysAfterMonths = Math.max(0, Math.floor(totalDays - months * 30.4375));
+      const weeks = Math.floor(remDaysAfterMonths / 7);
+      const days = remDaysAfterMonths % 7;
+      const hours = totalHours % 24;
+      const seconds = totalSeconds % 60;
+
+      return { months, weeks, days, hours, seconds, totalDays };
+    }
+
+    function getRakanAgeSummaryText() {
+      const p = computeRakanAgeParts();
+      return `${p.months} شهر، ${p.weeks} أسبوع، ${p.days} يوم، ${p.hours} ساعة`;
+    }
+
+    function updateLiveAge() {
+      const p = computeRakanAgeParts();
+      const elMonths = document.getElementById('age-months');
+      const elWeeks = document.getElementById('age-weeks');
+      const elDays = document.getElementById('age-days');
+      const elHours = document.getElementById('age-hours');
+      const elSecs = document.getElementById('age-seconds-pill');
+      const badge = document.getElementById('month-badge');
+
+      if (elMonths) elMonths.textContent = String(p.months);
+      if (elWeeks) elWeeks.textContent = String(p.weeks);
+      if (elDays) elDays.textContent = String(p.days);
+      if (elHours) elHours.textContent = String(p.hours);
+      if (elSecs) elSecs.textContent = `${String(p.seconds).padStart(2, '0')}ث`;
+
+      if (p.months >= 1 && p.days === 0 && p.weeks === 0) {
+        if (badge) badge.classList.remove('hidden');
+        if (!state.celebratedMonths.includes(p.months)) {
+          state.celebratedMonths.push(p.months);
+          saveState();
+          launchConfetti();
+          showToast(`🎉 مبارك! أتم راكان ${p.months} شهر اليوم`, '🎉');
+        }
+      }
+    }
+
+    // =========================================================================
+    // Navigation & Standalone Mini-Apps (Zero Tab Overlap)
+    // =========================================================================
+    function applyStandaloneAppScope(mode) {
+      const idCard = document.getElementById('baby-identity-card');
+      const healthToolsRow = document.getElementById('health-tools-row');
+      const labCard = document.getElementById('ai-lab-app-card');
+      const labHeaderBlock = document.getElementById('lab-header-block');
+      const labCaptureBlock = document.getElementById('lab-capture-block');
+      const labResultWrap = document.getElementById('lab-current-result-wrap');
+      const labArchiveBlock = document.getElementById('lab-archive-block');
+      const qaSection = document.getElementById('medical-qa-app-section');
+      const vaccinesCard = document.getElementById('vaccines-app-card');
+
+      if (idCard) {
+        idCard.classList.toggle('hidden', mode === 'welcome');
+      }
+
+      if (healthToolsRow) healthToolsRow.classList.add('hidden');
+      if (labCard) labCard.classList.add('hidden');
+      if (vaccinesCard) vaccinesCard.classList.add('hidden');
+
+      if (mode === 'app-labs') {
+        if (labCard) labCard.classList.remove('hidden');
+        if (labHeaderBlock) labHeaderBlock.classList.remove('hidden');
+        if (labCaptureBlock) labCaptureBlock.classList.remove('hidden');
+        if (labArchiveBlock) labArchiveBlock.classList.remove('hidden');
+        if (qaSection) qaSection.classList.add('hidden');
+      } else if (mode === 'app-qa') {
+        if (labCard) labCard.classList.remove('hidden');
+        if (labHeaderBlock) labHeaderBlock.classList.add('hidden');
+        if (labCaptureBlock) labCaptureBlock.classList.add('hidden');
+        if (labResultWrap) labResultWrap.classList.add('hidden');
+        if (labArchiveBlock) labArchiveBlock.classList.add('hidden');
+        if (qaSection) {
+          qaSection.classList.remove('hidden');
+          qaSection.classList.remove('pt-4', 'border-t', 'border-slate-200/70', 'dark:border-amber-500/15');
+        }
+      } else if (mode === 'app-vaccines') {
+        if (vaccinesCard) vaccinesCard.classList.remove('hidden');
+      } else if (mode === 'hub') {
+        if (healthToolsRow) healthToolsRow.classList.remove('hidden');
+      }
+    }
+
+    function openWelcomeHub() {
+      document.querySelectorAll('.tab-panel').forEach((panel) => {
+        panel.classList.toggle('hidden', panel.id !== 'tab-welcome');
+      });
+      applyStandaloneAppScope('welcome');
+      document.querySelectorAll('.nav-pill').forEach((btn) => {
+        const active = btn.getAttribute('data-nav') === 'welcome';
+        btn.classList.toggle('bg-sky-600', active);
+        btn.classList.toggle('text-white', active);
+        btn.classList.toggle('font-black', active);
+        btn.classList.toggle('font-bold', !active);
+      });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function launchStandaloneApp(appKey) {
+      if (appKey === 'app-labs') {
+        switchTab('health');
+        applyStandaloneAppScope('app-labs');
+        renderLabArchive();
+      } else if (appKey === 'app-qa') {
+        switchTab('health');
+        applyStandaloneAppScope('app-qa');
+        renderMedicalQAArchive();
+      } else if (appKey === 'app-vaccines') {
+        switchTab('health');
+        applyStandaloneAppScope('app-vaccines');
+        renderVaccinesList();
+      } else if (appKey === 'app-milestones') {
+        switchTab('milestones');
+        applyStandaloneAppScope('app-milestones');
+        renderMilestones();
+      } else if (appKey === 'app-appointments') {
+        switchTab('appointments');
+        applyStandaloneAppScope('app-appointments');
+        renderAppointments();
+      } else if (appKey === 'app-dosage') {
+        switchTab('dosage');
+        applyStandaloneAppScope('app-dosage');
+        calculateMedicationDose();
+        renderMedicationsLog();
+      } else {
+        document.querySelectorAll('.tab-panel').forEach((panel) => {
+          const show =
+            panel.id === 'tab-hub' ||
+            panel.id === 'tab-logs' ||
+            panel.id === 'tab-growth' ||
+            panel.id === 'tab-health';
+          panel.classList.toggle('hidden', !show);
+        });
+        applyStandaloneAppScope('hub');
+        document.querySelectorAll('.nav-pill').forEach((btn) => {
+          const active = btn.getAttribute('data-nav') === 'hub';
+          btn.classList.toggle('bg-sky-600', active);
+          btn.classList.toggle('text-white', active);
+          btn.classList.toggle('font-black', active);
+          btn.classList.toggle('font-bold', !active);
+        });
+        renderHubAndTimeline();
+        renderGrowthCharts();
+        renderVitaminDStatus();
+        const tempSlider = document.getElementById('temp-slider');
+        if (tempSlider) updateTempAndDosage(tempSlider.value);
+      }
+      haptic(14);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab-panel').forEach((panel) => {
+        panel.classList.toggle('hidden', panel.id !== `tab-${tabId}`);
+      });
+      applyStandaloneAppScope(tabId);
+
+      document.querySelectorAll('.nav-pill').forEach((btn) => {
+        const active = btn.getAttribute('data-nav') === tabId;
+        btn.classList.toggle('bg-sky-600', active);
+        btn.classList.toggle('text-white', active);
+        btn.classList.toggle('font-black', active);
+        btn.classList.toggle('font-bold', !active);
+      });
+
+      if (tabId === 'growth') {
+        renderGrowthCharts();
+      } else if (tabId === 'health') {
+        renderVaccinesList();
+        renderLabArchive();
+        renderMedicalQAArchive();
+        renderVitaminDStatus();
+        const tempSlider = document.getElementById('temp-slider');
+        if (tempSlider) updateTempAndDosage(tempSlider.value);
+      } else if (tabId === 'milestones') {
+        renderMilestones();
+      } else if (tabId === 'appointments') {
+        renderAppointments();
+      } else if (tabId === 'dosage') {
+        calculateMedicationDose();
+        renderMedicationsLog();
+      } else if (tabId === 'settings') {
+        syncDoctorInputs();
+      }
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function scrollToQuickLogs() {
+      const logsEl = document.getElementById('tab-logs');
+      if (logsEl && !logsEl.classList.contains('hidden')) {
+        logsEl.scrollIntoView({ behavior: 'smooth' });
+      } else {
+        launchStandaloneApp('hub');
+        setTimeout(() => {
+          const el = document.getElementById('tab-logs');
+          if (el) el.scrollIntoView({ behavior: 'smooth' });
+        }, 120);
+      }
+    }
+
+    // =========================================================================
+    // Hub Rings, Next Feed Countdown, Hydration & Visual Timeline
+    // =========================================================================
+    function isSameDay(tsA, tsB = Date.now()) {
+      const a = new Date(tsA);
+      const b = new Date(tsB);
+      return a.getFullYear() === b.getFullYear() &&
+             a.getMonth() === b.getMonth() &&
+             a.getDate() === b.getDate();
+    }
+
+    function deleteTimelineEvent(eventId) {
+      state.events = (state.events || []).filter((e) => e.id !== eventId);
+      saveState();
+      haptic(15);
+      renderHubAndTimeline();
+      showToast('تم حذف السجل من الخط الزمني', '🗑️');
+    }
+
+    function renderHubAndTimeline() {
+      const todayEvents = state.events.filter((e) => isSameDay(e.timestamp));
+
+      const milkMl = todayEvents
+        .filter((e) => e.type === 'bottle')
+        .reduce((sum, e) => sum + (Number(e.amountMl) || 0), 0);
+      const milkGoal = 720;
+      const milkPct = Math.min(100, Math.round((milkMl / milkGoal) * 100));
+      const milkOffset = 251.2 - (251.2 * milkPct) / 100;
+      const ringMilk = document.getElementById('ring-milk');
+      if (ringMilk) ringMilk.style.strokeDashoffset = String(milkOffset);
+      document.getElementById('ring-milk-val').textContent = String(milkMl);
+      document.getElementById('ring-milk-pct').textContent = `${milkPct}% من ${milkGoal} مل`;
+
+      const sleepSec = todayEvents
+        .filter((e) => e.type === 'sleep')
+        .reduce((sum, e) => sum + (Number(e.durationSec) || 0), 0);
+      const sleepHrs = sleepSec / 3600;
+      const sleepGoalHrs = 15;
+      const sleepPct = Math.min(100, Math.round((sleepHrs / sleepGoalHrs) * 100));
+      const sleepOffset = 251.2 - (251.2 * sleepPct) / 100;
+      const ringSleep = document.getElementById('ring-sleep');
+      if (ringSleep) ringSleep.style.strokeDashoffset = String(sleepOffset);
+      document.getElementById('ring-sleep-val').textContent = sleepHrs.toFixed(1);
+      document.getElementById('ring-sleep-pct').textContent = `${sleepPct}% من ${sleepGoalHrs}س`;
+
+      const diaperCount = todayEvents.filter((e) => e.type === 'diaper').length;
+      const diaperGoal = 6;
+      const diaperPct = Math.min(100, Math.round((diaperCount / diaperGoal) * 100));
+      const diaperOffset = 251.2 - (251.2 * diaperPct) / 100;
+      const ringDiaper = document.getElementById('ring-diaper');
+      if (ringDiaper) ringDiaper.style.strokeDashoffset = String(diaperOffset);
+      document.getElementById('ring-diaper-val').textContent = String(diaperCount);
+      document.getElementById('ring-diaper-pct').textContent = `${diaperPct}% من ${diaperGoal}`;
+
+      const wetCount = todayEvents.filter(
+        (e) => e.type === 'diaper' && (e.kind === 'مبلل' || e.kind === 'مبلل ومتسخ')
+      ).length;
+      const hydrationEl = document.getElementById('hydration-status-text');
+      if (hydrationEl) {
+        if (wetCount >= 5) {
+          hydrationEl.textContent = `ممتاز (${wetCount} حفاضات مبللة اليوم)`;
+        } else if (wetCount >= 3) {
+          hydrationEl.textContent = `جيد (${wetCount} حفاضات مبللة اليوم — يُنصح بالمتابعة)`;
+        } else {
+          hydrationEl.textContent = `تنبيه لطيف (${wetCount} حفاضات مبللة اليوم — راقب كفاية الرضاعة)`;
+        }
+      }
+
+      updateNextFeedCountdown();
+
+      const sortedToday = [...todayEvents].sort((a, b) => b.timestamp - a.timestamp);
+      const tlContainer = document.getElementById('timeline-container');
+      const tlCount = document.getElementById('timeline-count');
+      if (tlCount) tlCount.textContent = `${sortedToday.length} أحداث`;
+      if (!tlContainer) return;
+
+      if (!sortedToday.length) {
+        tlContainer.innerHTML = `
+          <div class="p-6 rounded-2xl bg-white/50 dark:bg-amber-950/25 text-center space-y-1">
+            <div class="text-2xl">🌤️</div>
+            <div class="text-sm font-extrabold">لا توجد أحداث مسجلة لليوم بعد</div>
+            <div class="text-xs opacity-70">ابدأ بتسجيل رضعة، تغيير حفاض، أو جلسة نوم من السجل السريع أعلاه.</div>
+          </div>
+        `;
+        return;
+      }
+
+      tlContainer.innerHTML = sortedToday
+        .map((ev) => {
+          const timeStr = new Date(ev.timestamp).toLocaleTimeString('ar-SA', {
+            hour: '2-digit',
+            minute: '2-digit'
+          });
+
+          let icon = '📌';
+          let title = 'حدث';
+          let meta = '';
+
+          if (ev.type === 'bottle') {
+            icon = '🍼';
+            title = `رضعة ${escapeHtml(ev.formula || state.formula)}`;
+            meta = `${escapeHtml(String(ev.amountMl))} مل`;
+          } else if (ev.type === 'breast') {
+            icon = '🤱';
+            const sideAr = ev.side === 'left' ? 'اليسرى' : 'اليمنى';
+            const mins = Math.max(1, Math.round((ev.durationSec || 0) / 60));
+            title = `رضاعة طبيعية (${sideAr})`;
+            meta = `${mins} دقيقة`;
+          } else if (ev.type === 'diaper') {
+            icon = '🧷';
+            title = `حفاض ${escapeHtml(ev.kind || 'مبلل')}`;
+            const details = [ev.texture, ev.color, ev.note].filter(Boolean).map(escapeHtml).join(' • ');
+            meta = details;
+          } else if (ev.type === 'sleep') {
+            icon = '😴';
+            const mins = Math.max(1, Math.round((ev.durationSec || 0) / 60));
+            const hrsText = mins >= 60 ? `${(mins / 60).toFixed(1)} ساعة` : `${mins} دقيقة`;
+            title = 'جلسة نوم';
+            meta = hrsText;
+          }
+
+          return `
+            <div class="flex items-center justify-between gap-3 p-3.5 rounded-2xl bg-white/65 dark:bg-amber-950/35 border border-white/80 dark:border-amber-500/15">
+              <div class="flex items-center gap-3 min-w-0">
+                <span class="w-10 h-10 rounded-2xl bg-sky-500/15 dark:bg-amber-400/15 flex items-center justify-center text-lg shrink-0">${icon}</span>
+                <div class="min-w-0">
+                  <div class="text-xs sm:text-sm font-extrabold truncate">${title}</div>
+                  ${meta ? `<div class="text-[11px] opacity-75 font-semibold truncate">${meta}</div>` : ''}
+                </div>
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                <span class="text-xs font-mono font-extrabold px-2.5 py-1 rounded-xl bg-white/80 dark:bg-amber-900/45">${timeStr}</span>
+                <button type="button" onclick="deleteTimelineEvent('${ev.id}')" class="text-xs font-extrabold text-rose-600 dark:text-rose-400 hover:underline px-1.5 py-1" title="حذف السجل">
+                  حذف
+                </button>
+              </div>
+            </div>
+          `;
+        })
+        .join('');
+    }
+
+    function updateNextFeedCountdown() {
+      const feedEvents = state.events
+        .filter((e) => e.type === 'bottle' || e.type === 'breast')
+        .sort((a, b) => b.timestamp - a.timestamp);
+
+      const ringEl = document.getElementById('next-feed-ring');
+      const textEl = document.getElementById('next-feed-countdown');
+      const capEl = document.getElementById('next-feed-caption');
+      if (!ringEl || !textEl || !capEl) return;
+
+      const circumference = 314.16;
+
+      if (!feedEvents.length) {
+        ringEl.style.strokeDashoffset = '0';
+        ringEl.setAttribute('stroke', '#10b981');
+        textEl.textContent = '--:--';
+        capEl.textContent = 'سجّل رضعة لبدء العدّ التلقائي';
+        return;
+      }
+
+      const intervalMs = 3 * 60 * 60 * 1000;
+      const lastFeedTs = feedEvents[0].timestamp;
+      const nextFeedTs = lastFeedTs + intervalMs;
+      const remainingMs = nextFeedTs - Date.now();
+
+      if (remainingMs > 0) {
+        const totalSec = Math.floor(remainingMs / 1000);
+        const hrs = Math.floor(totalSec / 3600);
+        const mins = Math.floor((totalSec % 3600) / 60);
+        const secs = totalSec % 60;
+        textEl.textContent = `${String(hrs).padStart(2, '0')}:${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+        capEl.textContent = 'متبقٍ حتى موعد الرضعة القادمة';
+
+        const progress = Math.max(0, Math.min(1, remainingMs / intervalMs));
+        ringEl.style.strokeDashoffset = String(circumference * (1 - progress));
+        ringEl.setAttribute('stroke', remainingMs < 20 * 60 * 1000 ? '#f59e0b' : '#10b981');
+      } else {
+        const overdueMin = Math.floor(Math.abs(remainingMs) / 60000);
+        textEl.textContent = 'حان الآن';
+        capEl.textContent = `تجاوز الموعد المعتاد بـ ${overdueMin} دقيقة`;
+        ringEl.style.strokeDashoffset = '0';
+        ringEl.setAttribute('stroke', '#f43f5e');
+      }
+    }
+
+    // =========================================================================
+    // Quick Logs: Feeding, Diapers, Sleep & Web Audio White Noise
+    // =========================================================================
+    function updateFormula(val) {
+      state.formula = val;
+      saveState();
+      haptic(12);
+      showToast(`تم اختيار الحليب: ${val}`, '🍼');
+    }
+
+    function onMilkSliderChange(val) {
+      const ml = Number(val) || 120;
+      state.milkMlDraft = ml;
+      saveState();
+
+      const valEl = document.getElementById('milk-slider-val');
+      const btnMlEl = document.getElementById('milk-btn-ml');
+      if (valEl) valEl.textContent = String(ml);
+      if (btnMlEl) btnMlEl.textContent = String(ml);
+
+      const ratio = Math.max(0.1, Math.min(1, (ml - 20) / 220));
+      const liquidHeight = 14 + ratio * 52;
+      const liquidY = 106 - liquidHeight;
+      const rect = document.getElementById('bottle-liquid');
+      if (rect) {
+        rect.setAttribute('y', String(liquidY));
+        rect.setAttribute('height', String(liquidHeight + 10));
+      }
+    }
+
+    function logBottleFeed() {
+      const ml = Number(document.getElementById('milk-slider')?.value) || Number(state.milkMlDraft) || 120;
+      state.events.push({
+        id: `ev_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+        type: 'bottle',
+        amountMl: ml,
+        formula: state.formula,
+        timestamp: Date.now()
+      });
+      saveState();
+      haptic(20);
+      renderHubAndTimeline();
+      showToast(`تم تسجيل رضعة ${ml} مل (${state.formula})`, '🍼');
+    }
+
+    function toggleBreastTimer(side) {
+      const t = breastTimers[side];
+      if (!t) return;
+      t.running = !t.running;
+      const btn = document.getElementById(`breast-${side}-btn`);
+      if (btn) {
+        btn.textContent = t.running ? 'إيقاف' : 'ابدأ';
+      }
+      haptic(15);
+    }
+
+    function saveBreastSession(side) {
+      const t = breastTimers[side];
+      if (!t) return;
+      t.running = false;
+      const btn = document.getElementById(`breast-${side}-btn`);
+      if (btn) btn.textContent = 'ابدأ';
+
+      const secToSave = t.elapsedSec > 0 ? t.elapsedSec : 60;
+      state.events.push({
+        id: `ev_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+        type: 'breast',
+        side,
+        durationSec: secToSave,
+        timestamp: Date.now()
+      });
+
+      t.elapsedSec = 0;
+      const timerEl = document.getElementById(`breast-${side}-timer`);
+      if (timerEl) timerEl.textContent = '00:00';
+      saveState();
+      haptic(20);
+      renderHubAndTimeline();
+      showToast('تم حفظ جلسة الرضاعة الطبيعية', '🤱');
+    }
+
+    function selectDiaperKind(kind) {
+      state.diaperKind = kind;
+      saveState();
+      ['مبلل', 'متسخ', 'مبلل ومتسخ'].forEach((k) => {
+        const btn = document.getElementById(`diaper-btn-${k}`);
+        if (!btn) return;
+        const isSelected = k === kind;
+        btn.classList.toggle('bg-sky-600', isSelected);
+        btn.classList.toggle('text-white', isSelected);
+        btn.classList.toggle('bg-white/80', !isSelected);
+        btn.classList.toggle('dark:bg-amber-950/60', !isSelected);
+      });
+    }
+
+    function logDiaper() {
+      const texture = document.getElementById('stool-texture')?.value || 'طبيعي';
+      const color = document.getElementById('stool-color')?.value || 'أصفر خردلي';
+      const noteInp = document.getElementById('diaper-note');
+      const note = (noteInp?.value || '').trim();
+
+      state.events.push({
+        id: `ev_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+        type: 'diaper',
+        kind: state.diaperKind || 'مبلل',
+        texture,
+        color,
+        note,
+        timestamp: Date.now()
+      });
+
+      if (noteInp) noteInp.value = '';
+      state.drafts.diaperNote = '';
+      saveState();
+      haptic(20);
+      renderHubAndTimeline();
+      showToast('تم تسجيل تغيير الحفاض', '🧷');
+    }
+
+    function toggleSleepSession() {
+      if (!state.activeSleepStart) {
+        state.activeSleepStart = Date.now();
+        saveState();
+        haptic(20);
+        syncSleepUI();
+        showToast('بدأ عدّاد نوم راكان', '😴');
+      } else {
+        const durationSec = Math.max(10, Math.floor((Date.now() - state.activeSleepStart) / 1000));
+        state.activeSleepStart = null;
+        state.events.push({
+          id: `ev_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+          type: 'sleep',
+          durationSec,
+          timestamp: Date.now()
+        });
+        saveState();
+        haptic(25);
+        syncSleepUI();
+        renderHubAndTimeline();
+        const mins = Math.max(1, Math.round(durationSec / 60));
+        showToast(`تم حفظ جلسة نوم (${mins} دقيقة)`, '🌙');
+      }
+    }
+
+    function syncSleepUI() {
+      const badge = document.getElementById('sleep-active-badge');
+      const btn = document.getElementById('sleep-toggle-btn');
+      const disp = document.getElementById('sleep-timer-display');
+      if (!badge || !btn || !disp) return;
+
+      if (state.activeSleepStart) {
+        badge.textContent = 'نائم الآن 💤';
+        btn.textContent = 'إنهاء وحفظ النوم';
+        btn.classList.remove('bg-indigo-600');
+        btn.classList.add('bg-rose-600');
+
+        const elapsed = Math.max(0, Math.floor((Date.now() - state.activeSleepStart) / 1000));
+        const hrs = Math.floor(elapsed / 3600);
+        const mins = Math.floor((elapsed % 3600) / 60);
+        const secs = elapsed % 60;
+        disp.textContent = `${String(hrs).padStart(2, '0')}:${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+      } else {
+        badge.textContent = 'مستيقظ';
+        btn.textContent = 'بدء النوم';
+        btn.classList.remove('bg-rose-600');
+        btn.classList.add('bg-indigo-600');
+        disp.textContent = '00:00:00';
+      }
+    }
+
+    function ensureAudioContext() {
+      if (!audioCtx) {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (AudioContextClass) {
+          audioCtx = new AudioContextClass();
+        }
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+      return audioCtx;
+    }
+
+    function clearSoundAutoStopTimers() {
+      if (soundAutoStopTimeout) {
+        clearTimeout(soundAutoStopTimeout);
+        soundAutoStopTimeout = null;
+      }
+      if (soundAutoStopInterval) {
+        clearInterval(soundAutoStopInterval);
+        soundAutoStopInterval = null;
+      }
+      soundRemainingSec = 0;
+    }
+
+    function updateSoundAutoOffLabel() {
+      const labelEl = document.getElementById('sound-auto-off-label');
+      if (!labelEl) return;
+      if (soundRemainingSec > 0) {
+        const mins = Math.ceil(soundRemainingSec / 60);
+        labelEl.textContent = `إيقاف تلقائي خلال ~${mins} د`;
+      } else {
+        labelEl.textContent = 'إيقاف تلقائي: معطّل';
+      }
+    }
+
+    function setSoundAutoStop(minutes) {
+      clearSoundAutoStopTimers();
+      if (minutes > 0) {
+        soundRemainingSec = minutes * 60;
+        updateSoundAutoOffLabel();
+        soundAutoStopInterval = setInterval(() => {
+          soundRemainingSec = Math.max(0, soundRemainingSec - 1);
+          updateSoundAutoOffLabel();
+          if (soundRemainingSec <= 0) {
+            stopSoothingSound();
+            showToast('تم إيقاف صوت التهدئة تلقائياً', '🎵');
+          }
+        }, 1000);
+        soundAutoStopTimeout = setTimeout(() => {
+          stopSoothingSound();
+        }, minutes * 60 * 1000);
+        showToast(`تم ضبط مؤقت الإيقاف التلقائي على ${minutes} دقيقة`, '⏱️');
+      } else {
+        updateSoundAutoOffLabel();
+        showToast('تم إلغاء مؤقت الإيقاف التلقائي', '🎵');
+      }
+    }
+
+    function stopSoothingSound() {
+      soundNodes.forEach((node) => {
+        try {
+          if (typeof node.stop === 'function') node.stop();
+          if (typeof node.disconnect === 'function') node.disconnect();
+        } catch (_) {}
+      });
+      soundNodes = [];
+      activeSoundType = null;
+      clearSoundAutoStopTimers();
+      updateSoundAutoOffLabel();
+
+      ['white', 'rain', 'heartbeat'].forEach((t) => {
+        const btn = document.getElementById(`sound-btn-${t}`);
+        if (btn) {
+          btn.classList.remove('bg-sky-600', 'text-white');
+          btn.classList.add('bg-white/85', 'dark:bg-amber-950/70');
+        }
+      });
+    }
+
+    function toggleSoothingSound(type) {
+      if (activeSoundType === type) {
+        stopSoothingSound();
+        haptic(12);
+        showToast('تم إيقاف صوت التهدئة', '🔇');
+        return;
+      }
+
+      stopSoothingSound();
+      const ctx = ensureAudioContext();
+      if (!ctx) {
+        showToast('المتصفح لا يدعم توليد الصوت المباشر', '⚠️');
+        return;
+      }
+
+      activeSoundType = type;
+      haptic(15);
+
+      const activeBtn = document.getElementById(`sound-btn-${type}`);
+      if (activeBtn) {
+        activeBtn.classList.remove('bg-white/85', 'dark:bg-amber-950/70');
+        activeBtn.classList.add('bg-sky-600', 'text-white');
+      }
+
+      const masterGain = ctx.createGain();
+      masterGain.gain.value = 0.14;
+      masterGain.connect(ctx.destination);
+      soundNodes.push(masterGain);
+
+      if (type === 'white' || type === 'rain') {
+        const bufferSize = 2 * ctx.sampleRate;
+        const noiseBuffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+        const output = noiseBuffer.getChannelData(0);
+        let lastOut = 0;
+        for (let i = 0; i < bufferSize; i++) {
+          const white = Math.random() * 2 - 1;
+          if (type === 'white') {
+            output[i] = (lastOut + 0.04 * white) / 1.04;
+            lastOut = output[i];
+            output[i] *= 2.2;
+          } else {
+            output[i] = (lastOut + 0.08 * white) / 1.08;
+            lastOut = output[i];
+            output[i] *= 2.6;
+          }
+        }
+        const whiteNoise = ctx.createBufferSource();
+        whiteNoise.buffer = noiseBuffer;
+        whiteNoise.loop = true;
+
+        const filter = ctx.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.value = type === 'rain' ? 1100 : 2400;
+
+        whiteNoise.connect(filter);
+        filter.connect(masterGain);
+        whiteNoise.start(0);
+        soundNodes.push(whiteNoise, filter);
+        showToast(type === 'rain' ? 'تشغيل صوت المطر الهادئ' : 'تشغيل الضوضاء البيضاء', '🎵');
+      } else if (type === 'heartbeat') {
+        const pulseInterval = setInterval(() => {
+          if (activeSoundType !== 'heartbeat' || !audioCtx) {
+            clearInterval(pulseInterval);
+            return;
+          }
+          const now = audioCtx.currentTime;
+          [0, 0.18].forEach((offset, idx) => {
+            const osc = audioCtx.createOscillator();
+            const g = audioCtx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(idx === 0 ? 68 : 56, now + offset);
+            g.gain.setValueAtTime(0.001, now + offset);
+            g.gain.exponentialRampToValueAtTime(idx === 0 ? 0.45 : 0.3, now + offset + 0.03);
+            g.gain.exponentialRampToValueAtTime(0.001, now + offset + 0.14);
+            osc.connect(g);
+            g.connect(masterGain);
+            osc.start(now + offset);
+            osc.stop(now + offset + 0.16);
+          });
+        }, 900);
+        soundNodes.push({ stop: () => clearInterval(pulseInterval) });
+        showToast('تشغيل صوت نبض القلب المهدئ', '💓');
+      }
+    }
+
+    // =========================================================================
+    // Growth Curves (Chart.js) & Weight Pride Comparison
+    // =========================================================================
+    function addGrowthEntry(event) {
+      event.preventDefault();
+      const date = document.getElementById('growth-date').value;
+      const weight = parseFloat(document.getElementById('growth-weight').value);
+      const heightVal = document.getElementById('growth-height').value;
+      const headVal = document.getElementById('growth-head').value;
+
+      if (!date || Number.isNaN(weight)) return;
+
+      state.growth.push({
+        id: `g_${Date.now()}`,
+        date,
+        weight,
+        height: heightVal ? parseFloat(heightVal) : null,
+        head: headVal ? parseFloat(headVal) : null
+      });
+
+      saveState();
+      haptic(20);
+      document.getElementById('growth-weight').value = '';
+      document.getElementById('growth-height').value = '';
+      document.getElementById('growth-head').value = '';
+      if (!state.dosageConfig || state.dosageConfig.weightOverrideKg === null) {
+        calculateMedicationDose();
+      }
+      renderGrowthCharts();
+      showToast('تم حفظ قياس النمو الجديد', '📈');
+    }
+
+    function renderGrowthCharts() {
+      const sorted = [...state.growth].sort((a, b) => a.date.localeCompare(b.date));
+      const latest = sorted[sorted.length - 1] || { weight: BIRTH_WEIGHT_KG };
+      const currentW = Number(latest.weight) || BIRTH_WEIGHT_KG;
+      const gain = currentW - BIRTH_WEIGHT_KG;
+
+      const curEl = document.getElementById('current-weight-val');
+      const gainEl = document.getElementById('weight-gain-val');
+      if (curEl) curEl.textContent = currentW.toFixed(2);
+      const sign = gain >= 0 ? '+' : '';
+      if (gainEl) gainEl.textContent = `${sign}${gain.toFixed(2)}`;
+
+      const tempSlider = document.getElementById('temp-slider');
+      if (tempSlider) updateTempAndDosage(tempSlider.value);
+
+      if (typeof Chart === 'undefined') return;
+
+      const labels = sorted.map((item) => item.date);
+      const weightData = sorted.map((item) => item.weight);
+      const heightData = sorted.map((item) => item.height);
+      const headData = sorted.map((item) => item.head);
+
+      const buildLineChart = (canvasId, key, label, dataArr, color) => {
+        const canvas = document.getElementById(canvasId);
+        if (!canvas) return;
+        const ctx = canvas.getContext('2d');
+        if (charts[key]) {
+          charts[key].destroy();
+        }
+        charts[key] = new Chart(ctx, {
+          type: 'line',
+          data: {
+            labels,
+            datasets: [{
+              label,
+              data: dataArr,
+              borderColor: color,
+              backgroundColor: `${color}28`,
+              borderWidth: 3,
+              tension: 0.35,
+              fill: true,
+              pointRadius: 4,
+              spanGaps: true
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+              x: { ticks: { font: { family: 'Cairo', size: 10 } } },
+              y: { ticks: { font: { family: 'Cairo', size: 10 } } }
+            }
+          }
+        });
+      };
+
+      buildLineChart('weightChart', 'weight', 'الوزن (كجم)', weightData, '#0284c7');
+      buildLineChart('heightChart', 'height', 'الطول (سم)', heightData, '#10b981');
+      buildLineChart('headChart', 'head', 'محيط الرأس (سم)', headData, '#8b5cf6');
+    }
+
+    // =========================================================================
+    // Health, Thermometer, Vitamin D, Vaccines, AI Lab Reader & Medical Q&A
+    // =========================================================================
+    function updateTempAndDosage(val) {
+      const temp = parseFloat(val) || 36.8;
+      const disp = document.getElementById('temp-display');
+      const badge = document.getElementById('temp-status-badge');
+      const doseEl = document.getElementById('paracetamol-suggestion');
+      if (!disp || !badge || !doseEl) return;
+
+      disp.textContent = `${temp.toFixed(1)}°C`;
+
+      if (temp < 37.5) {
+        disp.className = 'text-2xl font-black text-emerald-600';
+        badge.className = 'text-xs font-extrabold text-emerald-700 dark:text-emerald-300';
+        badge.textContent = 'طبيعية ومطمئنة';
+      } else if (temp < 38.0) {
+        disp.className = 'text-2xl font-black text-amber-500';
+        badge.className = 'text-xs font-extrabold text-amber-700 dark:text-amber-300';
+        badge.textContent = 'ارتفاع طفيف — يُنصح بالمراقبة وتخفيف الملابس';
+      } else {
+        disp.className = 'text-2xl font-black text-rose-600';
+        badge.className = 'text-xs font-extrabold text-rose-700 dark:text-rose-300';
+        badge.textContent = 'حرارة مرتفعة — راجع الطبيب وخاصة لمن هم دون 3 أشهر';
+      }
+
+      const latestW = getLatestWeightKg();
+      const doseMg = (latestW * 15).toFixed(0);
+      const syrup120Ml = (((latestW * 15) / 120) * 5).toFixed(1);
+      doseEl.textContent = `~${doseMg} ملغ لكل جرعة (يعادل ~${syrup120Ml} مل من شراب 120ملغ/5مل لوزن ${latestW.toFixed(2)} كجم)`;
+    }
+
+    function logVitaminDToday() {
+      const todayKey = new Date().toISOString().slice(0, 10);
+      if (!state.vitaminDLogs.includes(todayKey)) {
+        state.vitaminDLogs.push(todayKey);
+        saveState();
+      }
+      haptic(20);
+      renderVitaminDStatus();
+      showToast('تم تسجيل جرعة فيتامين (د) لليوم', '☀️');
+    }
+
+    function renderVitaminDStatus() {
+      const todayKey = new Date().toISOString().slice(0, 10);
+      const el = document.getElementById('vitd-today-status');
+      if (!el) return;
+      if (state.vitaminDLogs.includes(todayKey)) {
+        el.textContent = '✓ تم إعطاء جرعة فيتامين (د) اليوم بنجاح';
+        el.className = 'p-3 rounded-2xl bg-emerald-500/15 text-emerald-800 dark:text-emerald-200 text-xs font-extrabold';
+      } else {
+        el.textContent = 'لم تُسجل جرعة اليوم بعد';
+        el.className = 'p-3 rounded-2xl bg-white/60 dark:bg-amber-950/35 text-xs font-extrabold';
+      }
+    }
+
+    function addMonthsToDate(baseTs, monthsToAdd) {
+      const d = new Date(baseTs);
+      d.setMonth(d.getMonth() + monthsToAdd);
+      return d;
+    }
+
+    function toggleVaccineDone(vacId) {
+      state.doneVaccines[vacId] = !state.doneVaccines[vacId];
+      saveState();
+      haptic(18);
+      renderVaccinesList();
+      showToast(state.doneVaccines[vacId] ? 'تم تأكيد أخذ التطعيم' : 'تم إلغاء التأشير', '💉');
+    }
+
+    function renderVaccinesList() {
+      const container = document.getElementById('vaccines-list');
+      const pill = document.getElementById('next-vaccine-pill');
+      if (!container) return;
+
+      let nextVaccineText = 'جميع التطعيمات المجدولة مكتملة';
+      let foundNext = false;
+
+      container.innerHTML = SAUDI_VACCINES.map((item) => {
+        const dueDate = addMonthsToDate(BIRTH_TIMESTAMP, item.months);
+        const dueStr = dueDate.toLocaleDateString('ar-SA', {
+          year: 'numeric',
+          month: 'short',
+          day: 'numeric'
+        });
+        const isDone = Boolean(state.doneVaccines[item.id]);
+        const isOverdue = !isDone && dueDate.getTime() < Date.now();
+
+        if (!isDone && !foundNext) {
+          foundNext = true;
+          nextVaccineText = `القادم: ${item.ageLabel} (${dueStr})`;
+        }
+
+        const statusBadge = isDone
+          ? `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">✓ تم</span>`
+          : isOverdue
+          ? `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-rose-500/15 text-rose-700 dark:text-rose-300">مستحق / متأخر</span>`
+          : `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-sky-500/15 text-sky-700 dark:text-amber-200">قادم</span>`;
+
+        return `
+          <div class="p-4 rounded-2xl bg-white/65 dark:bg-amber-950/35 border border-white/80 dark:border-amber-500/15 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div class="space-y-1">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="text-sm font-black">${escapeHtml(item.ageLabel)}</span>
+                ${statusBadge}
+                <span class="text-xs font-bold opacity-70">• الموعد التقديري: ${dueStr}</span>
+              </div>
+              <p class="text-xs opacity-80 leading-relaxed">${item.vaccines.map(escapeHtml).join(' • ')}</p>
+            </div>
+            <button type="button" onclick="toggleVaccineDone('${item.id}')" class="clay-btn px-3.5 py-2 text-xs font-extrabold shrink-0 ${isDone ? 'bg-slate-200 dark:bg-amber-900/60' : 'bg-emerald-600 text-white'}">
+              ${isDone ? 'تراجع' : 'تأكيد التطعيم'}
+            </button>
+          </div>
+        `;
+      }).join('');
+
+      if (pill) pill.textContent = nextVaccineText;
+    }
+
+    function compressImageToDataUrl(file, maxDim = 1024, quality = 0.78) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error('File read error'));
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onerror = () => reject(new Error('Image load error'));
+          img.onload = () => {
+            let { width, height } = img;
+            if (width > maxDim || height > maxDim) {
+              if (width > height) {
+                height = Math.round((height * maxDim) / width);
+                width = maxDim;
+              } else {
+                width = Math.round((width * maxDim) / height);
+                height = maxDim;
+              }
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, width, height);
+            resolve(canvas.toDataURL('image/jpeg', quality));
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function handleLabImageSelected(event) {
+      const file = event.target && event.target.files && event.target.files[0];
+      if (!file) return;
+      try {
+        const dataUrl = await compressImageToDataUrl(file);
+        selectedLabImageDataUrl = dataUrl;
+        const imgEl = document.getElementById('lab-preview-img');
+        const boxEl = document.getElementById('lab-preview-box');
+        const phEl = document.getElementById('lab-no-photo-placeholder');
+        if (imgEl) imgEl.src = dataUrl;
+        if (boxEl) boxEl.classList.remove('hidden');
+        if (phEl) phEl.classList.add('hidden');
+        showToast('تم تجهيز صورة التحليل', '📷');
+      } catch (err) {
+        console.error('Lab image compression failed:', err);
+        showToast('تعذر قراءة الصورة، جرّب صورة أخرى', '⚠️');
+      } finally {
+        event.target.value = '';
+      }
+    }
+
+    function clearSelectedLabImage() {
+      selectedLabImageDataUrl = '';
+      const imgEl = document.getElementById('lab-preview-img');
+      const boxEl = document.getElementById('lab-preview-box');
+      const phEl = document.getElementById('lab-no-photo-placeholder');
+      const camInp = document.getElementById('lab-camera-input');
+      const galInp = document.getElementById('lab-gallery-input');
+      if (imgEl) imgEl.src = '';
+      if (boxEl) boxEl.classList.add('hidden');
+      if (phEl) phEl.classList.remove('hidden');
+      if (camInp) camInp.value = '';
+      if (galInp) galInp.value = '';
+    }
+
+    function saveGeminiApiKey() {
+      const inp = document.getElementById('gemini-api-key-input');
+      const val = (inp?.value || '').trim();
+      localStorage.setItem(GEMINI_KEY_STORAGE, val);
+      haptic(15);
+      showToast(val ? 'تم حفظ مفتاح Gemini API محلياً' : 'تم مسح مفتاح Gemini API', '🤖');
+    }
+
+    async function callGeminiWithRetry(payload, maxRetries = 2) {
+      const savedKey = (localStorage.getItem(GEMINI_KEY_STORAGE) || '').trim();
+      if (!savedKey) {
+        throw new Error('NO_API_KEY');
+      }
+
+      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(savedKey)}`;
+      let attempt = 0;
+      let lastError = null;
+      while (attempt <= maxRetries) {
+        try {
+          const response = await fetch(endpoint, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+          if (!response.ok) {
+            throw new Error(`HTTP ${response.status}`);
+          }
+          return await response.json();
+        } catch (err) {
+          lastError = err;
+          if (attempt < maxRetries) {
+            await new Promise((r) => setTimeout(r, 600 * (attempt + 1)));
+          }
+          attempt += 1;
+        }
+      }
+      throw lastError || new Error('Gemini request failed');
+    }
+
+    function buildHealthContextSummary() {
+      const sortedGrowth = [...state.growth].sort((a, b) => a.date.localeCompare(b.date));
+      const latestG = sortedGrowth[sortedGrowth.length - 1] || { weight: BIRTH_WEIGHT_KG, height: '-', head: '-' };
+      const recentLabs = (state.labReports || [])
+        .slice(0, 3)
+        .map((r) => `- ${r.title} (${r.category}): ${String(r.analysis || '').slice(0, 140)}`)
+        .join('\n');
+      const recentQA = (state.medicalQA || [])
+        .slice(0, 4)
+        .map((q) => `- س: ${q.question} | ج: ${String(q.answer || '').slice(0, 110)}`)
+        .join('\n');
+
+      return [
+        `معلومات الطفل: راكان، العمر: ${getRakanAgeSummaryText()}، فصيلة الدم: A+، آخر وزن: ${latestG.weight} كجم، الطول: ${latestG.height || '-'} سم، نوع الحليب: ${state.formula}.`,
+        state.doctor?.allergy ? `حساسية/ملاحظات طبية مسجلة: ${state.doctor.allergy}.` : '',
+        recentLabs ? `تحاليل سابقة محفوظة:\n${recentLabs}` : '',
+        recentQA ? `أسئلة سابقة محفوظة في الأرشيف الصحي:\n${recentQA}` : ''
+      ].filter(Boolean).join('\n');
+    }
+
+    function recordMedicalQAEntry({ question, answer, source = 'الأسئلة الطبية AI' }) {
+      const cleanQ = String(question || '').trim();
+      const cleanA = String(answer || '').trim();
+      if (!cleanQ || !cleanA) return;
+
+      const existingIdx = (state.medicalQA || []).findIndex(
+        (item) => item.question.trim() === cleanQ && item.answer.trim() === cleanA
+      );
+      if (existingIdx !== -1) return;
+
+      state.medicalQA.unshift({
+        id: `qa_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+        question: cleanQ,
+        answer: cleanA,
+        source,
+        timestamp: Date.now()
+      });
+      saveState();
+      renderMedicalQAArchive();
+    }
+
+    async function analyzeAndSaveLabReport() {
+      const titleInput = document.getElementById('lab-title-input');
+      const categoryInput = document.getElementById('lab-category-input');
+      const questionInput = document.getElementById('lab-question-input');
+      const btn = document.getElementById('analyze-lab-btn');
+
+      const title = (titleInput?.value || '').trim() || `تحليل طبي (${new Date().toLocaleDateString('ar-SA')})`;
+      const category = categoryInput?.value || 'فحص عام';
+      const userQuestion = (questionInput?.value || '').trim();
+
+      if (!selectedLabImageDataUrl && !userQuestion) {
+        showToast('يرجى تصوير التحليل أو تحميل صورة من الجوال أو كتابة سؤال', '📷');
+        return;
+      }
+
+      const healthContext = buildHealthContextSummary();
+      const systemPrompt = [
+        'أنت مساعد طبي توضيحي متخصص في قراءة تحاليل الرضع والأطفال باللغة العربية الواضحة والمنظمة.',
+        healthContext,
+        'اشرح القيم والمؤشرات الظاهرة بلغة مبسطة للأهل، وأجب بوضوح عن أي سؤال للمستخدم، واذكر متى يُنصح بمراجعة طبيب الأطفال، مع تنويه بأن هذه القراءة توضيحية ولا تغني عن تقييم الطبيب.'
+      ].join('\n');
+
+      const parts = [];
+      if (selectedLabImageDataUrl) {
+        const match = selectedLabImageDataUrl.match(/^data:(image\/[a-zA-Z0-9.+-]+);base64,(.+)$/);
+        if (match) {
+          parts.push({
+            inlineData: {
+              mimeType: match[1],
+              data: match[2]
+            }
+          });
+        }
+      }
+
+      const promptText = [
+        `اسم التحليل: ${title}`,
+        `التصنيف: ${category}`,
+        userQuestion ? `سؤال الأهل: ${userQuestion}` : 'يرجى تقديم شرح تفصيلي ومرتب لنتائج التحليل ومناسبتها لعمر راكان.'
+      ].join('\n');
+      parts.push({ text: promptText });
+
+      try {
+        if (btn) btn.disabled = true;
+        showToast('جاري قراءة التحليل بالذكاء الاصطناعي...', '🔬');
+
+        const data = await callGeminiWithRetry({
+          contents: [{ role: 'user', parts }],
+          systemInstruction: { parts: [{ text: systemPrompt }] }
+        });
+
+        const analysisText =
+          data?.candidates?.[0]?.content?.parts?.find((p) => p.text)?.text ||
+          'تم استلام التحليل، يرجى مراجعة طبيب الأطفال لتفسير القيم بدقة.';
+
+        const newReport = {
+          id: `lab_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+          title,
+          category,
+          initialQuestion: userQuestion,
+          analysis: analysisText,
+          photo: selectedLabImageDataUrl || '',
+          followUps: [],
+          timestamp: Date.now()
+        };
+
+        state.labReports.unshift(newReport);
+        state.drafts.labTitle = '';
+        state.drafts.labQuestion = '';
+        saveState();
+
+        if (userQuestion) {
+          recordMedicalQAEntry({
+            question: `${title}: ${userQuestion}`,
+            answer: analysisText,
+            source: 'قارئ التحاليل AI'
+          });
+        }
+
+        const resWrap = document.getElementById('lab-current-result-wrap');
+        const resText = document.getElementById('lab-current-result-text');
+        if (resWrap && resText) {
+          resText.textContent = analysisText;
+          resWrap.classList.remove('hidden');
+        }
+
+        if (titleInput) titleInput.value = '';
+        if (questionInput) questionInput.value = '';
+        clearSelectedLabImage();
+        renderLabArchive();
+        haptic(20);
+        showToast('تم تحليل التحليل وحفظه تلقائياً في الأرشيف', '✅');
+      } catch (err) {
+        console.error('Lab analysis error:', err);
+        if (err && err.message === 'NO_API_KEY') {
+          showToast('أدخل مفتاح Gemini API في الإعدادات لتفعيل الذكاء الاصطناعي', '🔑');
+        } else {
+          showToast('تعذر إتمام التحليل حالياً، تأكد من المفتاح والاتصال', '⚠️');
+        }
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    }
+
+    function renderLabArchive() {
+      const container = document.getElementById('lab-archive-container');
+      const filterEl = document.getElementById('lab-archive-filter');
+      if (!container) return;
+
+      const selectedCat = filterEl ? filterEl.value : 'ALL';
+      const reports = (state.labReports || []).filter(
+        (r) => selectedCat === 'ALL' || r.category === selectedCat
+      );
+
+      if (!reports.length) {
+        container.innerHTML = `
+          <div class="p-5 rounded-2xl bg-white/50 dark:bg-amber-950/25 text-center text-xs font-bold opacity-75">
+            لا توجد تحاليل محفوظة في هذا التصنيف بعد.
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = reports
+        .map((rep) => {
+          const dateStr = new Date(rep.timestamp).toLocaleDateString('ar-SA', {
+            year: 'numeric',
+            month: 'short',
+            day: 'numeric'
+          });
+
+          return `
+            <div onclick="openLabResultModal('${rep.id}')" class="p-3.5 rounded-2xl bg-white/70 dark:bg-amber-950/40 border border-white/80 dark:border-amber-500/15 flex items-center justify-between gap-3 cursor-pointer hover:bg-white/90 dark:hover:bg-amber-950/55 transition">
+              <div class="min-w-0 space-y-1">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="text-xs sm:text-sm font-black truncate">${escapeHtml(rep.title)}</span>
+                  <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-sky-500/15 dark:bg-amber-500/15 text-sky-800 dark:text-amber-200">${escapeHtml(rep.category)}</span>
+                </div>
+                <div class="text-[11px] opacity-70 font-bold">${dateStr}</div>
+              </div>
+              <div class="flex items-center gap-2 shrink-0" onclick="event.stopPropagation()">
+                <button type="button" onclick="openLabResultModal('${rep.id}')" class="clay-btn px-3 py-1.5 text-xs font-extrabold bg-sky-600 text-white">
+                  عرض النتيجة
+                </button>
+                <button type="button" onclick="deleteLabReport('${rep.id}')" class="text-xs font-extrabold text-rose-600 dark:text-rose-400 hover:underline px-1.5 py-1">
+                  حذف
+                </button>
+              </div>
+            </div>
+          `;
+        })
+        .join('');
+    }
+
+    function openLabResultModal(reportId) {
+      const rep = (state.labReports || []).find((r) => r.id === reportId);
+      if (!rep) return;
+
+      activeModalReportId = reportId;
+      document.getElementById('lab-modal-category').textContent = rep.category || 'فحص عام';
+      document.getElementById('lab-modal-title').textContent = rep.title || 'تحليل طبي';
+      document.getElementById('lab-modal-date').textContent = new Date(rep.timestamp).toLocaleString('ar-SA', {
+        year: 'numeric',
+        month: 'short',
+        day: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit'
+      });
+
+      const photoWrap = document.getElementById('lab-modal-photo-wrap');
+      const photoImg = document.getElementById('lab-modal-photo');
+      if (rep.photo) {
+        photoImg.src = rep.photo;
+        photoWrap.classList.remove('hidden');
+      } else {
+        photoImg.src = '';
+        photoWrap.classList.add('hidden');
+      }
+
+      const qBox = document.getElementById('lab-modal-initial-q');
+      if (rep.initialQuestion) {
+        qBox.textContent = `السؤال المرفق: ${rep.initialQuestion}`;
+        qBox.classList.remove('hidden');
+      } else {
+        qBox.textContent = '';
+        qBox.classList.add('hidden');
+      }
+
+      document.getElementById('lab-modal-analysis').textContent = rep.analysis || '';
+      renderModalFollowUps(rep);
+
+      document.getElementById('lab-result-modal').classList.remove('hidden');
+    }
+
+    function renderModalFollowUps(rep) {
+      const box = document.getElementById('lab-modal-followups');
+      if (!box) return;
+      const list = Array.isArray(rep.followUps) ? rep.followUps : [];
+      if (!list.length) {
+        box.innerHTML = '';
+        return;
+      }
+      box.innerHTML = list
+        .map(
+          (fu) => `
+          <div class="p-3 rounded-2xl bg-indigo-500/10 dark:bg-amber-500/10 border border-indigo-500/15 space-y-1 text-xs">
+            <div class="font-extrabold text-indigo-900 dark:text-amber-200">س: ${escapeHtml(fu.q)}</div>
+            <div class="leading-relaxed whitespace-pre-line opacity-90">ج: ${escapeHtml(fu.a)}</div>
+          </div>
+        `
+        )
+        .join('');
+    }
+
+    function closeLabResultModal() {
+      activeModalReportId = null;
+      document.getElementById('lab-result-modal').classList.add('hidden');
+    }
+
+    function handleLabModalBackdropClick(event) {
+      if (event.target && event.target.id === 'lab-result-modal') {
+        closeLabResultModal();
+      }
+    }
+
+    async function submitModalFollowUp() {
+      if (!activeModalReportId) return;
+      const rep = (state.labReports || []).find((r) => r.id === activeModalReportId);
+      if (!rep) return;
+
+      const input = document.getElementById('lab-modal-followup-input');
+      const btn = document.getElementById('lab-modal-followup-btn');
+      const q = (input?.value || '').trim();
+      if (!q) return;
+
+      const healthContext = buildHealthContextSummary();
+      const systemPrompt = [
+        'أنت مساعد طبي توضيحي للأطفال والرضع باللغة العربية.',
+        healthContext,
+        `التحليل الحالي: ${rep.title} (${rep.category}).`,
+        `ملخص التحليل السابق: ${String(rep.analysis || '').slice(0, 600)}`,
+        'أجب بوضوح وبأسلوب مطمئن ومباشر مع تنويه لمراجعة الطبيب.'
+      ].join('\n');
+
+      try {
+        if (btn) btn.disabled = true;
+        const data = await callGeminiWithRetry({
+          contents: [{ role: 'user', parts: [{ text: q }] }],
+          systemInstruction: { parts: [{ text: systemPrompt }] }
+        });
+        const ans =
+          data?.candidates?.[0]?.content?.parts?.find((p) => p.text)?.text ||
+          'يرجى استشارة طبيب الأطفال بخصوص هذا السؤال.';
+
+        rep.followUps = Array.isArray(rep.followUps) ? rep.followUps : [];
+        rep.followUps.push({ q, a: ans, ts: Date.now() });
+        saveState();
+
+        recordMedicalQAEntry({
+          question: `${rep.title}: ${q}`,
+          answer: ans,
+          source: 'متابعة تحليل'
+        });
+
+        if (input) input.value = '';
+        renderModalFollowUps(rep);
+        showToast('تم حفظ الإجابة في سجل التحليل والأرشيف الصحي', '💬');
+      } catch (err) {
+        console.error('Follow-up error:', err);
+        if (err && err.message === 'NO_API_KEY') {
+          showToast('أدخل مفتاح Gemini API في الإعدادات أولاً', '🔑');
+        } else {
+          showToast('تعذر إرسال السؤال حالياً', '⚠️');
+        }
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    }
+
+    function deleteLabReport(reportId) {
+      state.labReports = (state.labReports || []).filter((r) => r.id !== reportId);
+      saveState();
+      haptic(15);
+      renderLabArchive();
+      showToast('تم حذف التحليل من الأرشيف', '🗑️');
+    }
+
+    async function askAndSaveMedicalQuestion() {
+      const input = document.getElementById('quick-medical-question-input');
+      const btn = document.getElementById('quick-medical-qa-btn');
+      const q = (input?.value || '').trim();
+      if (!q) {
+        showToast('اكتب سؤالاً صحياً أولاً', '💬');
+        return;
+      }
+
+      const healthContext = buildHealthContextSummary();
+      const systemPrompt = [
+        'أنت مساعد طبي توضيحي متخصص في صحة الرضع والأطفال باللغة العربية الواضحة والمنظمة.',
+        healthContext,
+        'استفد من سجل راكان والأسئلة السابقة في الأرشيف لتقديم إجابة تراعي حالته وسياقه، مع تنويه واضح بأن هذه المعلومات توضيحية ولا تغني عن استشارة طبيب الأطفال.'
+      ].join('\n');
+
+      try {
+        if (btn) btn.disabled = true;
+        showToast('جاري إعداد الإجابة وحفظها في الأرشيف الصحي...', '💬');
+
+        const data = await callGeminiWithRetry({
+          contents: [{ role: 'user', parts: [{ text: q }] }],
+          systemInstruction: { parts: [{ text: systemPrompt }] }
+        });
+
+        const ans =
+          data?.candidates?.[0]?.content?.parts?.find((p) => p.text)?.text ||
+          'يرجى مراجعة طبيب الأطفال لتقييم حالة راكان مباشرة.';
+
+        recordMedicalQAEntry({
+          question: q,
+          answer: ans,
+          source: 'الأسئلة الطبية AI'
+        });
+
+        if (input) input.value = '';
+        state.drafts.medicalQuestion = '';
+        saveState();
+        haptic(20);
+        showToast('تمت الإجابة وحفظها في الأرشيف الصحي', '✅');
+      } catch (err) {
+        console.error('Medical Q&A error:', err);
+        if (err && err.message === 'NO_API_KEY') {
+          showToast('أدخل مفتاح Gemini API في الإعدادات لتفعيل الذكاء الاصطناعي', '🔑');
+        } else {
+          showToast('تعذر الحصول على إجابة حالياً', '⚠️');
+        }
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    }
+
+    function deleteMedicalQA(qaId) {
+      state.medicalQA = (state.medicalQA || []).filter((item) => item.id !== qaId);
+      saveState();
+      haptic(15);
+      renderMedicalQAArchive();
+      showToast('تم حذف السؤال من الأرشيف الصحي', '🗑️');
+    }
+
+    function renderMedicalQAArchive() {
+      const listEl = document.getElementById('medical-qa-archive-list');
+      const searchEl = document.getElementById('medical-qa-search');
+      if (!listEl) return;
+
+      const query = (searchEl ? searchEl.value : '').trim().toLowerCase();
+      const items = (state.medicalQA || []).filter((item) => {
+        if (!query) return true;
+        return (
+          String(item.question || '').toLowerCase().includes(query) ||
+          String(item.answer || '').toLowerCase().includes(query) ||
+          String(item.source || '').toLowerCase().includes(query)
+        );
+      });
+
+      if (!items.length) {
+        listEl.innerHTML = `
+          <div class="p-4 rounded-2xl bg-white/50 dark:bg-amber-950/25 text-center text-xs font-bold opacity-75">
+            ${query ? 'لا توجد نتائج مطابقة للبحث في الأرشيف الصحي.' : 'لا توجد أسئلة طبية محفوظة في الأرشيف بعد.'}
+          </div>
+        `;
+        return;
+      }
+
+      listEl.innerHTML = items
+        .map((item) => {
+          const dt = new Date(item.timestamp).toLocaleDateString('ar-SA', {
+            month: 'short',
+            day: 'numeric'
+          });
+          return `
+            <details class="p-3.5 rounded-2xl bg-white/70 dark:bg-amber-950/40 border border-white/80 dark:border-amber-500/15">
+              <summary class="cursor-pointer flex items-center justify-between gap-2 text-xs sm:text-sm font-black list-none">
+                <span class="truncate">❓ ${escapeHtml(item.question)}</span>
+                <span class="text-[11px] font-bold opacity-70 shrink-0">${escapeHtml(item.source || 'أرشيف')} • ${dt}</span>
+              </summary>
+              <div class="mt-3 pt-3 border-t border-slate-200/60 dark:border-amber-500/15 space-y-2">
+                <div class="text-xs sm:text-sm leading-relaxed whitespace-pre-line">${escapeHtml(item.answer)}</div>
+                <div class="flex justify-end">
+                  <button type="button" onclick="deleteMedicalQA('${item.id}')" class="text-xs font-extrabold text-rose-600 dark:text-rose-400 hover:underline">
+                    حذف من الأرشيف
+                  </button>
+                </div>
+              </div>
+            </details>
+          `;
+        })
+        .join('');
+    }
+
+    // =========================================================================
+    // Milestones & Memories
+    // =========================================================================
+    function addCustomMilestone() {
+      const title = prompt('اكتب عنوان الذكرى أو المرحلة التطورية لراكان:');
+      if (!title || !title.trim()) return;
+      state.milestones.push({
+        id: `ms_${Date.now()}`,
+        title: title.trim(),
+        date: new Date().toISOString().slice(0, 10),
+        photo: ''
+      });
+      saveState();
+      haptic(20);
+      renderMilestones();
+      showToast('تمت إضافة ذكرى جديدة', '🌟');
+    }
+
+    function updateMilestoneDate(msId, dateVal) {
+      const ms = state.milestones.find((m) => m.id === msId);
+      if (!ms) return;
+      ms.date = dateVal;
+      saveState();
+      showToast('تم حفظ تاريخ الذكرى', '📅');
+    }
+
+    async function handleMilestonePhoto(msId, event) {
+      const file = event.target && event.target.files && event.target.files[0];
+      if (!file) return;
+      const ms = state.milestones.find((m) => m.id === msId);
+      if (!ms) return;
+      try {
+        const compressed = await compressImageToDataUrl(file, 900, 0.75);
+        ms.photo = compressed;
+        saveState();
+        haptic(20);
+        renderMilestones();
+        showToast('تم حفظ صورة الذكرى بنجاح', '📸');
+      } catch (err) {
+        console.error('Milestone photo failed:', err);
+        showToast('تعذر تحميل الصورة', '⚠️');
+      }
+    }
+
+    function renderMilestones() {
+      const grid = document.getElementById('milestones-grid');
+      if (!grid) return;
+
+      grid.innerHTML = state.milestones
+        .map((ms) => {
+          const inputId = `ms-file-${ms.id}`;
+          return `
+            <div class="p-4 rounded-2xl bg-white/65 dark:bg-amber-950/35 border border-white/80 dark:border-amber-500/15 space-y-3">
+              <div class="flex items-center justify-between gap-2">
+                <h4 class="text-sm font-black">${escapeHtml(ms.title)}</h4>
+                <input type="date" value="${escapeHtml(ms.date || '')}" onchange="updateMilestoneDate('${ms.id}', this.value)" class="text-xs font-bold rounded-xl px-2.5 py-1 bg-white/85 dark:bg-amber-950/80 border border-slate-200 dark:border-amber-500/25 outline-none" />
+              </div>
+
+              ${ms.photo
+                ? `<img src="${ms.photo}" alt="${escapeHtml(ms.title)}" class="w-full h-44 object-cover rounded-2xl border border-white/80" />`
+                : `<div class="h-36 rounded-2xl border-2 border-dashed border-slate-300 dark:border-amber-500/25 flex items-center justify-center text-xs opacity-65 font-bold">لا توجد صورة مضافة بعد</div>`
+              }
+
+              <div class="flex justify-end">
+                <label for="${inputId}" class="clay-btn px-3.5 py-1.5 text-xs font-extrabold bg-sky-600 text-white cursor-pointer">
+                  ${ms.photo ? 'تغيير الصورة' : '+ إضافة صورة'}
+                </label>
+                <input id="${inputId}" type="file" accept="image/*" class="hidden" onchange="handleMilestonePhoto('${ms.id}', event)" />
+              </div>
+            </div>
+          `;
+        })
+        .join('');
+    }
+
+    // =========================================================================
+    // Health Appointments Mini-App
+    // =========================================================================
+    function addAppointment(event) {
+      event.preventDefault();
+      const titleInp = document.getElementById('appt-title');
+      const dateInp = document.getElementById('appt-date');
+      const timeInp = document.getElementById('appt-time');
+      const clinicInp = document.getElementById('appt-clinic');
+      const notesInp = document.getElementById('appt-notes');
+
+      const title = (titleInp?.value || '').trim();
+      const date = dateInp?.value || '';
+      const time = timeInp?.value || '10:00';
+      const clinic = (clinicInp?.value || '').trim();
+      const notes = (notesInp?.value || '').trim();
+
+      if (!title || !date) return;
+
+      const scheduledTs = new Date(`${date}T${time}:00`).getTime() || Date.now();
+      state.appointments.push({
+        id: `appt_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+        title,
+        date,
+        time,
+        clinic,
+        notes,
+        status: 'upcoming',
+        scheduledTs
+      });
+
+      state.drafts.apptTitle = '';
+      state.drafts.apptClinic = '';
+      state.drafts.apptNotes = '';
+      saveState();
+      haptic(20);
+      if (titleInp) titleInp.value = '';
+      if (clinicInp) clinicInp.value = '';
+      if (notesInp) notesInp.value = '';
+      renderAppointments();
+      showToast('تم حفظ الموعد الصحي لراكان', '📅');
+    }
+
+    function setAppointmentFilter(filter) {
+      currentAppointmentFilter = filter;
+      ['upcoming', 'completed', 'postponed'].forEach((key) => {
+        const btn = document.getElementById(`appt-filter-${key}`);
+        if (!btn) return;
+        const active = key === filter;
+        btn.classList.toggle('bg-teal-600', active);
+        btn.classList.toggle('text-white', active);
+        btn.classList.toggle('bg-white/80', !active);
+        btn.classList.toggle('dark:bg-amber-950/60', !active);
+      });
+      renderAppointments();
+    }
+
+    function updateAppointmentStatus(apptId, newStatus) {
+      const appt = (state.appointments || []).find((a) => a.id === apptId);
+      if (!appt) return;
+      appt.status = newStatus;
+      saveState();
+      haptic(15);
+      renderAppointments();
+      showToast('تم تحديث حالة الموعد', '📅');
+    }
+
+    function deleteAppointment(apptId) {
+      state.appointments = (state.appointments || []).filter((a) => a.id !== apptId);
+      saveState();
+      haptic(15);
+      renderAppointments();
+      showToast('تم حذف الموعد', '🗑️');
+    }
+
+    function renderAppointments() {
+      const nextBox = document.getElementById('next-appointment-box');
+      const listEl = document.getElementById('appointments-list');
+      if (!nextBox || !listEl) return;
+
+      const allAppts = state.appointments || [];
+      const upcomingSorted = allAppts
+        .filter((a) => a.status === 'upcoming')
+        .sort((a, b) => (a.scheduledTs || 0) - (b.scheduledTs || 0));
+
+      if (upcomingSorted.length > 0) {
+        const nextAppt = upcomingSorted[0];
+        const diffDays = Math.ceil(((nextAppt.scheduledTs || Date.now()) - Date.now()) / (1000 * 60 * 60 * 24));
+        const daysLabel = diffDays > 0 ? `بعد ${diffDays} يوم` : diffDays === 0 ? 'اليوم' : 'تاريخه فات';
+        nextBox.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <div class="text-sm sm:text-base font-black">${escapeHtml(nextAppt.title)}</div>
+              <div class="text-xs opacity-75 mt-0.5">${escapeHtml(nextAppt.date)} • ${escapeHtml(nextAppt.time || '')} ${nextAppt.clinic ? `• ${escapeHtml(nextAppt.clinic)}` : ''}</div>
+            </div>
+            <span class="px-3 py-1 rounded-full text-xs font-extrabold bg-teal-600 text-white">${daysLabel}</span>
+          </div>
+        `;
+      } else {
+        nextBox.textContent = 'لا توجد مواعيد قادمة مسجلة حالياً.';
+      }
+
+      const filtered = allAppts
+        .filter((a) => a.status === currentAppointmentFilter)
+        .sort((a, b) => (a.scheduledTs || 0) - (b.scheduledTs || 0));
+
+      if (!filtered.length) {
+        listEl.innerHTML = `
+          <div class="p-4 rounded-2xl bg-white/50 dark:bg-amber-950/25 text-center text-xs font-bold opacity-70">
+            لا توجد مواعيد في هذا القسم حالياً.
+          </div>
+        `;
+        return;
+      }
+
+      listEl.innerHTML = filtered
+        .map((a) => `
+          <div class="p-3.5 rounded-2xl bg-white/70 dark:bg-amber-950/40 border border-white/80 dark:border-amber-500/15 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div class="space-y-0.5">
+              <div class="text-xs sm:text-sm font-black">${escapeHtml(a.title)}</div>
+              <div class="text-[11px] opacity-75 font-bold">${escapeHtml(a.date)} • ${escapeHtml(a.time || '')} ${a.clinic ? `• ${escapeHtml(a.clinic)}` : ''}</div>
+              ${a.notes ? `<div class="text-xs opacity-80 mt-1">${escapeHtml(a.notes)}</div>` : ''}
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5 shrink-0">
+              ${a.status !== 'completed' ? `<button type="button" onclick="updateAppointmentStatus('${a.id}', 'completed')" class="px-2.5 py-1 rounded-xl text-[11px] font-extrabold bg-emerald-600 text-white">مكتمل</button>` : ''}
+              ${a.status !== 'postponed' ? `<button type="button" onclick="updateAppointmentStatus('${a.id}', 'postponed')" class="px-2.5 py-1 rounded-xl text-[11px] font-extrabold bg-amber-500 text-slate-950">مؤجل</button>` : ''}
+              ${a.status !== 'upcoming' ? `<button type="button" onclick="updateAppointmentStatus('${a.id}', 'upcoming')" class="px-2.5 py-1 rounded-xl text-[11px] font-extrabold bg-sky-600 text-white">قادم</button>` : ''}
+              <button type="button" onclick="deleteAppointment('${a.id}')" class="px-2.5 py-1 rounded-xl text-[11px] font-extrabold text-rose-600 dark:text-rose-400 hover:underline">حذف</button>
+            </div>
+          </div>
+        `)
+        .join('');
+    }
+
+    // =========================================================================
+    // AI Dosage & Medication Calculator Mini-App
+    // =========================================================================
+    function getLatestWeightKg() {
+      const sortedGrowth = [...state.growth].sort((a, b) => a.date.localeCompare(b.date));
+      const latest = sortedGrowth[sortedGrowth.length - 1] || { weight: BIRTH_WEIGHT_KG };
+      return Number(latest.weight) || BIRTH_WEIGHT_KG;
+    }
+
+    function getDosageActiveWeightKg() {
+      const overrideVal = state.dosageConfig?.weightOverrideKg;
+      if (typeof overrideVal === 'number' && !Number.isNaN(overrideVal) && overrideVal > 0) {
+        return overrideVal;
+      }
+      return getLatestWeightKg();
+    }
+
+    function onDosageWeightInput() {
+      const inp = document.getElementById('dosage-weight-input');
+      const val = parseFloat(inp && inp.value);
+      if (!state.dosageConfig) state.dosageConfig = createDefaultState().dosageConfig;
+      if (!Number.isNaN(val) && val > 0) {
+        state.dosageConfig.weightOverrideKg = val;
+      } else {
+        state.dosageConfig.weightOverrideKg = null;
+      }
+      saveState();
+      calculateMedicationDose();
+    }
+
+    function useLatestRecordedWeight() {
+      const latest = getLatestWeightKg();
+      if (!state.dosageConfig) state.dosageConfig = createDefaultState().dosageConfig;
+      state.dosageConfig.weightOverrideKg = null;
+      saveState();
+      const inp = document.getElementById('dosage-weight-input');
+      if (inp) inp.value = latest.toFixed(2);
+      calculateMedicationDose();
+      showToast(`تم اعتماد آخر وزن مسجل (${latest.toFixed(2)} كجم)`, '⚖️');
+    }
+
+    const MED_PRESET_CONFIGS = {
+      paracetamol_120_5: { mg: 120, ml: 5, dose: 15, interval: 6, unitLabel: 'ملغ', fixedMlPerKg: false },
+      paracetamol_100_1: { mg: 100, ml: 1, dose: 15, interval: 6, unitLabel: 'ملغ', fixedMlPerKg: false },
+      paracetamol_250_5: { mg: 250, ml: 5, dose: 15, interval: 6, unitLabel: 'ملغ', fixedMlPerKg: false },
+      ibuprofen_100_5: { mg: 100, ml: 5, dose: 10, interval: 8, unitLabel: 'ملغ', fixedMlPerKg: false },
+      simethicone_40_06: { mg: 40, ml: 0.6, dose: 0.3, interval: 6, unitLabel: 'ملغ', fixedMlPerKg: true },
+      domperidone_1_1: { mg: 1, ml: 1, dose: 0.25, interval: 8, unitLabel: 'ملغ', fixedMlPerKg: false },
+      amox_125_5: { mg: 125, ml: 5, dose: 25, interval: 12, unitLabel: 'ملغ', fixedMlPerKg: false },
+      amox_250_5: { mg: 250, ml: 5, dose: 25, interval: 12, unitLabel: 'ملغ', fixedMlPerKg: false },
+      aug_457_5: { mg: 457, ml: 5, dose: 25, interval: 12, unitLabel: 'ملغ', fixedMlPerKg: false },
+      azithro_200_5: { mg: 200, ml: 5, dose: 10, interval: 24, unitLabel: 'ملغ', fixedMlPerKg: false },
+      iron_drops_15_1: { mg: 15, ml: 1, dose: 1, interval: 24, unitLabel: 'ملغ', fixedMlPerKg: false },
+      vitd_400_1: { mg: 400, ml: 1, dose: 1, interval: 24, unitLabel: 'وحدة', fixedMlPerKg: true },
+      cetirizine_5_5: { mg: 5, ml: 5, dose: 0.25, interval: 12, unitLabel: 'ملغ', fixedMlPerKg: false }
+    };
+
+    function onMedPresetChange() {
+      const preset = document.getElementById('med-preset-select')?.value || 'paracetamol_120_5';
+      if (!state.dosageConfig) state.dosageConfig = createDefaultState().dosageConfig;
+      state.dosageConfig.preset = preset;
+
+      const cfg = MED_PRESET_CONFIGS[preset];
+      if (cfg) {
+        document.getElementById('med-strength-mg').value = cfg.mg;
+        document.getElementById('med-strength-ml').value = cfg.ml;
+        document.getElementById('med-dose-mg-kg').value = cfg.dose;
+        document.getElementById('med-interval-hours').value = cfg.interval;
+        state.dosageConfig.strengthMg = cfg.mg;
+        state.dosageConfig.strengthMl = cfg.ml;
+        state.dosageConfig.dosePerKg = cfg.dose;
+        state.dosageConfig.intervalHrs = cfg.interval;
+      }
+      saveState();
+      calculateMedicationDose();
+    }
+
+    function onCustomMedFieldInput() {
+      if (!state.dosageConfig) state.dosageConfig = createDefaultState().dosageConfig;
+      state.dosageConfig.preset = document.getElementById('med-preset-select')?.value || 'custom';
+      state.dosageConfig.strengthMg = parseFloat(document.getElementById('med-strength-mg')?.value) || 120;
+      state.dosageConfig.strengthMl = parseFloat(document.getElementById('med-strength-ml')?.value) || 5;
+      state.dosageConfig.dosePerKg = parseFloat(document.getElementById('med-dose-mg-kg')?.value) || 15;
+      state.dosageConfig.intervalHrs = parseFloat(document.getElementById('med-interval-hours')?.value) || 6;
+      state.dosageConfig.toolType = document.getElementById('med-tool-type')?.value || 'syringe';
+      saveState();
+      calculateMedicationDose();
+    }
+
+    function calculateMedicationDose() {
+      const latestRecorded = getLatestWeightKg();
+      const hintEl = document.getElementById('latest-recorded-weight-hint');
+      if (hintEl) hintEl.textContent = latestRecorded.toFixed(2);
+
+      const weightInputEl = document.getElementById('dosage-weight-input');
+      const weightKg = getDosageActiveWeightKg();
+      if (weightInputEl && document.activeElement !== weightInputEl) {
+        weightInputEl.value = weightKg.toFixed(2);
+      }
+
+      const sumEl = document.getElementById('med-draw-summary');
+      const warnEl = document.getElementById('med-age-warning');
+      if (!sumEl || !warnEl) return null;
+
+      const preset = document.getElementById('med-preset-select')?.value || 'paracetamol_120_5';
+      const cfg = MED_PRESET_CONFIGS[preset] || { unitLabel: 'ملغ', fixedMlPerKg: false };
+      const strengthMg = parseFloat(document.getElementById('med-strength-mg')?.value) || 120;
+      const strengthMl = parseFloat(document.getElementById('med-strength-ml')?.value) || 5;
+      const dosePerKg = parseFloat(document.getElementById('med-dose-mg-kg')?.value) || 15;
+      const intervalHrs = parseFloat(document.getElementById('med-interval-hours')?.value) || 6;
+      const toolType = document.getElementById('med-tool-type')?.value || 'syringe';
+
+      let totalUnits = weightKg * dosePerKg;
+      let drawMl = 0;
+      if (cfg.fixedMlPerKg) {
+        drawMl = weightKg * dosePerKg;
+        totalUnits = (drawMl / Math.max(0.01, strengthMl)) * strengthMg;
+      } else {
+        drawMl = strengthMg > 0 ? (totalUnits / strengthMg) * strengthMl : 0;
+      }
+
+      const toolLabel = toolType === 'cap' ? 'بالغطاء / المكيال المدرّج' : 'بالسيرنج الفموي';
+      sumEl.textContent = `اسحب ${drawMl.toFixed(2)} مل ${toolLabel} (جرعة تقديرية ~${totalUnits.toFixed(1)} ${cfg.unitLabel} • وزن ${weightKg.toFixed(2)} كجم • كل ${intervalHrs} ساعة)`;
+
+      const ageDays = Math.floor(Math.max(0, Date.now() - BIRTH_TIMESTAMP) / (1000 * 60 * 60 * 24));
+      if (preset === 'ibuprofen_100_5' && ageDays < 180) {
+        warnEl.textContent = 'تنبيه مهم: إيبوبروفين يُستخدم عادةً من عمر 6 أشهر فأكثر وبعد استشارة الطبيب؛ راجع الطبيب قبل إعطائه لراكان.';
+        warnEl.classList.remove('hidden');
+      } else if (['amox_125_5', 'amox_250_5', 'aug_457_5', 'azithro_200_5'].includes(preset)) {
+        warnEl.textContent = 'تنبيه: المضادات الحيوية تُعطى بوصفة طبية وتشخيص من الطبيب فقط، ويجب إكمال المدة المحددة.';
+        warnEl.classList.remove('hidden');
+      } else {
+        warnEl.textContent = '';
+        warnEl.classList.add('hidden');
+      }
+
+      return { weightKg, strengthMg, strengthMl, dosePerKg, intervalHrs, toolType, toolLabel, totalMg: totalUnits, drawMl };
+    }
+
+    function logMedicationDose() {
+      const calc = calculateMedicationDose();
+      if (!calc) return;
+      const presetSelect = document.getElementById('med-preset-select');
+      const medLabel = presetSelect?.options[presetSelect.selectedIndex]?.text || 'دواء';
+      const noteInp = document.getElementById('med-custom-note');
+      const note = (noteInp?.value || '').trim();
+
+      const now = Date.now();
+      const safeUntilTs = now + calc.intervalHrs * 60 * 60 * 1000;
+
+      state.medications.unshift({
+        id: `med_${now}_${Math.random().toString(36).slice(2, 6)}`,
+        medLabel,
+        drawMl: Number(calc.drawMl.toFixed(2)),
+        totalMg: Number(calc.totalMg.toFixed(1)),
+        toolLabel: calc.toolLabel,
+        weightKg: Number(calc.weightKg.toFixed(2)),
+        intervalHrs: calc.intervalHrs,
+        safeUntilTs,
+        note,
+        timestamp: now
+      });
+
+      state.drafts.medNote = '';
+      saveState();
+      haptic(20);
+      if (noteInp) noteInp.value = '';
+      renderMedicationsLog();
+      updateDosageSafetyTimer();
+      showToast(`تم تسجيل جرعة ${calc.drawMl.toFixed(2)} مل`, '💊');
+    }
+
+    function deleteMedicationLog(medId) {
+      state.medications = (state.medications || []).filter((m) => m.id !== medId);
+      saveState();
+      haptic(15);
+      renderMedicationsLog();
+      updateDosageSafetyTimer();
+      showToast('تم حذف سجل الجرعة', '🗑️');
+    }
+
+    function renderMedicationsLog() {
+      const listEl = document.getElementById('medications-log-list');
+      const countEl = document.getElementById('med-log-count');
+      if (!listEl) return;
+
+      const meds = state.medications || [];
+      if (countEl) countEl.textContent = `${meds.length} جرعات`;
+
+      if (!meds.length) {
+        listEl.innerHTML = `
+          <div class="p-4 rounded-2xl bg-white/50 dark:bg-amber-950/25 text-center text-xs font-bold opacity-70">
+            لا توجد جرعات أدوية مسجلة لراكان بعد.
+          </div>
+        `;
+        return;
+      }
+
+      listEl.innerHTML = meds
+        .map((m) => {
+          const timeStr = new Date(m.timestamp).toLocaleString('ar-SA', {
+            month: 'short',
+            day: 'numeric',
+            hour: '2-digit',
+            minute: '2-digit'
+          });
+          return `
+            <div class="p-3.5 rounded-2xl bg-white/70 dark:bg-amber-950/40 border border-white/80 dark:border-amber-500/15 flex items-start justify-between gap-3">
+              <div class="space-y-0.5">
+                <div class="text-xs sm:text-sm font-black">${escapeHtml(m.medLabel)}</div>
+                <div class="text-xs font-extrabold text-violet-700 dark:text-amber-300">
+                  سُحب ${escapeHtml(String(m.drawMl))} مل (${escapeHtml(m.toolLabel)}) • ~${escapeHtml(String(m.totalMg))} ملغ • وزن ${escapeHtml(String(m.weightKg))} كجم
+                </div>
+                <div class="text-[11px] opacity-70 font-bold">${timeStr} • فاصل الأمان: ${escapeHtml(String(m.intervalHrs))} ساعة</div>
+                ${m.note ? `<div class="text-xs opacity-80 mt-1">${escapeHtml(m.note)}</div>` : ''}
+              </div>
+              <button type="button" onclick="deleteMedicationLog('${m.id}')" class="text-xs font-extrabold text-rose-600 dark:text-rose-400 hover:underline shrink-0">
+                حذف
+              </button>
+            </div>
+          `;
+        })
+        .join('');
+    }
+
+    function updateDosageSafetyTimer() {
+      const cdEl = document.getElementById('dosage-safety-countdown');
+      const capEl = document.getElementById('dosage-safety-caption');
+      if (!cdEl || !capEl) return;
+
+      const meds = state.medications || [];
+      if (!meds.length) {
+        cdEl.textContent = 'آمن الآن';
+        capEl.textContent = 'لا توجد جرعات سابقة مسجلة.';
+        return;
+      }
+
+      const latestMed = meds[0];
+      const remMs = (latestMed.safeUntilTs || 0) - Date.now();
+      if (remMs <= 0) {
+        cdEl.textContent = 'انتهى وقت الانتظار';
+        capEl.textContent = `مرّ الفاصل الزمني (${latestMed.intervalHrs}س) بعد آخر جرعة، تأكد دائماً من الطبيب.`;
+        return;
+      }
+
+      const totalSec = Math.floor(remMs / 1000);
+      const hrs = Math.floor(totalSec / 3600);
+      const mins = Math.floor((totalSec % 3600) / 60);
+      const secs = totalSec % 60;
+      cdEl.textContent = `${String(hrs).padStart(2, '0')}:${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+      capEl.textContent = `متبقٍ لانتهاء فاصل الأمان بعد جرعة ${latestMed.drawMl} مل (${latestMed.toolLabel})`;
+    }
+
+    async function askAIDosageGuidance() {
+      const calc = calculateMedicationDose();
+      if (!calc) return;
+      const presetSelect = document.getElementById('med-preset-select');
+      const medLabel = presetSelect?.options[presetSelect.selectedIndex]?.text || 'دواء';
+      const note = (document.getElementById('med-custom-note')?.value || '').trim();
+      const box = document.getElementById('med-ai-response-box');
+      const btn = document.getElementById('ask-ai-dosage-btn');
+
+      const healthContext = buildHealthContextSummary();
+      const systemPrompt = [
+        'أنت مساعد طبي توضيحي متخصص في سلامة أدوية الرضع والأطفال باللغة العربية الواضحة.',
+        healthContext,
+        'قدم توضيحاً مختصراً وواضحاً حول كيفية سحب الجرعة بدقة بالسيرنج أو الغطاء، وأهمية الالتزام بالفاصل الزمني، مع تنويه واضح بضرورة مراجعة الطبيب أو الصيدلي.'
+      ].join('\n');
+
+      const prompt = [
+        `الوزن: ${calc.weightKg.toFixed(2)} كجم`,
+        `الدواء: ${medLabel}`,
+        `التركيز: ${calc.strengthMg} ملغ لكل ${calc.strengthMl} مل`,
+        `الكمية المحسوبة: ${calc.drawMl.toFixed(2)} مل (${calc.toolLabel})`,
+        `الفاصل الزمني المحدد: ${calc.intervalHrs} ساعة`,
+        note ? `ملاحظة: ${note}` : ''
+      ].filter(Boolean).join('\n');
+
+      try {
+        if (btn) btn.disabled = true;
+        showToast('جاري تجهيز الإرشاد حول الجرعة...', '💊');
+        const res = await callGeminiWithRetry({
+          contents: [{ role: 'user', parts: [{ text: prompt }] }],
+          systemInstruction: { parts: [{ text: systemPrompt }] }
+        });
+        const text = res?.candidates?.[0]?.content?.parts?.find((p) => p.text)?.text || 'تعذر الحصول على توضيح حالياً.';
+        if (box) {
+          box.textContent = text;
+          box.classList.remove('hidden');
+        }
+        recordMedicalQAEntry({
+          question: `استفسار جرعة (${medLabel}) — ${calc.drawMl.toFixed(2)} مل`,
+          answer: text,
+          source: 'حاسبة الجرعات AI'
+        });
+      } catch (err) {
+        console.error('AI dosage error:', err);
+        if (err && err.message === 'NO_API_KEY') {
+          showToast('أدخل مفتاح Gemini API في الإعدادات لتفعيل الذكاء الاصطناعي', '🔑');
+        } else {
+          showToast('تعذر الحصول على رد AI حالياً', '⚠️');
+        }
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    }
+
+    // =========================================================================
+    // Settings, Doctor Card, Smart Doctor Report & JSON Backup/Restore
+    // =========================================================================
+    function syncDoctorInputs() {
+      document.getElementById('doc-name').value = state.doctor.name || '';
+      document.getElementById('doc-phone').value = state.doctor.phone || '';
+      document.getElementById('doc-allergy').value = state.doctor.allergy || '';
+      const keyInp = document.getElementById('gemini-api-key-input');
+      if (keyInp) {
+        keyInp.value = localStorage.getItem(GEMINI_KEY_STORAGE) || '';
+      }
+    }
+
+    function saveDoctorInfo() {
+      state.doctor = {
+        name: document.getElementById('doc-name')?.value.trim() || '',
+        phone: document.getElementById('doc-phone')?.value.trim() || '',
+        allergy: document.getElementById('doc-allergy')?.value.trim() || ''
+      };
+      saveState();
+      haptic(15);
+      showToast('تم حفظ بيانات الطبيب والطوارئ', '🏥');
+    }
+
+    function openDoctorReport() {
+      const modal = document.getElementById('print-report-modal');
+      const content = document.getElementById('doctor-report-content');
+      if (!modal || !content) return;
+
+      const sevenDaysAgo = Date.now() - 7 * 24 * 60 * 60 * 1000;
+      const recentEvents = state.events.filter((e) => e.timestamp >= sevenDaysAgo);
+      const totalBottleMl = recentEvents
+        .filter((e) => e.type === 'bottle')
+        .reduce((s, e) => s + (Number(e.amountMl) || 0), 0);
+      const totalSleepHrs = (
+        recentEvents.filter((e) => e.type === 'sleep').reduce((s, e) => s + (Number(e.durationSec) || 0), 0) / 3600
+      ).toFixed(1);
+      const totalDiapers = recentEvents.filter((e) => e.type === 'diaper').length;
+
+      const sortedGrowth = [...state.growth].sort((a, b) => a.date.localeCompare(b.date));
+      const latestG = sortedGrowth[sortedGrowth.length - 1] || { weight: BIRTH_WEIGHT_KG, height: '-', head: '-' };
+      const doneVaccinesCount = Object.values(state.doneVaccines).filter(Boolean).length;
+      const labsCount = (state.labReports || []).length;
+      const qaCount = (state.medicalQA || []).length;
+      const upcomingApptsCount = (state.appointments || []).filter((a) => a.status === 'upcoming').length;
+      const medsCount = (state.medications || []).length;
+      const recentLabsTitles = (state.labReports || [])
+        .slice(0, 3)
+        .map((l) => `${escapeHtml(l.title)} (${escapeHtml(l.category)})`)
+        .join(' • ');
+
+      content.innerHTML = `
+        <div class="p-4 rounded-2xl bg-sky-500/10 space-y-1">
+          <h4 class="font-black text-base">بيانات الطفل: راكان</h4>
+          <p class="text-xs">تاريخ الميلاد: 28 أكتوبر 2026، 12:36 ظهراً • فصيلة الدم: A+ • العمر الحالي: ${escapeHtml(getRakanAgeSummaryText())}</p>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-center">
+          <div class="p-3 rounded-2xl bg-white/70 dark:bg-amber-950/40">
+            <div class="text-xs opacity-70">إجمالي الرضاعة الصناعية (7 أيام)</div>
+            <div class="text-lg font-black">${totalBottleMl} مل</div>
+          </div>
+          <div class="p-3 rounded-2xl bg-white/70 dark:bg-amber-950/40">
+            <div class="text-xs opacity-70">إجمالي النوم المسجل (7 أيام)</div>
+            <div class="text-lg font-black">${totalSleepHrs} ساعة</div>
+          </div>
+          <div class="p-3 rounded-2xl bg-white/70 dark:bg-amber-950/40">
+            <div class="text-xs opacity-70">عدد الحفاضات (7 أيام)</div>
+            <div class="text-lg font-black">${totalDiapers}</div>
+          </div>
+        </div>
+        <div class="p-4 rounded-2xl bg-white/60 dark:bg-amber-950/35 text-xs space-y-1">
+          <p><strong>آخر قياس نمو:</strong> الوزن ${latestG.weight} كجم • الطول ${latestG.height || '-'} سم • محيط الرأس ${latestG.head || '-'} سم</p>
+          <p><strong>الحليب المعتمد:</strong> ${escapeHtml(state.formula)} • <strong>التطعيمات المؤكدة:</strong> ${doneVaccinesCount} من ${SAUDI_VACCINES.length} • <strong>المواعيد القادمة:</strong> ${upcomingApptsCount} • <strong>الجرعات المسجلة:</strong> ${medsCount}</p>
+          <p><strong>التحاليل المحفوظة:</strong> ${labsCount} ${recentLabsTitles ? `(${recentLabsTitles})` : ''} • <strong>الأسئلة الطبية المحفوظة:</strong> ${qaCount}</p>
+          ${(state.doctor.name || state.doctor.phone || state.doctor.allergy)
+            ? `<p><strong>الطبيب والطوارئ:</strong> ${escapeHtml(state.doctor.name || '-')} • ${escapeHtml(state.doctor.phone || '-')} • الحساسية: ${escapeHtml(state.doctor.allergy || 'لا توجد')}</p>`
+            : ''}
+        </div>
+      `;
+
+      modal.classList.remove('hidden');
+    }
+
+    function closeDoctorReport() {
+      document.getElementById('print-report-modal').classList.add('hidden');
+    }
+
+    function exportBackupJSON() {
+      try {
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `rakan-backup-${new Date().toISOString().slice(0, 10)}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast('تم تصدير النسخة الاحتياطية بنجاح', '⬇️');
+      } catch (err) {
+        console.error('Export error:', err);
+        showToast('تعذر تصدير النسخة الاحتياطية', '⚠️');
+      }
+    }
+
+    function importBackupJSON(event) {
+      const file = event.target && event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        try {
+          const parsed = JSON.parse(ev.target.result);
+          if (!parsed || typeof parsed !== 'object') throw new Error('Invalid JSON');
+          const def = createDefaultState();
+          state = {
+            ...def,
+            ...parsed,
+            doctor: { ...def.doctor, ...(parsed.doctor && typeof parsed.doctor === 'object' ? parsed.doctor : {}) },
+            dosageConfig: { ...def.dosageConfig, ...(parsed.dosageConfig && typeof parsed.dosageConfig === 'object' ? parsed.dosageConfig : {}) },
+            drafts: { ...def.drafts, ...(parsed.drafts && typeof parsed.drafts === 'object' ? parsed.drafts : {}) },
+            growth: Array.isArray(parsed.growth) && parsed.growth.length ? parsed.growth : def.growth,
+            milestones: Array.isArray(parsed.milestones) && parsed.milestones.length ? parsed.milestones : def.milestones
+          };
+          saveState();
+          restoreInputsFromState();
+          renderAll();
+          showToast('تم استيراد البيانات بنجاح', '⬆️');
+        } catch (err) {
+          console.error('Import error:', err);
+          showToast('ملف النسخة الاحتياطية غير صالح', '⚠️');
+        } finally {
+          event.target.value = '';
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    // =========================================================================
+    // Restore Saved Inputs & Periodic Tickers
+    // =========================================================================
+    function restoreInputsFromState() {
+      const todayIso = new Date().toISOString().slice(0, 10);
+
+      const formulaEl = document.getElementById('formula-select');
+      if (formulaEl) formulaEl.value = state.formula || 'Novalac';
+
+      const milkSlider = document.getElementById('milk-slider');
+      if (milkSlider) {
+        milkSlider.value = String(state.milkMlDraft || 120);
+        onMilkSliderChange(milkSlider.value);
+      }
+
+      selectDiaperKind(state.diaperKind || 'مبلل');
+
+      const d = state.drafts || {};
+      if (document.getElementById('stool-texture') && d.stoolTexture) {
+        document.getElementById('stool-texture').value = d.stoolTexture;
+      }
+      if (document.getElementById('stool-color') && d.stoolColor) {
+        document.getElementById('stool-color').value = d.stoolColor;
+      }
+      if (document.getElementById('diaper-note')) {
+        document.getElementById('diaper-note').value = d.diaperNote || '';
+      }
+      if (document.getElementById('lab-title-input')) {
+        document.getElementById('lab-title-input').value = d.labTitle || '';
+      }
+      if (document.getElementById('lab-category-input') && d.labCategory) {
+        document.getElementById('lab-category-input').value = d.labCategory;
+      }
+      if (document.getElementById('lab-question-input')) {
+        document.getElementById('lab-question-input').value = d.labQuestion || '';
+      }
+      if (document.getElementById('quick-medical-question-input')) {
+        document.getElementById('quick-medical-question-input').value = d.medicalQuestion || '';
+      }
+      if (document.getElementById('appt-title')) {
+        document.getElementById('appt-title').value = d.apptTitle || '';
+      }
+      if (document.getElementById('appt-date')) {
+        document.getElementById('appt-date').value = d.apptDate || todayIso;
+      }
+      if (document.getElementById('appt-time')) {
+        document.getElementById('appt-time').value = d.apptTime || '10:00';
+      }
+      if (document.getElementById('appt-clinic')) {
+        document.getElementById('appt-clinic').value = d.apptClinic || '';
+      }
+      if (document.getElementById('appt-notes')) {
+        document.getElementById('appt-notes').value = d.apptNotes || '';
+      }
+      if (document.getElementById('med-custom-note')) {
+        document.getElementById('med-custom-note').value = d.medNote || '';
+      }
+
+      const growthDateInput = document.getElementById('growth-date');
+      if (growthDateInput && !growthDateInput.value) {
+        growthDateInput.value = todayIso;
+      }
+
+      const dc = state.dosageConfig || {};
+      if (document.getElementById('med-preset-select') && dc.preset) {
+        document.getElementById('med-preset-select').value = dc.preset;
+      }
+      if (document.getElementById('med-strength-mg') && dc.strengthMg) {
+        document.getElementById('med-strength-mg').value = dc.strengthMg;
+      }
+      if (document.getElementById('med-strength-ml') && dc.strengthMl) {
+        document.getElementById('med-strength-ml').value = dc.strengthMl;
+      }
+      if (document.getElementById('med-dose-mg-kg') && dc.dosePerKg) {
+        document.getElementById('med-dose-mg-kg').value = dc.dosePerKg;
+      }
+      if (document.getElementById('med-interval-hours') && dc.intervalHrs) {
+        document.getElementById('med-interval-hours').value = dc.intervalHrs;
+      }
+      if (document.getElementById('med-tool-type') && dc.toolType) {
+        document.getElementById('med-tool-type').value = dc.toolType;
+      }
+      if (document.getElementById('dosage-weight-input')) {
+        document.getElementById('dosage-weight-input').value = getDosageActiveWeightKg().toFixed(2);
+      }
+
+      syncDoctorInputs();
+    }
+
+    function renderAll() {
+      applyNightMode();
+      updateLiveAge();
+      syncSleepUI();
+      renderHubAndTimeline();
+      renderVitaminDStatus();
+      const tempSlider = document.getElementById('temp-slider');
+      if (tempSlider) updateTempAndDosage(tempSlider.value);
+      renderVaccinesList();
+      renderLabArchive();
+      renderMedicalQAArchive();
+      renderAppointments();
+      calculateMedicationDose();
+      renderMedicationsLog();
+      updateDosageSafetyTimer();
+      renderMilestones();
+      renderGrowthCharts();
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      setupRakanLogoAndPWAIcons();
+      restoreInputsFromState();
+      renderAll();
+      openWelcomeHub();
+
+      setInterval(() => {
+        updateLiveAge();
+        syncSleepUI();
+        updateNextFeedCountdown();
+        updateDosageSafetyTimer();
+
+        ['left', 'right'].forEach((side) => {
+          const t = breastTimers[side];
+          if (t && t.running) {
+            t.elapsedSec += 1;
+            const m = Math.floor(t.elapsedSec / 60);
+            const s = t.elapsedSec % 60;
+            const el = document.getElementById(`breast-${side}-timer`);
+            if (el) {
+              el.textContent = `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+            }
+          }
+        });
+      }, 1000);
+    });
+  </script>
+</body>
+</html>
