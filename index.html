@@ -36,6 +36,9 @@
   <!-- Chart.js for Growth Curves -->
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
 
+  <!-- Tesseract.js for On-Device Lab Report OCR -->
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+
   <style>
     :root {
       --bg-a: #e0f2fe;
@@ -324,7 +327,7 @@
             <span>•</span>
             <button type="button" onclick="switchTab('settings')" id="cloud-sync-badge" class="font-extrabold text-sky-700 dark:text-amber-300 underline decoration-dotted">☁️ جاري ربط Supabase...</button>
             <span>•</span>
-            <button type="button" onclick="switchTab('settings')" id="header-ai-badge" class="font-extrabold text-emerald-700 dark:text-emerald-300 underline decoration-dotted">✨ AI: متصل تلقائياً ✓</button>
+            <button type="button" onclick="switchTab('settings')" id="header-ai-badge" class="font-extrabold text-emerald-700 dark:text-emerald-300 underline decoration-dotted">✨ Gemini AI: جاهز</button>
           </div>
         </div>
       </div>
@@ -426,7 +429,7 @@
             <div class="flex items-center justify-between">
               <h3 class="text-sm sm:text-base font-black">تطبيقات راكان الذكية</h3>
               <span id="hub-ai-status-pill" class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-emerald-500/15 dark:bg-amber-400/15 text-emerald-800 dark:text-amber-200 border border-emerald-500/25 dark:border-amber-400/25">
-                AI مفعّل تلقائياً + سحابة Supabase ✓
+                Gemini AI + سحابة Supabase ✓
               </span>
             </div>
 
@@ -1071,11 +1074,11 @@
       <div id="ai-lab-app-card" class="glass-card p-5 space-y-5">
         <div id="lab-header-block" class="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h3 class="text-base sm:text-lg font-extrabold">🔬 قارئ التحاليل الطبية بالذكاء الاصطناعي</h3>
-            <p class="text-xs opacity-75">صوّر التحليل مباشرة أو اختر صورة من الجوال، واحصل على شرح فوري وحفظ تلقائي في السجل الصحي والسحابة</p>
+            <h3 class="text-base sm:text-lg font-extrabold">🔬 قارئ التحاليل الطبية بالذكاء الاصطناعي (Gemini AI)</h3>
+            <p class="text-xs opacity-75">صوّر التحليل أو ارفعه من الجوال — يقرأ القيم والأرقام ويقارنها بعمر راكان ويحفظ التقرير</p>
           </div>
           <span id="lab-ai-status-pill" class="px-3 py-1 rounded-full text-xs font-extrabold bg-emerald-500/15 text-emerald-800 dark:bg-amber-500/20 dark:text-amber-200">
-            ✨ الذكاء الاصطناعي يعمل تلقائياً ✓
+            ✨ Gemini AI جاهز
           </span>
         </div>
 
@@ -1111,7 +1114,7 @@
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               <div>
                 <label for="lab-title-input" class="block text-xs font-bold mb-1">اسم التحليل</label>
-                <input id="lab-title-input" type="text" oninput="persistDraftField('labTitle', this.value)" placeholder="مثال: صورة دم كاملة CBC" class="w-full rounded-xl px-3 py-2 text-xs font-bold bg-white/85 dark:bg-amber-950/80 border border-slate-200 dark:border-amber-500/25 outline-none" />
+                <input id="lab-title-input" type="text" oninput="persistDraftField('labTitle', this.value)" placeholder="مثال: صورة دم كاملة CBC أو صفراء" class="w-full rounded-xl px-3 py-2 text-xs font-bold bg-white/85 dark:bg-amber-950/80 border border-slate-200 dark:border-amber-500/25 outline-none" />
               </div>
               <div>
                 <label for="lab-category-input" class="block text-xs font-bold mb-1">التصنيف</label>
@@ -1125,8 +1128,8 @@
             </div>
 
             <div>
-              <label for="lab-question-input" class="block text-xs font-bold mb-1">سؤالك حول التحليل (اختياري)</label>
-              <input id="lab-question-input" type="text" oninput="persistDraftField('labQuestion', this.value)" placeholder="مثال: هل نسبة الهيموغلوبين مناسبة لعمر راكان؟" class="w-full rounded-xl px-3 py-2 text-xs font-bold bg-white/85 dark:bg-amber-950/80 border border-slate-200 dark:border-amber-500/25 outline-none" />
+              <label for="lab-question-input" class="block text-xs font-bold mb-1">سؤالك أو قيم التحليل (اختياري)</label>
+              <input id="lab-question-input" type="text" oninput="persistDraftField('labQuestion', this.value)" placeholder="مثال: هل نسبة الهيموغلوبين أو الصفراء مناسبة لعمر راكان؟" class="w-full rounded-xl px-3 py-2 text-xs font-bold bg-white/85 dark:bg-amber-950/80 border border-slate-200 dark:border-amber-500/25 outline-none" />
             </div>
 
             <button id="analyze-lab-btn" type="button" onclick="analyzeAndSaveLabReport()" class="clay-btn w-full py-2.5 text-sm font-black bg-emerald-600 text-white">
@@ -1411,78 +1414,39 @@
     </section>
 
     <!-- ========================================================= -->
-    <!-- SETTINGS, SUPABASE CLOUD, AI ENGINE & BACKUP              -->
+    <!-- SETTINGS, GEMINI AI ENGINE, SUPABASE CLOUD & BACKUP       -->
     <!-- ========================================================= -->
     <section id="tab-settings" class="tab-panel hidden space-y-5">
-      <!-- AI Engine Status & Gemini Bridge -->
+      <!-- Clean Rebuilt Google Gemini AI Configuration Card -->
       <div class="glass-card p-5 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h3 class="text-base sm:text-lg font-extrabold">✨ محرك الذكاء الاصطناعي (AI Engine)</h3>
-            <p class="text-xs opacity-75">يدعم البحث السحابي التلقائي + الربط المباشر مع Google Gemini عبر Supabase Edge Function</p>
+            <h3 class="text-base sm:text-lg font-extrabold">✨ إعدادات محرك الذكاء الاصطناعي (Google Gemini)</h3>
+            <p class="text-xs opacity-75">يدعم أحدث نماذج Gemini 3.8 / 3.0 Flash ويُحفظ مفتاحك سحابياً في Supabase لجميع أجهزتكم</p>
           </div>
           <span id="settings-ai-status-pill" class="px-3 py-1 rounded-full text-xs font-extrabold bg-emerald-500/15 text-emerald-800 dark:bg-amber-500/20 dark:text-amber-200">
-            جاهز للاستخدام ✓
+            جاهز
           </span>
         </div>
 
-        <div id="ai-last-diag-box" dir="ltr" class="hidden p-3 rounded-2xl bg-slate-900 text-amber-200 font-mono text-[11px] whitespace-pre-wrap break-all"></div>
-
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <button type="button" onclick="testAIConnectionNow()" class="clay-btn px-4 py-2 text-xs font-extrabold bg-indigo-600 text-white">
-            🩺 اختبار اتصال الذكاء الاصطناعي الآن
-          </button>
-          <span class="text-[11px] opacity-75 font-bold">يدعم البحث الطبي، قراءة صور التحاليل، ومراجعة الجرعات</span>
+        <div class="p-4 rounded-2xl bg-white/65 dark:bg-amber-950/40 border border-white/85 dark:border-amber-500/20 space-y-2.5 text-xs">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <label for="gemini-api-key-input" class="font-extrabold">🔑 مفتاح Google Gemini API (يبدأ بـ AIzaSy...)</label>
+            <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" class="font-extrabold text-sky-700 dark:text-amber-300 underline">
+              احصل على مفتاح مجاني من Google AI Studio ↗
+            </a>
+          </div>
+          <div class="flex flex-col sm:flex-row gap-2">
+            <input id="gemini-api-key-input" type="password" placeholder="الصق مفتاح Gemini API هنا..." class="flex-1 rounded-xl px-3 py-2 font-mono text-xs font-bold bg-white/90 dark:bg-amber-950/85 border border-slate-200 dark:border-amber-500/25 outline-none" dir="ltr" />
+            <div class="flex gap-2 shrink-0">
+              <button type="button" onclick="toggleGeminiKeyVisibility()" class="clay-btn px-3 py-2 text-xs font-extrabold bg-slate-200 dark:bg-amber-900/60">👁️</button>
+              <button type="button" onclick="saveGeminiKeyAndSync()" class="clay-btn px-4 py-2 text-xs font-extrabold bg-sky-600 text-white">حفظ ومشاركة</button>
+              <button type="button" onclick="testGeminiEngineNow()" class="clay-btn px-4 py-2 text-xs font-extrabold bg-emerald-600 text-white">🩺 فحص</button>
+            </div>
+          </div>
         </div>
 
-        <details id="gemini-edge-helper" class="p-3.5 rounded-2xl bg-sky-500/10 dark:bg-amber-500/10 border border-sky-500/25 dark:border-amber-500/25 text-xs space-y-2">
-          <summary class="cursor-pointer font-extrabold text-sky-900 dark:text-amber-200">
-            ⚡ لربط Google Gemini الرسمي بشكل دائم وآمن (Supabase Edge Function - اختياري)
-          </summary>
-          <p class="opacity-85 leading-relaxed">
-            للحصول على أعلى سرعة ودقة في قراءة صور التحاليل عبر نموذج <strong>Gemini 2.5 Flash</strong> دون كشف مفتاحك في GitHub، أنشئ دالة باسم <code class="font-mono font-bold">gemini-assistant</code> في Supabase Edge Functions وأضف فيها السر <code class="font-mono font-bold">GEMINI_API_KEY</code> بهذا الكود:
-          </p>
-          <pre id="gemini-edge-code" dir="ltr" class="p-3 rounded-xl bg-slate-900 text-sky-300 font-mono text-[11px] overflow-x-auto select-all">import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
-
-const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
-};
-
-serve(async (req) => {
-  if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
-  try {
-    const { promptText, systemText, imageDataUrl } = await req.json();
-    const apiKey = Deno.env.get("GEMINI_API_KEY");
-    const parts = [{ text: promptText }];
-    if (imageDataUrl && imageDataUrl.startsWith("data:")) {
-      const [meta, b64] = imageDataUrl.split(",");
-      const mimeType = meta.split(":")[1].split(";")[0];
-      parts.push({ inline_data: { mime_type: mimeType, data: b64 } });
-    }
-    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        system_instruction: systemText ? { parts: [{ text: systemText }] } : undefined,
-        contents: [{ parts }]
-      })
-    });
-    const data = await res.json();
-    const text = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
-    return new Response(JSON.stringify({ text, raw: data }), {
-      headers: { ...corsHeaders, "Content-Type": "application/json" }
-    });
-  } catch (e) {
-    return new Response(JSON.stringify({ error: String(e) }), {
-      status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" }
-    });
-  }
-});</pre>
-          <button type="button" onclick="copyTextById('gemini-edge-code', 'تم نسخ كود دالة Gemini Edge Function')" class="clay-btn px-3 py-1.5 text-xs font-extrabold bg-slate-800 text-white">
-            📋 نسخ كود دالة Gemini
-          </button>
-        </details>
+        <div id="ai-diag-output" dir="ltr" class="hidden p-3 rounded-2xl bg-slate-900 text-emerald-300 font-mono text-[11px] whitespace-pre-wrap break-all"></div>
       </div>
 
       <!-- Supabase Cloud Sync Card -->
@@ -1530,7 +1494,6 @@ serve(async (req) => {
           </div>
         </div>
 
-        <!-- SQL Setup Helper -->
         <details id="supabase-sql-helper" class="p-3.5 rounded-2xl bg-amber-500/10 border border-amber-500/25 text-xs space-y-2">
           <summary class="cursor-pointer font-extrabold text-amber-900 dark:text-amber-200">
             🛠️ كود إنشاء وتحديث صلاحيات جدول Supabase (SQL)
@@ -1912,6 +1875,9 @@ create policy "allow_all_rakan" on public.rakan_app_state
               growth: Array.isArray(remoteState.growth) && remoteState.growth.length ? remoteState.growth : def.growth,
               milestones: Array.isArray(remoteState.milestones) && remoteState.milestones.length ? remoteState.milestones : def.milestones
             };
+            if (state.geminiApiKey) {
+              localStorage.setItem(GEMINI_API_KEY_STORAGE, state.geminiApiKey);
+            }
             localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
             restoreInputsFromState();
             renderAll();
@@ -2061,7 +2027,7 @@ create policy "allow_all_rakan" on public.rakan_app_state
     // =========================================================================
     // 3. Constants, Daily Tips & Local Storage State
     // =========================================================================
-    const STORAGE_KEY = 'rakan_tracker_state_v12';
+    const STORAGE_KEY = 'rakan_tracker_state_v13';
     const BIRTH_TIMESTAMP = new Date('2026-10-28T12:36:00+03:00').getTime();
     const BIRTH_WEIGHT_KG = 2.9;
 
@@ -2118,6 +2084,7 @@ create policy "allow_all_rakan" on public.rakan_app_state
     function createDefaultState() {
       return {
         lastUpdatedTs: Date.now(),
+        geminiApiKey: '',
         nightMode: 'auto',
         formula: 'Novalac',
         milkMlDraft: 120,
@@ -2173,16 +2140,16 @@ create policy "allow_all_rakan" on public.rakan_app_state
       try {
         const raw =
           localStorage.getItem(STORAGE_KEY) ||
+          localStorage.getItem('rakan_tracker_state_v12') ||
           localStorage.getItem('rakan_tracker_state_v11') ||
-          localStorage.getItem('rakan_tracker_state_v10') ||
-          localStorage.getItem('rakan_tracker_state_v9') ||
-          localStorage.getItem('rakan_tracker_state_v8');
+          localStorage.getItem('rakan_tracker_state_v10');
         if (!raw) return createDefaultState();
         const parsed = JSON.parse(raw);
         const def = createDefaultState();
         return {
           ...def,
           ...parsed,
+          geminiApiKey: parsed.geminiApiKey || parsed.sharedGeminiKey || '',
           doctor: { ...def.doctor, ...(parsed.doctor && typeof parsed.doctor === 'object' ? parsed.doctor : {}) },
           dosageConfig: { ...def.dosageConfig, ...(parsed.dosageConfig && typeof parsed.dosageConfig === 'object' ? parsed.dosageConfig : {}) },
           drafts: { ...def.drafts, ...(parsed.drafts && typeof parsed.drafts === 'object' ? parsed.drafts : {}) },
@@ -2247,251 +2214,235 @@ create policy "allow_all_rakan" on public.rakan_app_state
     const charts = { weight: null, height: null, head: null };
 
     // =========================================================================
-    // 4. Resilient Multi-Layer AI Engine (Supabase Gemini Edge + Cloud Fallbacks)
+    // 4. Clean Rebuilt Google Gemini AI Engine (Gemini 3.8 / 3.0 / Auto-Discover)
     // =========================================================================
-    function updateAIStatusUI(statusType, text, diagText = '') {
-      const topBadge = document.getElementById('header-ai-badge');
+    const GEMINI_API_KEY_STORAGE = 'rakan_gemini_key_clean_v1';
+    const DEFAULT_GEMINI_MODELS = [
+      'gemini-3.8-flash',
+      'gemini-3.5-flash',
+      'gemini-3.0-flash',
+      'gemini-3-flash-preview',
+      'gemini-2.5-flash'
+    ];
+    let discoveredGeminiModelsCache = null;
+
+    function getActiveGeminiKey() {
+      const fromLocal = (localStorage.getItem(GEMINI_API_KEY_STORAGE) || '').trim();
+      if (fromLocal) return fromLocal;
+      return (state && state.geminiApiKey ? String(state.geminiApiKey) : '').trim();
+    }
+
+    function updateGeminiBadges(status, labelText, diagDetail = '') {
+      const headerBadge = document.getElementById('header-ai-badge');
       const labPill = document.getElementById('lab-ai-status-pill');
       const settingsPill = document.getElementById('settings-ai-status-pill');
-      const diagBox = document.getElementById('ai-last-diag-box');
+      const hubPill = document.getElementById('hub-ai-status-pill');
+      const diagBox = document.getElementById('ai-diag-output');
 
-      if (topBadge) {
-        topBadge.textContent = text;
-        topBadge.className =
-          statusType === 'warn'
-            ? 'font-extrabold text-rose-700 dark:text-amber-300 underline decoration-dotted'
-            : 'font-extrabold text-emerald-700 dark:text-emerald-300 underline decoration-dotted';
+      const colorCls =
+        status === 'ok'
+          ? 'font-extrabold text-emerald-700 dark:text-emerald-300 underline decoration-dotted'
+          : status === 'warn'
+          ? 'font-extrabold text-rose-700 dark:text-amber-300 underline decoration-dotted'
+          : 'font-extrabold text-sky-700 dark:text-amber-300 underline decoration-dotted';
+
+      if (headerBadge) {
+        headerBadge.textContent = labelText;
+        headerBadge.className = colorCls;
       }
-      if (labPill) labPill.textContent = text;
-      if (settingsPill) settingsPill.textContent = text;
+      if (labPill) labPill.textContent = labelText;
+      if (settingsPill) settingsPill.textContent = labelText;
+      if (hubPill) hubPill.textContent = `${labelText} • Supabase ✓`;
+
       if (diagBox) {
-        if (diagText) {
-          diagBox.textContent = diagText;
+        if (diagDetail) {
+          diagBox.textContent = diagDetail;
           diagBox.classList.remove('hidden');
-        } else if (statusType === 'ok') {
+        } else {
           diagBox.classList.add('hidden');
         }
       }
     }
 
-    function fetchWithTimeout(url, options = {}, timeoutMs = 22000) {
-      const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), timeoutMs);
-      return fetch(url, { ...options, signal: controller.signal }).finally(() => clearTimeout(timer));
+    function refreshGeminiStatusOnLoad() {
+      const key = getActiveGeminiKey();
+      if (key) {
+        updateGeminiBadges('ok', '✨ Gemini AI: مفعّل ✓');
+      } else {
+        updateGeminiBadges('warn', '🔑 أضف مفتاح Gemini من الإعدادات');
+      }
     }
 
-    function parseAnyAITextResponse(rawText) {
-      if (!rawText) return '';
-      const trimmed = String(rawText).trim();
-      if (!trimmed) return '';
-      if (trimmed.startsWith('{') || trimmed.startsWith('[')) {
-        try {
-          const obj = JSON.parse(trimmed);
-          const candidate =
-            obj?.text ||
-            obj?.choices?.[0]?.message?.content ||
-            obj?.candidates?.[0]?.content?.parts?.[0]?.text ||
-            obj?.message?.content ||
-            obj?.response ||
-            obj?.output;
-          if (typeof candidate === 'string' && candidate.trim()) {
-            return candidate.trim();
-          }
-          if (obj?.error) {
-            return '';
-          }
-        } catch (_) {}
-      }
-      // Reject HTML error pages returned by proxies/CDNs
-      if (trimmed.startsWith('<!DOCTYPE') || trimmed.startsWith('<html')) {
-        return '';
-      }
-      return trimmed;
+    function toggleGeminiKeyVisibility() {
+      const inp = document.getElementById('gemini-api-key-input');
+      if (!inp) return;
+      inp.type = inp.type === 'password' ? 'text' : 'password';
     }
 
-    function buildOfflinePediatricGuidance(promptText, hasImage = false) {
-      const p = String(promptText || '');
-      const ageSummary = getRakanAgeSummaryText();
-      const latestW = getLatestWeightKg();
-
-      if (hasImage) {
-        return `⚠️ تعذر الوصول لمحرك تحليل الصور السحابي حالياً (بسبب قيود الشبكة أو حظر المتصفح).
-لتفعيل قراءة الصور الفورية عبر Google Gemini الرسمي:
-1. افتح الإعدادات ← قسم "محرك الذكاء الاصطناعي (AI Engine)".
-2. أنشئ دالة gemini-assistant في Supabase Edge Functions باستخدام مفتاحك، وسيتم تحليل جميع الصور تلقائياً من أي جهاز.
-
-📌 بيانات راكان المرجعية الحالية للمقارنة مع ورقة التحليل:
-• العمر: ${ageSummary} | الوزن: ${latestW.toFixed(2)} كجم | فصيلة الدم: A+
-• يرجى عرض القيم المخبرية على طبيب الأطفال للتأكيد الدقيق.`;
+    function saveGeminiKeyAndSync() {
+      const inp = document.getElementById('gemini-api-key-input');
+      const val = (inp?.value || '').trim();
+      discoveredGeminiModelsCache = null;
+      if (!val) {
+        localStorage.removeItem(GEMINI_API_KEY_STORAGE);
+        state.geminiApiKey = '';
+        saveState();
+        updateGeminiBadges('warn', '🔑 أضف مفتاح Gemini من الإعدادات');
+        showToast('تم مسح مفتاح Gemini', 'ℹ️');
+        return;
       }
-
-      if (p.includes('الحليب') || p.includes('رضاعة') || p.includes('مل')) {
-        const estDailyMl = Math.round(latestW * 150);
-        const estPerFeed = Math.round(estDailyMl / 8);
-        return `🍼 الإرشاد التغذوي التقديري لراكان (العمر: ${ageSummary} • الوزن: ${latestW.toFixed(2)} كجم):
-
-• الكمية اليومية التقديرية: حوالي ${estDailyMl} مل موزعة على ٧ إلى ٨ رضعات يومياً (بمعدل ~${estPerFeed} مل لكل رضعة تقريباً كل ٣ ساعات).
-• علامات الكفاية: هدوء راكان بعد الرضعة، وتبلل ٥–٦ حفاضات أو أكثر يومياً، وزيادة الوزن المنتظمة.
-• ملاحظة: تختلف شهية الرضيع من رضعة لأخرى، فلا داعي لإجباره على إنهاء الرضعة بالكامل عند ظهور علامات الشبع.`;
+      if (!val.startsWith('AIza')) {
+        showToast('تنبيه: مفتاح Google Gemini يبدأ عادةً بـ AIzaSy...', '⚠️');
       }
-
-      if (p.includes('الغازات') || p.includes('المغص') || p.includes('بطن')) {
-        return `🌿 خطوات عملية وآمنة لتخفيف الغازات والمغص عند راكان (${ageSummary}):
-
-1. التجشؤ المنتظم: ساعدي راكان على التجشؤ في منتصف الرضعة وبعد انتهائها مع إبقائه بوضع مستقيم لمدة ١٠–١٥ دقيقة.
-2. تمرين الدراجة: حرّكي ساقي راكان بلطف بحركة الدراجة وهو مستلقٍ على ظهره لمساعدة الغازات على الخروج.
-3. تدليك البطن الدافئ: دلكي بطنه برفق بحركات دائرية باتجاه عقارب الساعة باستخدام زيت مخصص للأطفال.
-4. تقليل ابتلاع الهواء: تأكدي من امتلاء حلمة الرضاعة بالحليب أثناء الرضاعة وعدم وجود ثقوب واسعة جداً.
-⚠️ راجعي الطبيب فوراً إذا صاحب البكاء حرارة، قيء متكرر، أو دم في البراز.`;
-      }
-
-      if (p.includes('الترطيب') || p.includes('الشبع') || p.includes('حفاض')) {
-        return `💧 علامات الشبع والترطيب الجيد لراكان (${ageSummary}):
-
-• الحفاضات المبللة: ٥ إلى ٦ حفاضات مبللة أو أكثر خلال ٢٤ ساعة بلون بول فاتح وشفاف.
-• السلوك بعد الرضاعة: ارتخاء اليدين والكتفين والاستغراق في نوم هادئ أو يقظة مريحة.
-• النمو المستمر: زيادة الوزن التدريجية في قياسات المتابعة الدورية.
-• علامات تستدعي استشارة الطبيب: جفاف الشفاه والفم، قلة الحفاضات المبللة عن ٤ يومياً، أو الخمول الشديد.`;
-      }
-
-      if (p.includes('الجرعة') || p.includes('سيرنج') || p.includes('باراسيتامول')) {
-        return `💊 مراجعة الجرعة المحسوبة لراكان (العمر: ${ageSummary} • الوزن: ${latestW.toFixed(2)} كجم):
-
-• تأكدي من مطابقة تركيز العبوة (ملغ لكل مل) مع القيمة المدخلة في الحاسبة قبل سحب الدواء.
-• استخدمي السيرنج الفموي المدرّج لضمان دقة المليمترات، ووجّهي طرف السيرنج بلطف نحو داخل الخد وليس مباشرة للحلق.
-• التزمي بفاصل الساعات المحدد بين الجرعات ولا تتجاوزي ٤ جرعات خلال ٢٤ ساعة.
-• للرضع دون ٣ أشهر: يجب استشارة الطبيب قبل إعطاء أي خافض حرارة أو دواء.`;
-      }
-
-      return `🩺 ملخص إرشادي لراكان (العمر: ${ageSummary} • الوزن: ${latestW.toFixed(2)} كجم):
-
-• تم تسجيل استفسارك وحفظه في أرشيف الاستشارات.
-• حالياً الاتصال بخادم الذكاء الاصطناعي الخارجي مقيد من الشبكة؛ يمكنك تفعيل ربط Google Gemini عبر Supabase Edge Function في الإعدادات للحصول على إجابات تفاعلية متكاملة.
-• في حال وجود حرارة ≥ 38°C أو أعراض حادة، يرجى مراجعة طبيب الأطفال مباشرة.`;
+      localStorage.setItem(GEMINI_API_KEY_STORAGE, val);
+      state.geminiApiKey = val;
+      saveState();
+      updateGeminiBadges('ok', '✨ Gemini AI: مفعّل ومشارك ✓');
+      showToast('تم حفظ مفتاح Gemini ومشاركته عبر السحابة', '✨');
     }
 
-    async function callZeroConfigAI({ promptText, systemText, imageDataUrl }) {
-      const diagLog = [];
+    async function resolveAvailableGeminiModels(apiKey) {
+      if (Array.isArray(discoveredGeminiModelsCache) && discoveredGeminiModelsCache.length > 0) {
+        return discoveredGeminiModelsCache;
+      }
 
-      // 1. Primary: Official Google Gemini via Supabase Edge Function (if deployed by user)
+      const candidateSet = new Set(DEFAULT_GEMINI_MODELS);
       try {
-        const edgeUrl = `${SUPABASE_URL}/functions/v1/gemini-assistant`;
-        const res = await fetchWithTimeout(
-          edgeUrl,
-          {
-            method: 'POST',
-            headers: getSupabaseHeaders(),
-            body: JSON.stringify({ promptText, systemText, imageDataUrl: imageDataUrl || '' })
-          },
-          20000
-        );
+        const listUrl = `https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`;
+        const res = await fetch(listUrl);
         if (res.ok) {
           const data = await res.json();
-          const txt = parseAnyAITextResponse(data?.text || '');
-          if (txt) {
-            updateAIStatusUI('ok', '✨ AI: Gemini الرسمي ✓');
-            return txt;
-          }
-        } else {
-          diagLog.push(`Supabase Edge (${res.status})`);
+          const models = Array.isArray(data.models) ? data.models : [];
+          const flashModels = models
+            .filter(
+              (m) =>
+                Array.isArray(m.supportedGenerationMethods) &&
+                m.supportedGenerationMethods.includes('generateContent') &&
+                typeof m.name === 'string' &&
+                m.name.includes('gemini') &&
+                !m.name.includes('embedding') &&
+                !m.name.includes('2.0')
+            )
+            .map((m) => m.name.replace(/^models\//, ''));
+
+          const prioritized = [
+            ...flashModels.filter((n) => n.includes('3.8') && n.includes('flash')),
+            ...flashModels.filter((n) => n.includes('3.') && n.includes('flash')),
+            ...flashModels.filter((n) => n.includes('flash')),
+            ...flashModels
+          ];
+
+          const merged = [];
+          [...prioritized, ...DEFAULT_GEMINI_MODELS].forEach((m) => {
+            if (m && !merged.includes(m)) merged.push(m);
+          });
+          discoveredGeminiModelsCache = merged;
+          return merged;
         }
-      } catch (e) {
-        diagLog.push(`Supabase Edge: ${e.name === 'AbortError' ? 'Timeout' : e.message}`);
-      }
+      } catch (_) {}
 
-      // 2. Secondary: Pollinations OpenAI-compatible POST (supports text & images)
-      const messages = [];
-      if (systemText && String(systemText).trim()) {
-        messages.push({ role: 'system', content: String(systemText).trim() });
-      }
-      if (imageDataUrl && String(imageDataUrl).startsWith('data:image/')) {
-        messages.push({
-          role: 'user',
-          content: [
-            { type: 'text', text: String(promptText || '') },
-            { type: 'image_url', image_url: { url: imageDataUrl } }
-          ]
-        });
-      } else {
-        messages.push({ role: 'user', content: String(promptText || '') });
-      }
-
-      const postEndpoints = [
-        { url: 'https://text.pollinations.ai/openai', model: 'openai' },
-        { url: 'https://text.pollinations.ai/openai', model: 'gemini' },
-        { url: 'https://gen.pollinations.ai/v1/chat/completions', model: 'openai' }
-      ];
-
-      for (const ep of postEndpoints) {
-        try {
-          const res = await fetchWithTimeout(
-            ep.url,
-            {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({
-                model: ep.model,
-                messages,
-                seed: Math.floor(Math.random() * 99999)
-              })
-            },
-            18000
-          );
-          const rawTxt = await res.text();
-          if (res.ok) {
-            const parsed = parseAnyAITextResponse(rawTxt);
-            if (parsed) {
-              updateAIStatusUI('ok', '✨ AI: متصل تلقائياً ✓');
-              return parsed;
-            }
-          }
-          diagLog.push(`${ep.url} [${ep.model}] -> HTTP ${res.status}: ${rawTxt.slice(0, 70)}`);
-        } catch (e) {
-          diagLog.push(`${ep.url} [${ep.model}] -> ${e.name === 'AbortError' ? 'Timeout' : e.message}`);
-        }
-      }
-
-      // 3. Tertiary: Simple GET text query (bypasses strict CORS preflight OPTIONS blocks)
-      if (!imageDataUrl) {
-        try {
-          const compactQuery = `${systemText ? systemText + '\n' : ''}${promptText}`.slice(0, 1800);
-          const getUrl = `https://text.pollinations.ai/${encodeURIComponent(compactQuery)}?model=openai&seed=${Math.floor(Math.random() * 9999)}`;
-          const res = await fetchWithTimeout(getUrl, { method: 'GET' }, 16000);
-          const rawTxt = await res.text();
-          if (res.ok) {
-            const parsed = parseAnyAITextResponse(rawTxt);
-            if (parsed) {
-              updateAIStatusUI('ok', '✨ AI: متصل تلقائياً ✓');
-              return parsed;
-            }
-          }
-          diagLog.push(`GET Pollinations -> HTTP ${res.status}`);
-        } catch (e) {
-          diagLog.push(`GET Pollinations -> ${e.message}`);
-        }
-      }
-
-      // 4. Smart Built-in Pediatric Assistant Fallback (Never leaves user empty-handed)
-      const diagSummary = diagLog.join('\n');
-      updateAIStatusUI('warn', '⚠️ AI: وضع الإرشاد المدمج', diagSummary);
-      return buildOfflinePediatricGuidance(promptText, Boolean(imageDataUrl));
+      return Array.from(candidateSet);
     }
 
-    async function testAIConnectionNow() {
-      updateAIStatusUI('syncing', '🩺 جاري اختبار اتصال الذكاء الاصطناعي...');
+    async function callGeminiAPI({ promptText, systemText, imageDataUrl, onProgress }) {
+      const apiKey = getActiveGeminiKey();
+      if (!apiKey) {
+        throw new Error('لم يتم إدخال مفتاح Google Gemini API بعد. افتح الإعدادات وأضف المفتاح ليعمل فوراً.');
+      }
+
+      const parts = [];
+      if (systemText && String(systemText).trim()) {
+        parts.push({ text: `تعليمات النظام:\n${String(systemText).trim()}\n\n` });
+      }
+      parts.push({ text: String(promptText || '') });
+
+      if (imageDataUrl && String(imageDataUrl).startsWith('data:image/')) {
+        const commaIdx = imageDataUrl.indexOf(',');
+        const headerPart = imageDataUrl.slice(0, commaIdx);
+        const base64Data = imageDataUrl.slice(commaIdx + 1);
+        const mimeMatch = headerPart.match(/data:(image\/[a-zA-Z0-9.+-]+);base64/);
+        const mimeType = mimeMatch ? mimeMatch[1] : 'image/jpeg';
+        parts.push({
+          inline_data: {
+            mime_type: mimeType,
+            data: base64Data
+          }
+        });
+      }
+
+      const modelQueue = await resolveAvailableGeminiModels(apiKey);
+      let lastErrorMessage = 'تعذر الاتصال بخادم Google Gemini';
+
+      for (const modelName of modelQueue) {
+        try {
+          if (onProgress) onProgress(`✨ جاري التحليل عبر ${modelName}...`);
+          const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelName)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+          const response = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              contents: [{ role: 'user', parts }],
+              generationConfig: {
+                temperature: 0.35,
+                maxOutputTokens: 2048
+              }
+            })
+          });
+
+          const data = await response.json().catch(() => ({}));
+
+          if (!response.ok) {
+            const apiErr = data?.error?.message || `HTTP ${response.status}`;
+            lastErrorMessage = `${modelName}: ${apiErr}`;
+            if (response.status === 400 && apiErr.toLowerCase().includes('api key')) {
+              updateGeminiBadges('warn', '🔑 مفتاح Gemini غير صالح', apiErr);
+              throw new Error('مفتاح Google Gemini المدخل غير صالح. تأكد من نسخه كاملاً من Google AI Studio.');
+            }
+            if (response.status === 403) {
+              updateGeminiBadges('warn', '🔒 مفتاح Gemini مقيد الصلاحية', apiErr);
+              throw new Error(`تم رفض المفتاح (403): ${apiErr}`);
+            }
+            continue;
+          }
+
+          const candidateText = data?.candidates?.[0]?.content?.parts
+            ?.map((p) => p.text || '')
+            .join('\n')
+            .trim();
+
+          if (candidateText) {
+            discoveredGeminiModelsCache = [modelName, ...modelQueue.filter((m) => m !== modelName)];
+            updateGeminiBadges('ok', `✨ ${modelName} ✓`);
+            return candidateText;
+          }
+        } catch (err) {
+          if (err.message.includes('غير صالح') || err.message.includes('403')) {
+            throw err;
+          }
+          lastErrorMessage = err.message || String(err);
+        }
+      }
+
+      updateGeminiBadges('warn', '⚠️ تعذر الاتصال بـ Gemini', lastErrorMessage);
+      throw new Error(lastErrorMessage);
+    }
+
+    async function testGeminiEngineNow() {
+      saveGeminiKeyAndSync();
+      const key = getActiveGeminiKey();
+      if (!key) return;
+
+      updateGeminiBadges('syncing', '🩺 جاري فحص الاتصال مع Gemini...');
       try {
-        const reply = await callZeroConfigAI({
-          promptText: 'أجب بجملة ترحيبية قصيرة بالعربية: تم ربط المساعد الذكي لدفتر راكان بنجاح.',
+        const reply = await callGeminiAPI({
+          promptText: 'أجب بعبارة ترحيبية قصيرة بالعربية: تم ربط محرك Google Gemini بنجاح مع دفتر راكان الذكي.',
           systemText: 'أنت مساعد طبي ذكي.'
         });
-        showToast('اختبار الذكاء الاصطناعي نجح!', '✨');
-        const diagBox = document.getElementById('ai-last-diag-box');
-        if (diagBox) {
-          diagBox.textContent = `AI Response:\n${reply}`;
-          diagBox.classList.remove('hidden');
-        }
+        const activeModel = (discoveredGeminiModelsCache && discoveredGeminiModelsCache[0]) || 'gemini-3.8-flash';
+        updateGeminiBadges('ok', `✨ ${activeModel} سليم ✓`, `Active Model: ${activeModel}\nResponse:\n${reply}`);
+        showToast(`تم الاتصال بنجاح عبر ${activeModel}!`, '✅');
       } catch (err) {
-        showToast(`تعذر الاختبار: ${err.message}`, '⚠️');
+        showToast(err.message, '⚠️');
       }
     }
 
@@ -2512,7 +2463,7 @@ create policy "allow_all_rakan" on public.rakan_app_state
       clearTimeout(toastTimeout);
       toastTimeout = setTimeout(() => {
         box.classList.remove('show');
-      }, 3200);
+      }, 3600);
     }
 
     function haptic(pattern = 15) {
@@ -3541,6 +3492,8 @@ create policy "allow_all_rakan" on public.rakan_app_state
         syncDoctorInputs();
         const profInp = document.getElementById('cloud-profile-id-input');
         if (profInp) profInp.value = getCloudProfileId();
+        const gInp = document.getElementById('gemini-api-key-input');
+        if (gInp) gInp.value = getActiveGeminiKey();
       }
 
       window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -4174,7 +4127,7 @@ create policy "allow_all_rakan" on public.rakan_app_state
     }
 
     // =========================================================================
-    // 12. Health, Thermometer, Vitamin D, Vaccines, AI Lab Reader & Medical Q&A
+    // 12. Health, Thermometer, Vitamin D, Vaccines, Gemini Lab Reader & Q&A
     // =========================================================================
     function updateTempAndDosage(val) {
       const temp = parseFloat(val) || 36.8;
@@ -4292,7 +4245,7 @@ create policy "allow_all_rakan" on public.rakan_app_state
       if (pill) pill.textContent = nextVaccineText;
     }
 
-    function compressImageToDataUrl(file, maxDim = 960, quality = 0.76) {
+    function compressImageToDataUrl(file, maxDim = 960, quality = 0.78) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
         reader.onerror = () => reject(new Error('File read error'));
@@ -4327,7 +4280,7 @@ create policy "allow_all_rakan" on public.rakan_app_state
       const file = event.target?.files?.[0];
       if (!file) return;
       try {
-        selectedLabImageDataUrl = await compressImageToDataUrl(file, 960, 0.76);
+        selectedLabImageDataUrl = await compressImageToDataUrl(file, 960, 0.78);
         const prevBox = document.getElementById('lab-preview-box');
         const prevImg = document.getElementById('lab-preview-img');
         const placeholder = document.getElementById('lab-no-photo-placeholder');
@@ -4335,7 +4288,7 @@ create policy "allow_all_rakan" on public.rakan_app_state
         if (prevImg) prevImg.src = selectedLabImageDataUrl;
         if (prevBox) prevBox.classList.remove('hidden');
         if (placeholder) placeholder.classList.add('hidden');
-        showToast('تم تجهيز صورة التحليل للقراءة بالذكاء الاصطناعي', '📷');
+        showToast('تم تجهيز صورة التحليل للقراءة عبر Gemini AI', '📷');
       } catch (err) {
         console.error(err);
         showToast('تعذر قراءة الصورة المختارة', '⚠️');
@@ -4373,9 +4326,15 @@ create policy "allow_all_rakan" on public.rakan_app_state
         return;
       }
 
+      if (!getActiveGeminiKey()) {
+        showToast('أدخل مفتاح Google Gemini في الإعدادات أولاً', '🔑');
+        switchTab('settings');
+        return;
+      }
+
       if (btn) {
         btn.disabled = true;
-        btn.textContent = '⏳ جاري التحليل بالذكاء الاصطناعي...';
+        btn.textContent = '⏳ جاري التحليل عبر Gemini...';
       }
 
       const ageSummary = getRakanAgeSummaryText();
@@ -4392,15 +4351,18 @@ create policy "allow_all_rakan" on public.rakan_app_state
 ${userQuestion ? `- سؤال الأم المحدد: ${userQuestion}` : ''}
 
 المطلوب:
-1. اقرأ جميع القيم والمؤشرات الظاهرة في الصورة (أو أجب على سؤال الأم بدقة إذا لم تُرفق صورة).
+1. اقرأ جميع القيم والمؤشرات الظاهرة في التحليل بدقة.
 2. قارن كل مؤشر بالنطاق المرجعي الطبيعي لعمر راكان الحالي (${ageSummary}).
 3. لخّص النتيجة بوضوح في نقاط منظمة: (المؤشرات الطبيعية، أي ملاحظات تستدعي الانتباه، نصائح عملية للأم، ومتى يُفضل عرض النتيجة على الطبيب).`;
 
       try {
-        const analysisText = await callZeroConfigAI({
+        const analysisText = await callGeminiAPI({
           promptText,
           systemText: 'أنت طبيب أطفال استشاري خبير في قراءة التحاليل المخبرية للرضع والأطفال وشرحها للأهل باللغة العربية الفصحى المبسطة.',
-          imageDataUrl: selectedLabImageDataUrl || ''
+          imageDataUrl: selectedLabImageDataUrl || '',
+          onProgress: (statusMsg) => {
+            if (btn) btn.textContent = statusMsg;
+          }
         });
 
         const newReport = {
@@ -4432,7 +4394,7 @@ ${userQuestion ? `- سؤال الأم المحدد: ${userQuestion}` : ''}
         showToast('تم تحليل التقرير وحفظه في الأرشيف والسحابة', '🔬');
       } catch (err) {
         console.error('Lab AI error:', err);
-        showToast(`تعذر التحليل حالياً: ${err.message}`, '⚠️');
+        showToast(err.message, '⚠️');
       } finally {
         if (btn) {
           btn.disabled = false;
@@ -4558,7 +4520,7 @@ ${q}
 أجب بوضوح واختصار واطمئنان باللغة العربية.`;
 
       try {
-        const answer = await callZeroConfigAI({
+        const answer = await callGeminiAPI({
           promptText,
           systemText: 'أنت طبيب أطفال استشاري تجيب على أسئلة المتابعة حول التحاليل الطبية.'
         });
@@ -4571,7 +4533,7 @@ ${q}
         showToast('تم حفظ إجابة المتابعة', '💬');
       } catch (err) {
         console.error(err);
-        showToast(`تعذر الإرسال: ${err.message}`, '⚠️');
+        showToast(err.message, '⚠️');
       } finally {
         if (btn) {
           btn.disabled = false;
@@ -4659,6 +4621,12 @@ ${q}
         return;
       }
 
+      if (!getActiveGeminiKey()) {
+        showToast('أدخل مفتاح Google Gemini في الإعدادات أولاً', '🔑');
+        switchTab('settings');
+        return;
+      }
+
       if (btn) {
         btn.disabled = true;
         btn.textContent = '⏳ جاري الإجابة...';
@@ -4682,7 +4650,7 @@ ${question}
 قدّم إجابة عملية ومباشرة في نقاط واضحة، مع ذكر أي علامات تستدعي مراجعة الطبيب عند الحاجة.`;
 
       try {
-        const answer = await callZeroConfigAI({
+        const answer = await callGeminiAPI({
           promptText,
           systemText: 'أنت طبيب أطفال استشاري خبير في صحة الرضع وتغذيتهم ونموهم، تقدم إرشادات واضحة وآمنة للأهل باللغة العربية.'
         });
@@ -4700,7 +4668,7 @@ ${question}
         showToast('تمت الإجابة وحفظ الاستشارة في السجل والسحابة', '💬');
       } catch (err) {
         console.error('Medical QA AI error:', err);
-        showToast(`تعذرت الإجابة حالياً: ${err.message}`, '⚠️');
+        showToast(err.message, '⚠️');
       } finally {
         if (btn) {
           btn.disabled = false;
@@ -5242,6 +5210,12 @@ ${question}
       const medLabel = selectEl?.options[selectEl.selectedIndex]?.text || 'دواء';
       const ageSummary = getRakanAgeSummaryText();
 
+      if (!getActiveGeminiKey()) {
+        showToast('أدخل مفتاح Google Gemini في الإعدادات أولاً', '🔑');
+        switchTab('settings');
+        return;
+      }
+
       if (btn) {
         btn.disabled = true;
         btn.textContent = '⏳ جاري التحليل...';
@@ -5260,7 +5234,7 @@ ${question}
 3. تذكير بالحد الأقصى اليومي ومتى يجب مراجعة الطبيب.`;
 
       try {
-        const reply = await callZeroConfigAI({
+        const reply = await callGeminiAPI({
           promptText,
           systemText: 'أنت صيدلي إكلينيكي وطبيب أطفال تقدم إرشادات دقيقة وآمنة حول جرعات أدوية الرضع باللغة العربية.'
         });
@@ -5269,10 +5243,10 @@ ${question}
           box.classList.remove('hidden');
         }
         haptic(20);
-        showToast('تمت مراجعة الجرعة بالذكاء الاصطناعي', '✨');
+        showToast('تمت مراجعة الجرعة عبر Gemini AI', '✨');
       } catch (err) {
         console.error(err);
-        showToast(`تعذرت الاستشارة حالياً: ${err.message}`, '⚠️');
+        showToast(err.message, '⚠️');
       } finally {
         if (btn) {
           btn.disabled = false;
@@ -5458,7 +5432,11 @@ ${question}
         growthDateInp.value = new Date().toISOString().slice(0, 10);
       }
 
+      const gInp = document.getElementById('gemini-api-key-input');
+      if (gInp) gInp.value = getActiveGeminiKey();
+
       syncDoctorInputs();
+      refreshGeminiStatusOnLoad();
     }
 
     function renderAll() {
@@ -5510,6 +5488,7 @@ ${question}
 
       // Connect and sync with Supabase cloud automatically
       await pullFromSupabaseCloud(false);
+      refreshGeminiStatusOnLoad();
     };
   </script>
 </body>
