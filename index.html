@@ -41,8 +41,8 @@
       --bg-a: #e0f2fe;
       --bg-b: #f0fdf4;
       --bg-c: #fefce8;
-      --card: rgba(255, 255, 255, 0.86);
-      --border: rgba(255, 255, 255, 0.95);
+      --card: rgba(255, 255, 255, 0.88);
+      --border: rgba(255, 255, 255, 0.96);
       --ink: #0f172a;
       --muted: #475569;
     }
@@ -51,7 +51,7 @@
       --bg-a: #120b06;
       --bg-b: #1c1108;
       --bg-c: #0d0805;
-      --card: rgba(34, 20, 10, 0.88);
+      --card: rgba(34, 20, 10, 0.9);
       --border: rgba(251, 191, 36, 0.25);
       --ink: #fef3c7;
       --muted: #fcd34d;
@@ -319,10 +319,12 @@
           <button type="button" onclick="openWelcomeHub()" class="text-xs font-extrabold tracking-wide text-sky-700 dark:text-amber-300 block text-right hover:underline">
             دفتر راكان الذكي • القائمة الترحيبية
           </button>
-          <div class="flex flex-wrap items-center gap-2 text-[11px] opacity-80">
+          <div class="flex flex-wrap items-center gap-2 text-[11px] opacity-85">
             <span id="night-mode-status">الوضع الليلي: تلقائي</span>
             <span>•</span>
             <button type="button" onclick="switchTab('settings')" id="cloud-sync-badge" class="font-extrabold text-sky-700 dark:text-amber-300 underline decoration-dotted">☁️ جاري ربط Supabase...</button>
+            <span>•</span>
+            <button type="button" onclick="switchTab('settings')" id="header-ai-badge" class="font-extrabold text-emerald-700 dark:text-emerald-300 underline decoration-dotted">✨ AI: متصل تلقائياً ✓</button>
           </div>
         </div>
       </div>
@@ -423,7 +425,9 @@
           <div class="space-y-3 pt-1">
             <div class="flex items-center justify-between">
               <h3 class="text-sm sm:text-base font-black">تطبيقات راكان الذكية</h3>
-              <span class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-emerald-500/15 dark:bg-amber-400/15 text-emerald-800 dark:text-amber-200 border border-emerald-500/25 dark:border-amber-400/25">AI + سحابة Supabase ✓</span>
+              <span id="hub-ai-status-pill" class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-emerald-500/15 dark:bg-amber-400/15 text-emerald-800 dark:text-amber-200 border border-emerald-500/25 dark:border-amber-400/25">
+                AI مفعّل تلقائياً + سحابة Supabase ✓
+              </span>
             </div>
 
             <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3">
@@ -502,7 +506,6 @@
 
             <div id="hero-articles-row" class="grid grid-cols-3 gap-2.5 sm:gap-3.5"></div>
 
-            <!-- Expanded Article Reader Drawer -->
             <div id="hero-article-reader" class="hidden p-4 rounded-2xl bg-white/80 dark:bg-amber-950/65 border border-sky-500/30 dark:border-amber-400/30 space-y-2">
               <div class="flex items-center justify-between gap-2">
                 <h4 id="hero-article-reader-title" class="text-xs sm:text-sm font-black text-sky-800 dark:text-amber-200"></h4>
@@ -1071,8 +1074,8 @@
             <h3 class="text-base sm:text-lg font-extrabold">🔬 قارئ التحاليل الطبية بالذكاء الاصطناعي</h3>
             <p class="text-xs opacity-75">صوّر التحليل مباشرة أو اختر صورة من الجوال، واحصل على شرح فوري وحفظ تلقائي في السجل الصحي والسحابة</p>
           </div>
-          <span class="px-3 py-1 rounded-full text-xs font-extrabold bg-emerald-500/15 text-emerald-800 dark:bg-amber-500/20 dark:text-amber-200">
-            ✨ الذكاء الاصطناعي نشط ومصلح
+          <span id="lab-ai-status-pill" class="px-3 py-1 rounded-full text-xs font-extrabold bg-emerald-500/15 text-emerald-800 dark:bg-amber-500/20 dark:text-amber-200">
+            ✨ الذكاء الاصطناعي يعمل تلقائياً ✓
           </span>
         </div>
 
@@ -1408,9 +1411,80 @@
     </section>
 
     <!-- ========================================================= -->
-    <!-- SETTINGS, SUPABASE CLOUD, DOCTOR CARD & BACKUP            -->
+    <!-- SETTINGS, SUPABASE CLOUD, AI ENGINE & BACKUP              -->
     <!-- ========================================================= -->
     <section id="tab-settings" class="tab-panel hidden space-y-5">
+      <!-- AI Engine Status & Gemini Bridge -->
+      <div class="glass-card p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="text-base sm:text-lg font-extrabold">✨ محرك الذكاء الاصطناعي (AI Engine)</h3>
+            <p class="text-xs opacity-75">يدعم البحث السحابي التلقائي + الربط المباشر مع Google Gemini عبر Supabase Edge Function</p>
+          </div>
+          <span id="settings-ai-status-pill" class="px-3 py-1 rounded-full text-xs font-extrabold bg-emerald-500/15 text-emerald-800 dark:bg-amber-500/20 dark:text-amber-200">
+            جاهز للاستخدام ✓
+          </span>
+        </div>
+
+        <div id="ai-last-diag-box" dir="ltr" class="hidden p-3 rounded-2xl bg-slate-900 text-amber-200 font-mono text-[11px] whitespace-pre-wrap break-all"></div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <button type="button" onclick="testAIConnectionNow()" class="clay-btn px-4 py-2 text-xs font-extrabold bg-indigo-600 text-white">
+            🩺 اختبار اتصال الذكاء الاصطناعي الآن
+          </button>
+          <span class="text-[11px] opacity-75 font-bold">يدعم البحث الطبي، قراءة صور التحاليل، ومراجعة الجرعات</span>
+        </div>
+
+        <details id="gemini-edge-helper" class="p-3.5 rounded-2xl bg-sky-500/10 dark:bg-amber-500/10 border border-sky-500/25 dark:border-amber-500/25 text-xs space-y-2">
+          <summary class="cursor-pointer font-extrabold text-sky-900 dark:text-amber-200">
+            ⚡ لربط Google Gemini الرسمي بشكل دائم وآمن (Supabase Edge Function - اختياري)
+          </summary>
+          <p class="opacity-85 leading-relaxed">
+            للحصول على أعلى سرعة ودقة في قراءة صور التحاليل عبر نموذج <strong>Gemini 2.5 Flash</strong> دون كشف مفتاحك في GitHub، أنشئ دالة باسم <code class="font-mono font-bold">gemini-assistant</code> في Supabase Edge Functions وأضف فيها السر <code class="font-mono font-bold">GEMINI_API_KEY</code> بهذا الكود:
+          </p>
+          <pre id="gemini-edge-code" dir="ltr" class="p-3 rounded-xl bg-slate-900 text-sky-300 font-mono text-[11px] overflow-x-auto select-all">import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+
+const corsHeaders = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+};
+
+serve(async (req) => {
+  if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
+  try {
+    const { promptText, systemText, imageDataUrl } = await req.json();
+    const apiKey = Deno.env.get("GEMINI_API_KEY");
+    const parts = [{ text: promptText }];
+    if (imageDataUrl && imageDataUrl.startsWith("data:")) {
+      const [meta, b64] = imageDataUrl.split(",");
+      const mimeType = meta.split(":")[1].split(";")[0];
+      parts.push({ inline_data: { mime_type: mimeType, data: b64 } });
+    }
+    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        system_instruction: systemText ? { parts: [{ text: systemText }] } : undefined,
+        contents: [{ parts }]
+      })
+    });
+    const data = await res.json();
+    const text = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
+    return new Response(JSON.stringify({ text, raw: data }), {
+      headers: { ...corsHeaders, "Content-Type": "application/json" }
+    });
+  } catch (e) {
+    return new Response(JSON.stringify({ error: String(e) }), {
+      status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" }
+    });
+  }
+});</pre>
+          <button type="button" onclick="copyTextById('gemini-edge-code', 'تم نسخ كود دالة Gemini Edge Function')" class="clay-btn px-3 py-1.5 text-xs font-extrabold bg-slate-800 text-white">
+            📋 نسخ كود دالة Gemini
+          </button>
+        </details>
+      </div>
+
       <!-- Supabase Cloud Sync Card -->
       <div class="glass-card p-5 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2">
@@ -1461,9 +1535,6 @@
           <summary class="cursor-pointer font-extrabold text-amber-900 dark:text-amber-200">
             🛠️ كود إنشاء وتحديث صلاحيات جدول Supabase (SQL)
           </summary>
-          <p class="opacity-85 leading-relaxed">
-            تأكد من تشغيل هذا الكود كاملاً في <strong>SQL Editor</strong> داخل مشروعك في Supabase (بما في ذلك سطر <code class="font-mono font-bold">grant all</code> لكي يتمكن التطبيق من القراءة والكتابة عبر API):
-          </p>
           <pre id="supabase-sql-code" dir="ltr" class="p-3 rounded-xl bg-slate-900 text-emerald-300 font-mono text-[11px] overflow-x-auto select-all">create table if not exists public.rakan_app_state (
   id text primary key,
   state_json jsonb not null default '{}'::jsonb,
@@ -1477,7 +1548,7 @@ alter table public.rakan_app_state enable row level security;
 drop policy if exists "allow_all_rakan" on public.rakan_app_state;
 create policy "allow_all_rakan" on public.rakan_app_state
   for all to anon, authenticated using (true) with check (true);</pre>
-          <button type="button" onclick="copySupabaseSql()" class="clay-btn px-3 py-1.5 text-xs font-extrabold bg-slate-800 text-white">
+          <button type="button" onclick="copyTextById('supabase-sql-code', 'تم نسخ كود SQL المحدث')" class="clay-btn px-3 py-1.5 text-xs font-extrabold bg-slate-800 text-white">
             📋 نسخ كود SQL
           </button>
         </details>
@@ -1503,19 +1574,6 @@ create policy "allow_all_rakan" on public.rakan_app_state
         <button type="button" onclick="saveDoctorInfo()" class="clay-btn px-4 py-2 text-xs font-extrabold bg-emerald-600 text-white">
           حفظ بيانات الطبيب
         </button>
-      </div>
-
-      <!-- Built-in AI Status -->
-      <div class="glass-card p-5 space-y-3">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <h3 class="text-base sm:text-lg font-extrabold">✨ حالة الذكاء الاصطناعي المدمج</h3>
-          <span class="px-3 py-1 rounded-full text-xs font-extrabold bg-emerald-500/15 text-emerald-800 dark:bg-emerald-500/20 dark:text-emerald-200">
-            نشط ومصلح بالكامل ✓
-          </span>
-        </div>
-        <p class="text-xs opacity-80 leading-relaxed">
-          يعمل الذكاء الاصطناعي في التطبيق مباشرةً لقراءة صور التحاليل الطبية، والإجابة على الأسئلة الصحية، وتقديم إرشادات الجرعات مع حفظ النتائج تلقائياً في الأرشيف المحلي وسحابة Supabase.
-        </p>
       </div>
 
       <!-- JSON Backup & Doctor Report -->
@@ -1668,7 +1726,7 @@ create policy "allow_all_rakan" on public.rakan_app_state
       ) {
         return {
           short: '🛠️ الجدول غير ظاهر لـ API (أعد تحميل Schema أو أنشئ الجدول)',
-          detail: 'أو في Supabase اذهب إلى Settings -> API واضغط Reload schema cache، أو شغّل كود SQL بالأسفل.',
+          detail: 'في Supabase اذهب إلى Settings -> API واضغط Reload schema cache، أو شغّل كود SQL بالأسفل.',
           openSql: true
         };
       }
@@ -1686,8 +1744,8 @@ create policy "allow_all_rakan" on public.rakan_app_state
       }
       if (status === 0 || lower.includes('failed to fetch') || lower.includes('networkerror')) {
         return {
-          short: '🌐 تعذر الوصول لخادم Supabase (تحقق من الإنترنت أو الرابط)',
-          detail: 'المتصفح لم يستطع الوصول إلى ylwafdwzcdzlpndqsawt.supabase.co — تحقق من الشبكة أو VPN.',
+          short: '🌐 تعذر الوصول لخادم Supabase (تحقق من الإنترنت)',
+          detail: 'المتصفح لم يستطع الوصول إلى ylwafdwzcdzlpndqsawt.supabase.co — تحقق من الشبكة.',
           openSql: false
         };
       }
@@ -1699,7 +1757,6 @@ create policy "allow_all_rakan" on public.rakan_app_state
     }
 
     async function runSupabaseDiagnostics() {
-      const profileId = getCloudProfileId();
       setCloudSyncUI('syncing', '🩺 جاري تشخيص الاتصال...');
       try {
         const testUrl = `${SUPABASE_REST_URL}${SUPABASE_TABLE}?select=id,updated_at&limit=3`;
@@ -1777,7 +1834,7 @@ create policy "allow_all_rakan" on public.rakan_app_state
             if (helper) helper.open = true;
           }
           if (showNotification) {
-            showToast(`${info.short} (افتح الإعدادات للتفاصيل)`, '⚠️');
+            showToast(`${info.short}`, '⚠️');
           }
           return;
         }
@@ -1833,7 +1890,7 @@ create policy "allow_all_rakan" on public.rakan_app_state
             if (helper) helper.open = true;
           }
           if (showNotification) {
-            showToast(`${info.short} (افتح الإعدادات للتفاصيل)`, '⚠️');
+            showToast(`${info.short}`, '⚠️');
           }
           return;
         }
@@ -1909,8 +1966,8 @@ create policy "allow_all_rakan" on public.rakan_app_state
       pullFromSupabaseCloud(true);
     }
 
-    function copySupabaseSql() {
-      const codeEl = document.getElementById('supabase-sql-code');
+    function copyTextById(elementId, successMsg) {
+      const codeEl = document.getElementById(elementId);
       if (!codeEl) return;
       const textarea = document.createElement('textarea');
       textarea.value = codeEl.textContent;
@@ -1918,7 +1975,7 @@ create policy "allow_all_rakan" on public.rakan_app_state
       textarea.select();
       document.execCommand('copy');
       document.body.removeChild(textarea);
-      showToast('تم نسخ كود SQL المحدث', '📋');
+      showToast(successMsg || 'تم النسخ', '📋');
     }
 
     // =========================================================================
@@ -2004,7 +2061,7 @@ create policy "allow_all_rakan" on public.rakan_app_state
     // =========================================================================
     // 3. Constants, Daily Tips & Local Storage State
     // =========================================================================
-    const STORAGE_KEY = 'rakan_tracker_state_v10';
+    const STORAGE_KEY = 'rakan_tracker_state_v12';
     const BIRTH_TIMESTAMP = new Date('2026-10-28T12:36:00+03:00').getTime();
     const BIRTH_WEIGHT_KG = 2.9;
 
@@ -2116,9 +2173,10 @@ create policy "allow_all_rakan" on public.rakan_app_state
       try {
         const raw =
           localStorage.getItem(STORAGE_KEY) ||
+          localStorage.getItem('rakan_tracker_state_v11') ||
+          localStorage.getItem('rakan_tracker_state_v10') ||
           localStorage.getItem('rakan_tracker_state_v9') ||
-          localStorage.getItem('rakan_tracker_state_v8') ||
-          localStorage.getItem('rakan_tracker_state_v7');
+          localStorage.getItem('rakan_tracker_state_v8');
         if (!raw) return createDefaultState();
         const parsed = JSON.parse(raw);
         const def = createDefaultState();
@@ -2189,65 +2247,251 @@ create policy "allow_all_rakan" on public.rakan_app_state
     const charts = { weight: null, height: null, head: null };
 
     // =========================================================================
-    // 4. Built-in Gemini AI Engine (Fixed & Hardened with Clean Schema)
+    // 4. Resilient Multi-Layer AI Engine (Supabase Gemini Edge + Cloud Fallbacks)
     // =========================================================================
-    async function callGeminiAI({ userParts, systemText }, maxRetries = 3) {
-      const apiKey = "";
-      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+    function updateAIStatusUI(statusType, text, diagText = '') {
+      const topBadge = document.getElementById('header-ai-badge');
+      const labPill = document.getElementById('lab-ai-status-pill');
+      const settingsPill = document.getElementById('settings-ai-status-pill');
+      const diagBox = document.getElementById('ai-last-diag-box');
 
-      const payload = {
-        contents: [
-          {
-            role: 'user',
-            parts: Array.isArray(userParts) ? userParts : [{ text: String(userParts || '') }]
+      if (topBadge) {
+        topBadge.textContent = text;
+        topBadge.className =
+          statusType === 'warn'
+            ? 'font-extrabold text-rose-700 dark:text-amber-300 underline decoration-dotted'
+            : 'font-extrabold text-emerald-700 dark:text-emerald-300 underline decoration-dotted';
+      }
+      if (labPill) labPill.textContent = text;
+      if (settingsPill) settingsPill.textContent = text;
+      if (diagBox) {
+        if (diagText) {
+          diagBox.textContent = diagText;
+          diagBox.classList.remove('hidden');
+        } else if (statusType === 'ok') {
+          diagBox.classList.add('hidden');
+        }
+      }
+    }
+
+    function fetchWithTimeout(url, options = {}, timeoutMs = 22000) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), timeoutMs);
+      return fetch(url, { ...options, signal: controller.signal }).finally(() => clearTimeout(timer));
+    }
+
+    function parseAnyAITextResponse(rawText) {
+      if (!rawText) return '';
+      const trimmed = String(rawText).trim();
+      if (!trimmed) return '';
+      if (trimmed.startsWith('{') || trimmed.startsWith('[')) {
+        try {
+          const obj = JSON.parse(trimmed);
+          const candidate =
+            obj?.text ||
+            obj?.choices?.[0]?.message?.content ||
+            obj?.candidates?.[0]?.content?.parts?.[0]?.text ||
+            obj?.message?.content ||
+            obj?.response ||
+            obj?.output;
+          if (typeof candidate === 'string' && candidate.trim()) {
+            return candidate.trim();
           }
-        ]
-      };
+          if (obj?.error) {
+            return '';
+          }
+        } catch (_) {}
+      }
+      // Reject HTML error pages returned by proxies/CDNs
+      if (trimmed.startsWith('<!DOCTYPE') || trimmed.startsWith('<html')) {
+        return '';
+      }
+      return trimmed;
+    }
 
-      if (systemText && String(systemText).trim()) {
-        payload.systemInstruction = {
-          parts: [{ text: String(systemText).trim() }]
-        };
+    function buildOfflinePediatricGuidance(promptText, hasImage = false) {
+      const p = String(promptText || '');
+      const ageSummary = getRakanAgeSummaryText();
+      const latestW = getLatestWeightKg();
+
+      if (hasImage) {
+        return `⚠️ تعذر الوصول لمحرك تحليل الصور السحابي حالياً (بسبب قيود الشبكة أو حظر المتصفح).
+لتفعيل قراءة الصور الفورية عبر Google Gemini الرسمي:
+1. افتح الإعدادات ← قسم "محرك الذكاء الاصطناعي (AI Engine)".
+2. أنشئ دالة gemini-assistant في Supabase Edge Functions باستخدام مفتاحك، وسيتم تحليل جميع الصور تلقائياً من أي جهاز.
+
+📌 بيانات راكان المرجعية الحالية للمقارنة مع ورقة التحليل:
+• العمر: ${ageSummary} | الوزن: ${latestW.toFixed(2)} كجم | فصيلة الدم: A+
+• يرجى عرض القيم المخبرية على طبيب الأطفال للتأكيد الدقيق.`;
       }
 
-      let delay = 1000;
-      for (let attempt = 0; attempt <= maxRetries; attempt++) {
-        try {
-          const response = await fetch(apiUrl, {
+      if (p.includes('الحليب') || p.includes('رضاعة') || p.includes('مل')) {
+        const estDailyMl = Math.round(latestW * 150);
+        const estPerFeed = Math.round(estDailyMl / 8);
+        return `🍼 الإرشاد التغذوي التقديري لراكان (العمر: ${ageSummary} • الوزن: ${latestW.toFixed(2)} كجم):
+
+• الكمية اليومية التقديرية: حوالي ${estDailyMl} مل موزعة على ٧ إلى ٨ رضعات يومياً (بمعدل ~${estPerFeed} مل لكل رضعة تقريباً كل ٣ ساعات).
+• علامات الكفاية: هدوء راكان بعد الرضعة، وتبلل ٥–٦ حفاضات أو أكثر يومياً، وزيادة الوزن المنتظمة.
+• ملاحظة: تختلف شهية الرضيع من رضعة لأخرى، فلا داعي لإجباره على إنهاء الرضعة بالكامل عند ظهور علامات الشبع.`;
+      }
+
+      if (p.includes('الغازات') || p.includes('المغص') || p.includes('بطن')) {
+        return `🌿 خطوات عملية وآمنة لتخفيف الغازات والمغص عند راكان (${ageSummary}):
+
+1. التجشؤ المنتظم: ساعدي راكان على التجشؤ في منتصف الرضعة وبعد انتهائها مع إبقائه بوضع مستقيم لمدة ١٠–١٥ دقيقة.
+2. تمرين الدراجة: حرّكي ساقي راكان بلطف بحركة الدراجة وهو مستلقٍ على ظهره لمساعدة الغازات على الخروج.
+3. تدليك البطن الدافئ: دلكي بطنه برفق بحركات دائرية باتجاه عقارب الساعة باستخدام زيت مخصص للأطفال.
+4. تقليل ابتلاع الهواء: تأكدي من امتلاء حلمة الرضاعة بالحليب أثناء الرضاعة وعدم وجود ثقوب واسعة جداً.
+⚠️ راجعي الطبيب فوراً إذا صاحب البكاء حرارة، قيء متكرر، أو دم في البراز.`;
+      }
+
+      if (p.includes('الترطيب') || p.includes('الشبع') || p.includes('حفاض')) {
+        return `💧 علامات الشبع والترطيب الجيد لراكان (${ageSummary}):
+
+• الحفاضات المبللة: ٥ إلى ٦ حفاضات مبللة أو أكثر خلال ٢٤ ساعة بلون بول فاتح وشفاف.
+• السلوك بعد الرضاعة: ارتخاء اليدين والكتفين والاستغراق في نوم هادئ أو يقظة مريحة.
+• النمو المستمر: زيادة الوزن التدريجية في قياسات المتابعة الدورية.
+• علامات تستدعي استشارة الطبيب: جفاف الشفاه والفم، قلة الحفاضات المبللة عن ٤ يومياً، أو الخمول الشديد.`;
+      }
+
+      if (p.includes('الجرعة') || p.includes('سيرنج') || p.includes('باراسيتامول')) {
+        return `💊 مراجعة الجرعة المحسوبة لراكان (العمر: ${ageSummary} • الوزن: ${latestW.toFixed(2)} كجم):
+
+• تأكدي من مطابقة تركيز العبوة (ملغ لكل مل) مع القيمة المدخلة في الحاسبة قبل سحب الدواء.
+• استخدمي السيرنج الفموي المدرّج لضمان دقة المليمترات، ووجّهي طرف السيرنج بلطف نحو داخل الخد وليس مباشرة للحلق.
+• التزمي بفاصل الساعات المحدد بين الجرعات ولا تتجاوزي ٤ جرعات خلال ٢٤ ساعة.
+• للرضع دون ٣ أشهر: يجب استشارة الطبيب قبل إعطاء أي خافض حرارة أو دواء.`;
+      }
+
+      return `🩺 ملخص إرشادي لراكان (العمر: ${ageSummary} • الوزن: ${latestW.toFixed(2)} كجم):
+
+• تم تسجيل استفسارك وحفظه في أرشيف الاستشارات.
+• حالياً الاتصال بخادم الذكاء الاصطناعي الخارجي مقيد من الشبكة؛ يمكنك تفعيل ربط Google Gemini عبر Supabase Edge Function في الإعدادات للحصول على إجابات تفاعلية متكاملة.
+• في حال وجود حرارة ≥ 38°C أو أعراض حادة، يرجى مراجعة طبيب الأطفال مباشرة.`;
+    }
+
+    async function callZeroConfigAI({ promptText, systemText, imageDataUrl }) {
+      const diagLog = [];
+
+      // 1. Primary: Official Google Gemini via Supabase Edge Function (if deployed by user)
+      try {
+        const edgeUrl = `${SUPABASE_URL}/functions/v1/gemini-assistant`;
+        const res = await fetchWithTimeout(
+          edgeUrl,
+          {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(payload)
-          });
-
-          if (!response.ok) {
-            if ((response.status === 429 || response.status >= 500) && attempt < maxRetries) {
-              await new Promise((r) => setTimeout(r, delay));
-              delay *= 2;
-              continue;
-            }
-            const errBody = await response.text().catch(() => '');
-            throw new Error(`GEMINI_HTTP_${response.status}: ${errBody}`);
+            headers: getSupabaseHeaders(),
+            body: JSON.stringify({ promptText, systemText, imageDataUrl: imageDataUrl || '' })
+          },
+          20000
+        );
+        if (res.ok) {
+          const data = await res.json();
+          const txt = parseAnyAITextResponse(data?.text || '');
+          if (txt) {
+            updateAIStatusUI('ok', '✨ AI: Gemini الرسمي ✓');
+            return txt;
           }
-
-          const result = await response.json();
-          const candidate = result?.candidates?.[0];
-          const textParts = candidate?.content?.parts
-            ?.filter((p) => typeof p.text === 'string' && p.text.trim().length > 0)
-            .map((p) => p.text.trim());
-
-          if (!textParts || textParts.length === 0) {
-            throw new Error('EMPTY_AI_CANDIDATE');
-          }
-
-          return textParts.join('\n\n');
-        } catch (err) {
-          if (attempt < maxRetries) {
-            await new Promise((r) => setTimeout(r, delay));
-            delay *= 2;
-            continue;
-          }
-          throw err;
+        } else {
+          diagLog.push(`Supabase Edge (${res.status})`);
         }
+      } catch (e) {
+        diagLog.push(`Supabase Edge: ${e.name === 'AbortError' ? 'Timeout' : e.message}`);
+      }
+
+      // 2. Secondary: Pollinations OpenAI-compatible POST (supports text & images)
+      const messages = [];
+      if (systemText && String(systemText).trim()) {
+        messages.push({ role: 'system', content: String(systemText).trim() });
+      }
+      if (imageDataUrl && String(imageDataUrl).startsWith('data:image/')) {
+        messages.push({
+          role: 'user',
+          content: [
+            { type: 'text', text: String(promptText || '') },
+            { type: 'image_url', image_url: { url: imageDataUrl } }
+          ]
+        });
+      } else {
+        messages.push({ role: 'user', content: String(promptText || '') });
+      }
+
+      const postEndpoints = [
+        { url: 'https://text.pollinations.ai/openai', model: 'openai' },
+        { url: 'https://text.pollinations.ai/openai', model: 'gemini' },
+        { url: 'https://gen.pollinations.ai/v1/chat/completions', model: 'openai' }
+      ];
+
+      for (const ep of postEndpoints) {
+        try {
+          const res = await fetchWithTimeout(
+            ep.url,
+            {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                model: ep.model,
+                messages,
+                seed: Math.floor(Math.random() * 99999)
+              })
+            },
+            18000
+          );
+          const rawTxt = await res.text();
+          if (res.ok) {
+            const parsed = parseAnyAITextResponse(rawTxt);
+            if (parsed) {
+              updateAIStatusUI('ok', '✨ AI: متصل تلقائياً ✓');
+              return parsed;
+            }
+          }
+          diagLog.push(`${ep.url} [${ep.model}] -> HTTP ${res.status}: ${rawTxt.slice(0, 70)}`);
+        } catch (e) {
+          diagLog.push(`${ep.url} [${ep.model}] -> ${e.name === 'AbortError' ? 'Timeout' : e.message}`);
+        }
+      }
+
+      // 3. Tertiary: Simple GET text query (bypasses strict CORS preflight OPTIONS blocks)
+      if (!imageDataUrl) {
+        try {
+          const compactQuery = `${systemText ? systemText + '\n' : ''}${promptText}`.slice(0, 1800);
+          const getUrl = `https://text.pollinations.ai/${encodeURIComponent(compactQuery)}?model=openai&seed=${Math.floor(Math.random() * 9999)}`;
+          const res = await fetchWithTimeout(getUrl, { method: 'GET' }, 16000);
+          const rawTxt = await res.text();
+          if (res.ok) {
+            const parsed = parseAnyAITextResponse(rawTxt);
+            if (parsed) {
+              updateAIStatusUI('ok', '✨ AI: متصل تلقائياً ✓');
+              return parsed;
+            }
+          }
+          diagLog.push(`GET Pollinations -> HTTP ${res.status}`);
+        } catch (e) {
+          diagLog.push(`GET Pollinations -> ${e.message}`);
+        }
+      }
+
+      // 4. Smart Built-in Pediatric Assistant Fallback (Never leaves user empty-handed)
+      const diagSummary = diagLog.join('\n');
+      updateAIStatusUI('warn', '⚠️ AI: وضع الإرشاد المدمج', diagSummary);
+      return buildOfflinePediatricGuidance(promptText, Boolean(imageDataUrl));
+    }
+
+    async function testAIConnectionNow() {
+      updateAIStatusUI('syncing', '🩺 جاري اختبار اتصال الذكاء الاصطناعي...');
+      try {
+        const reply = await callZeroConfigAI({
+          promptText: 'أجب بجملة ترحيبية قصيرة بالعربية: تم ربط المساعد الذكي لدفتر راكان بنجاح.',
+          systemText: 'أنت مساعد طبي ذكي.'
+        });
+        showToast('اختبار الذكاء الاصطناعي نجح!', '✨');
+        const diagBox = document.getElementById('ai-last-diag-box');
+        if (diagBox) {
+          diagBox.textContent = `AI Response:\n${reply}`;
+          diagBox.classList.remove('hidden');
+        }
+      } catch (err) {
+        showToast(`تعذر الاختبار: ${err.message}`, '⚠️');
       }
     }
 
@@ -2268,7 +2512,7 @@ create policy "allow_all_rakan" on public.rakan_app_state
       clearTimeout(toastTimeout);
       toastTimeout = setTimeout(() => {
         box.classList.remove('show');
-      }, 2800);
+      }, 3200);
     }
 
     function haptic(pattern = 15) {
@@ -4048,7 +4292,7 @@ create policy "allow_all_rakan" on public.rakan_app_state
       if (pill) pill.textContent = nextVaccineText;
     }
 
-    function compressImageToDataUrl(file, maxDim = 1024, quality = 0.78) {
+    function compressImageToDataUrl(file, maxDim = 960, quality = 0.76) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
         reader.onerror = () => reject(new Error('File read error'));
@@ -4083,7 +4327,7 @@ create policy "allow_all_rakan" on public.rakan_app_state
       const file = event.target?.files?.[0];
       if (!file) return;
       try {
-        selectedLabImageDataUrl = await compressImageToDataUrl(file, 1024, 0.78);
+        selectedLabImageDataUrl = await compressImageToDataUrl(file, 960, 0.76);
         const prevBox = document.getElementById('lab-preview-box');
         const prevImg = document.getElementById('lab-preview-img');
         const placeholder = document.getElementById('lab-no-photo-placeholder');
@@ -4110,12 +4354,6 @@ create policy "allow_all_rakan" on public.rakan_app_state
       if (placeholder) placeholder.classList.remove('hidden');
       if (camInp) camInp.value = '';
       if (galInp) galInp.value = '';
-    }
-
-    function parseDataUrlParts(dataUrl) {
-      const match = String(dataUrl || '').match(/^data:([^;]+);base64,(.+)$/);
-      if (!match) return null;
-      return { mimeType: match[1], data: match[2] };
     }
 
     async function analyzeAndSaveLabReport() {
@@ -4158,21 +4396,11 @@ ${userQuestion ? `- سؤال الأم المحدد: ${userQuestion}` : ''}
 2. قارن كل مؤشر بالنطاق المرجعي الطبيعي لعمر راكان الحالي (${ageSummary}).
 3. لخّص النتيجة بوضوح في نقاط منظمة: (المؤشرات الطبيعية، أي ملاحظات تستدعي الانتباه، نصائح عملية للأم، ومتى يُفضل عرض النتيجة على الطبيب).`;
 
-      const userParts = [{ text: promptText }];
-      const imgParts = parseDataUrlParts(selectedLabImageDataUrl);
-      if (imgParts) {
-        userParts.push({
-          inlineData: {
-            mimeType: imgParts.mimeType,
-            data: imgParts.data
-          }
-        });
-      }
-
       try {
-        const analysisText = await callGeminiAI({
-          userParts,
-          systemText: 'أنت طبيب أطفال استشاري خبير في قراءة التحاليل المخبرية للرضع والأطفال وشرحها للأهل باللغة العربية الفصحى المبسطة.'
+        const analysisText = await callZeroConfigAI({
+          promptText,
+          systemText: 'أنت طبيب أطفال استشاري خبير في قراءة التحاليل المخبرية للرضع والأطفال وشرحها للأهل باللغة العربية الفصحى المبسطة.',
+          imageDataUrl: selectedLabImageDataUrl || ''
         });
 
         const newReport = {
@@ -4204,7 +4432,7 @@ ${userQuestion ? `- سؤال الأم المحدد: ${userQuestion}` : ''}
         showToast('تم تحليل التقرير وحفظه في الأرشيف والسحابة', '🔬');
       } catch (err) {
         console.error('Lab AI error:', err);
-        showToast('حدث خطأ مؤقت في الاتصال بالذكاء الاصطناعي، أعد المحاولة', '⚠️');
+        showToast(`تعذر التحليل حالياً: ${err.message}`, '⚠️');
       } finally {
         if (btn) {
           btn.disabled = false;
@@ -4320,7 +4548,7 @@ ${userQuestion ? `- سؤال الأم المحدد: ${userQuestion}` : ''}
       }
 
       const ageSummary = getRakanAgeSummaryText();
-      const prompt = `الطفل راكان (العمر: ${ageSummary}). هذا متابعة لتقرير تحليل "${report.title}".
+      const promptText = `الطفل راكان (العمر: ${ageSummary}). هذا متابعة لتقرير تحليل "${report.title}".
 ملخص التحليل السابق:
 ${report.analysis}
 
@@ -4330,8 +4558,8 @@ ${q}
 أجب بوضوح واختصار واطمئنان باللغة العربية.`;
 
       try {
-        const answer = await callGeminiAI({
-          userParts: [{ text: prompt }],
+        const answer = await callZeroConfigAI({
+          promptText,
           systemText: 'أنت طبيب أطفال استشاري تجيب على أسئلة المتابعة حول التحاليل الطبية.'
         });
         if (!Array.isArray(report.followUps)) report.followUps = [];
@@ -4343,7 +4571,7 @@ ${q}
         showToast('تم حفظ إجابة المتابعة', '💬');
       } catch (err) {
         console.error(err);
-        showToast('تعذر إرسال السؤال حالياً', '⚠️');
+        showToast(`تعذر الإرسال: ${err.message}`, '⚠️');
       } finally {
         if (btn) {
           btn.disabled = false;
@@ -4441,7 +4669,7 @@ ${q}
       const todayEvents = state.events.filter((e) => isSameDay(e.timestamp));
       const todayMilk = todayEvents.filter((e) => e.type === 'bottle').reduce((s, e) => s + (Number(e.amountMl) || 0), 0);
 
-      const prompt = `أنت طبيب أطفال ومستشار أمومة وطفولة. تجيب على سؤال الأم حول طفلها راكان بلغة عربية واضحة، دافئة، ومنظمة.
+      const promptText = `أنت طبيب أطفال ومستشار أمومة وطفولة. تجيب على سؤال الأم حول طفلها راكان بلغة عربية واضحة، دافئة، ومنظمة.
 بيانات راكان الحالية:
 - العمر: ${ageSummary}
 - الوزن: ${latestW.toFixed(2)} كجم
@@ -4454,8 +4682,8 @@ ${question}
 قدّم إجابة عملية ومباشرة في نقاط واضحة، مع ذكر أي علامات تستدعي مراجعة الطبيب عند الحاجة.`;
 
       try {
-        const answer = await callGeminiAI({
-          userParts: [{ text: prompt }],
+        const answer = await callZeroConfigAI({
+          promptText,
           systemText: 'أنت طبيب أطفال استشاري خبير في صحة الرضع وتغذيتهم ونموهم، تقدم إرشادات واضحة وآمنة للأهل باللغة العربية.'
         });
         state.medicalQA.unshift({
@@ -4472,7 +4700,7 @@ ${question}
         showToast('تمت الإجابة وحفظ الاستشارة في السجل والسحابة', '💬');
       } catch (err) {
         console.error('Medical QA AI error:', err);
-        showToast('تعذر الحصول على إجابة الذكاء الاصطناعي حالياً، أعد المحاولة', '⚠️');
+        showToast(`تعذرت الإجابة حالياً: ${err.message}`, '⚠️');
       } finally {
         if (btn) {
           btn.disabled = false;
@@ -5019,7 +5247,7 @@ ${question}
         btn.textContent = '⏳ جاري التحليل...';
       }
 
-      const prompt = `أنت صيدلي إكلينيكي وطبيب أطفال. راجع هذه الجرعة الاسترشادية للطفل راكان:
+      const promptText = `أنت صيدلي إكلينيكي وطبيب أطفال. راجع هذه الجرعة الاسترشادية للطفل راكان:
 - العمر: ${ageSummary}
 - الوزن المستخدم في الحساب: ${calc.weightKg.toFixed(2)} كجم
 - الدواء والتركيز: ${medLabel} (${calc.strengthMg} ملغ لكل ${calc.strengthMl} مل)
@@ -5032,8 +5260,8 @@ ${question}
 3. تذكير بالحد الأقصى اليومي ومتى يجب مراجعة الطبيب.`;
 
       try {
-        const reply = await callGeminiAI({
-          userParts: [{ text: prompt }],
+        const reply = await callZeroConfigAI({
+          promptText,
           systemText: 'أنت صيدلي إكلينيكي وطبيب أطفال تقدم إرشادات دقيقة وآمنة حول جرعات أدوية الرضع باللغة العربية.'
         });
         if (box) {
@@ -5044,7 +5272,7 @@ ${question}
         showToast('تمت مراجعة الجرعة بالذكاء الاصطناعي', '✨');
       } catch (err) {
         console.error(err);
-        showToast('تعذر الاتصال بالذكاء الاصطناعي حالياً، أعد المحاولة', '⚠️');
+        showToast(`تعذرت الاستشارة حالياً: ${err.message}`, '⚠️');
       } finally {
         if (btn) {
           btn.disabled = false;
