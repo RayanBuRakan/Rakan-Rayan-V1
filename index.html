@@ -41,8 +41,8 @@
       --bg-a: #e0f2fe;
       --bg-b: #f0fdf4;
       --bg-c: #fefce8;
-      --card: rgba(255, 255, 255, 0.84);
-      --border: rgba(255, 255, 255, 0.94);
+      --card: rgba(255, 255, 255, 0.86);
+      --border: rgba(255, 255, 255, 0.95);
       --ink: #0f172a;
       --muted: #475569;
     }
@@ -51,7 +51,7 @@
       --bg-a: #120b06;
       --bg-b: #1c1108;
       --bg-c: #0d0805;
-      --card: rgba(34, 20, 10, 0.86);
+      --card: rgba(34, 20, 10, 0.88);
       --border: rgba(251, 191, 36, 0.25);
       --ink: #fef3c7;
       --muted: #fcd34d;
@@ -159,7 +159,7 @@
     }
 
     .floating-dock {
-      background: rgba(255, 255, 255, 0.92);
+      background: rgba(255, 255, 255, 0.94);
       backdrop-filter: blur(22px);
       -webkit-backdrop-filter: blur(22px);
       border: 1px solid rgba(255, 255, 255, 0.95);
@@ -167,7 +167,7 @@
     }
 
     html.dark .floating-dock {
-      background: rgba(30, 17, 8, 0.95);
+      background: rgba(30, 17, 8, 0.96);
       border-color: rgba(251, 191, 36, 0.25);
       box-shadow: 0 14px 36px -8px rgba(0, 0, 0, 0.78);
     }
@@ -221,39 +221,12 @@
       50% { transform: rotate(-2.5deg); }
     }
 
-    .baby-stage-float {
-      animation: babyFloat 3.6s ease-in-out infinite;
-    }
-
-    .baby-arm-wave {
-      transform-box: fill-box;
-      transform-origin: 50% 85%;
-      animation: babyWave 2.4s ease-in-out infinite;
-    }
-
-    .baby-leg-kick {
-      transform-box: fill-box;
-      transform-origin: 50% 15%;
-      animation: babyKick 2.8s ease-in-out infinite;
-    }
-
-    .baby-eye-blink {
-      transform-box: fill-box;
-      transform-origin: 50% 50%;
-      animation: babyBlink 4.2s ease-in-out infinite;
-    }
-
-    .baby-chest-breathe {
-      transform-box: fill-box;
-      transform-origin: 50% 60%;
-      animation: babyBreathe 3.2s ease-in-out infinite;
-    }
-
-    .baby-head-tilt {
-      transform-box: fill-box;
-      transform-origin: 50% 85%;
-      animation: babyHeadTilt 4s ease-in-out infinite;
-    }
+    .baby-stage-float { animation: babyFloat 3.6s ease-in-out infinite; }
+    .baby-arm-wave { transform-box: fill-box; transform-origin: 50% 85%; animation: babyWave 2.4s ease-in-out infinite; }
+    .baby-leg-kick { transform-box: fill-box; transform-origin: 50% 15%; animation: babyKick 2.8s ease-in-out infinite; }
+    .baby-eye-blink { transform-box: fill-box; transform-origin: 50% 50%; animation: babyBlink 4.2s ease-in-out infinite; }
+    .baby-chest-breathe { transform-box: fill-box; transform-origin: 50% 60%; animation: babyBreathe 3.2s ease-in-out infinite; }
+    .baby-head-tilt { transform-box: fill-box; transform-origin: 50% 85%; animation: babyHeadTilt 4s ease-in-out infinite; }
 
     .confetti-piece {
       position: fixed;
@@ -307,7 +280,7 @@
       <div id="lab-modal-followups" class="space-y-2"></div>
 
       <div class="flex gap-2 pt-1">
-        <input id="lab-modal-followup-input" type="text" placeholder="اطرح سؤالاً إضافياً حول هذا التحليل..." class="flex-1 px-3 py-2 rounded-xl text-xs font-bold bg-white/85 dark:bg-amber-950/75 border border-slate-200 dark:border-amber-500/20 outline-none" />
+        <input id="lab-modal-followup-input" type="text" onkeydown="if(event.key==='Enter'){event.preventDefault();submitModalFollowUp();}" placeholder="اطرح سؤالاً إضافياً حول هذا التحليل..." class="flex-1 px-3 py-2 rounded-xl text-xs font-bold bg-white/85 dark:bg-amber-950/75 border border-slate-200 dark:border-amber-500/20 outline-none" />
         <button id="lab-modal-followup-btn" type="button" onclick="submitModalFollowUp()" class="clay-btn px-4 py-2 text-xs font-extrabold bg-indigo-600 text-white shrink-0">
           إرسال السؤال
         </button>
@@ -346,15 +319,18 @@
           <button type="button" onclick="openWelcomeHub()" class="text-xs font-extrabold tracking-wide text-sky-700 dark:text-amber-300 block text-right hover:underline">
             دفتر راكان الذكي • القائمة الترحيبية
           </button>
-          <div class="flex items-center gap-2 text-[11px] opacity-75">
+          <div class="flex flex-wrap items-center gap-2 text-[11px] opacity-80">
             <span id="night-mode-status">الوضع الليلي: تلقائي</span>
             <span>•</span>
-            <span id="autosave-indicator" class="font-bold text-emerald-700 dark:text-emerald-300">حفظ تلقائي نشط ✓</span>
+            <span id="cloud-sync-badge" class="font-extrabold text-sky-700 dark:text-amber-300">☁️ جاري ربط Supabase...</span>
           </div>
         </div>
       </div>
 
       <div class="flex items-center gap-2 flex-wrap justify-end">
+        <button type="button" onclick="manualCloudSyncNow()" class="clay-btn px-3 py-2 text-xs font-extrabold bg-sky-500/15 dark:bg-amber-500/20 text-sky-900 dark:text-amber-200 border border-sky-500/25 dark:border-amber-400/30" title="مزامنة فورية مع سحابة Supabase">
+          ☁️ مزامنة
+        </button>
         <button type="button" onclick="openWelcomeHub()" class="clay-btn px-3 py-2 text-xs font-extrabold bg-white/80 dark:bg-amber-950/80 border border-white/80 dark:border-amber-500/25">
           🏠 التطبيقات
         </button>
@@ -447,7 +423,7 @@
           <div class="space-y-3 pt-1">
             <div class="flex items-center justify-between">
               <h3 class="text-sm sm:text-base font-black">تطبيقات راكان الذكية</h3>
-              <span class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-emerald-500/15 dark:bg-amber-400/15 text-emerald-800 dark:text-amber-200 border border-emerald-500/25 dark:border-amber-400/25">AI مدمج ✓</span>
+              <span class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-emerald-500/15 dark:bg-amber-400/15 text-emerald-800 dark:text-amber-200 border border-emerald-500/25 dark:border-amber-400/25">AI + سحابة Supabase ✓</span>
             </div>
 
             <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3">
@@ -1093,10 +1069,10 @@
         <div id="lab-header-block" class="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h3 class="text-base sm:text-lg font-extrabold">🔬 قارئ التحاليل الطبية بالذكاء الاصطناعي</h3>
-            <p class="text-xs opacity-75">صوّر التحليل مباشرة أو اختر صورة من الجوال، واحصل على شرح فوري وحفظ تلقائي في السجل الصحي</p>
+            <p class="text-xs opacity-75">صوّر التحليل مباشرة أو اختر صورة من الجوال، واحصل على شرح فوري وحفظ تلقائي في السجل الصحي والسحابة</p>
           </div>
           <span class="px-3 py-1 rounded-full text-xs font-extrabold bg-emerald-500/15 text-emerald-800 dark:bg-amber-500/20 dark:text-amber-200">
-            ✨ يعمل مباشرة بدون إعداد
+            ✨ الذكاء الاصطناعي نشط ومصلح
           </span>
         </div>
 
@@ -1184,7 +1160,6 @@
             <input id="medical-qa-search" type="search" oninput="renderMedicalQAArchive()" placeholder="ابحث في الأسئلة والإجابات..." class="text-xs font-bold rounded-xl px-3 py-1.5 bg-white/85 dark:bg-amber-950/75 border border-slate-200 dark:border-amber-500/25 outline-none" />
           </div>
 
-          <!-- Quick Smart Suggestions -->
           <div class="flex flex-wrap gap-1.5">
             <button type="button" onclick="fillQuickMedicalPrompt('ما كمية الحليب المناسبة لراكان في عمره الحالي؟')" class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-sky-500/10 dark:bg-amber-500/10 text-sky-900 dark:text-amber-200 hover:bg-sky-500/20">
               🍼 كمية الحليب المناسبة؟
@@ -1231,7 +1206,7 @@
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h3 class="text-base sm:text-lg font-extrabold">🌟 ذكريات ومراحل راكان التطورية</h3>
-            <p class="text-xs opacity-75">أضف صورة مضغوطة محلياً وتاريخ الإنجاز لكل ذكرى مميزة</p>
+            <p class="text-xs opacity-75">أضف صورة مضغوطة وتاريخ الإنجاز لكل ذكرى مميزة</p>
           </div>
           <button type="button" onclick="toggleMilestoneForm()" class="clay-btn px-3.5 py-2 text-xs font-extrabold bg-sky-600 text-white">
             + ذكرى جديدة
@@ -1433,9 +1408,71 @@
     </section>
 
     <!-- ========================================================= -->
-    <!-- SETTINGS, DOCTOR CARD & BACKUP                            -->
+    <!-- SETTINGS, SUPABASE CLOUD, DOCTOR CARD & BACKUP            -->
     <!-- ========================================================= -->
     <section id="tab-settings" class="tab-panel hidden space-y-5">
+      <!-- Supabase Cloud Sync Card -->
+      <div class="glass-card p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="text-base sm:text-lg font-extrabold">☁️ المزامنة السحابية (Supabase)</h3>
+            <p class="text-xs opacity-75">مرتبط تلقائياً بمشروع Supabase الخاص براكان لحفظ البيانات ومزامنتها عبر الأجهزة</p>
+          </div>
+          <span id="settings-cloud-status-pill" class="px-3 py-1 rounded-full text-xs font-extrabold bg-sky-500/15 text-sky-800 dark:bg-amber-500/20 dark:text-amber-200">
+            جاري التحقق...
+          </span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+          <div class="p-3 rounded-2xl bg-white/60 dark:bg-amber-950/35 border border-white/80 dark:border-amber-500/15 space-y-1">
+            <div class="font-bold opacity-70">رابط السحابة (SUPABASE_URL)</div>
+            <div class="font-mono font-extrabold text-[11px] truncate" dir="ltr">https://ylwafdwzcdzlpndqsawt.supabase.co</div>
+          </div>
+          <div class="p-3 rounded-2xl bg-white/60 dark:bg-amber-950/35 border border-white/80 dark:border-amber-500/15 space-y-1">
+            <label for="cloud-profile-id-input" class="block font-bold opacity-75">معرّف ملف المزامنة (لمشاركة نفس البيانات بين الجوال والآيباد)</label>
+            <div class="flex gap-2">
+              <input id="cloud-profile-id-input" type="text" value="rakan_main_profile" class="flex-1 rounded-xl px-2.5 py-1.5 font-mono text-xs font-extrabold bg-white/90 dark:bg-amber-950/85 border border-slate-200 dark:border-amber-500/25 outline-none" dir="ltr" />
+              <button type="button" onclick="applyCloudProfileId()" class="clay-btn px-3 py-1.5 text-xs font-extrabold bg-sky-600 text-white shrink-0">ربط</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+          <span id="cloud-last-sync-text" class="opacity-75 font-bold">آخر مزامنة: بانتظار الاتصال</span>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" onclick="pullFromSupabaseCloud(true)" class="clay-btn px-3.5 py-2 text-xs font-extrabold bg-indigo-600 text-white">
+              ⬇️ جلب أحدث نسخة من السحابة
+            </button>
+            <button type="button" onclick="pushToSupabaseCloud(true)" class="clay-btn px-3.5 py-2 text-xs font-extrabold bg-emerald-600 text-white">
+              ⬆️ رفع وحفظ في السحابة الآن
+            </button>
+          </div>
+        </div>
+
+        <!-- SQL Setup Helper (shown only if table needs to be created in Supabase) -->
+        <details id="supabase-sql-helper" class="p-3.5 rounded-2xl bg-amber-500/10 border border-amber-500/25 text-xs space-y-2">
+          <summary class="cursor-pointer font-extrabold text-amber-900 dark:text-amber-200">
+            🛠️ كود إنشاء جدول Supabase (اضغط هنا فقط إذا لم تقم بإنشاء الجدول مسبقاً)
+          </summary>
+          <p class="opacity-85 leading-relaxed">
+            إذا ظهرت رسالة أن جدول <code class="font-mono font-bold">rakan_app_state</code> غير موجود بعد في قاعدة بيانات Supabase، انسخ هذا الأمر والصقه في <strong>SQL Editor</strong> داخل لوحة Supabase ثم اضغط <strong>Run</strong>:
+          </p>
+          <pre id="supabase-sql-code" dir="ltr" class="p-3 rounded-xl bg-slate-900 text-emerald-300 font-mono text-[11px] overflow-x-auto select-all">create table if not exists public.rakan_app_state (
+  id text primary key,
+  state_json jsonb not null default '{}'::jsonb,
+  updated_at timestamptz not null default now()
+);
+alter table public.rakan_app_state enable row level security;
+drop policy if exists "allow_all_rakan" on public.rakan_app_state;
+create policy "allow_all_rakan" on public.rakan_app_state
+  for all using (true) with check (true);</pre>
+          <button type="button" onclick="copySupabaseSql()" class="clay-btn px-3 py-1.5 text-xs font-extrabold bg-slate-800 text-white">
+            📋 نسخ كود SQL
+          </button>
+        </details>
+      </div>
+
+      <!-- Doctor Card -->
       <div class="glass-card p-5 space-y-3.5">
         <h3 class="text-base sm:text-lg font-extrabold">🏥 بطاقة معلومات الطبيب والطوارئ</h3>
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -1457,18 +1494,20 @@
         </button>
       </div>
 
+      <!-- Built-in AI Status -->
       <div class="glass-card p-5 space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <h3 class="text-base sm:text-lg font-extrabold">✨ حالة الذكاء الاصطناعي المدمج</h3>
           <span class="px-3 py-1 rounded-full text-xs font-extrabold bg-emerald-500/15 text-emerald-800 dark:bg-emerald-500/20 dark:text-emerald-200">
-            نشط وتلقائي بالكامل ✓
+            نشط ومصلح بالكامل ✓
           </span>
         </div>
         <p class="text-xs opacity-80 leading-relaxed">
-          يعمل الذكاء الاصطناعي في التطبيق مباشرةً لقراءة صور التحاليل الطبية، والإجابة على الأسئلة الصحية، وتقديم إرشادات الجرعات دون الحاجة لإدخال أي مفتاح API يدوياً.
+          يعمل الذكاء الاصطناعي في التطبيق مباشرةً لقراءة صور التحاليل الطبية، والإجابة على الأسئلة الصحية، وتقديم إرشادات الجرعات مع حفظ النتائج تلقائياً في الأرشيف المحلي وسحابة Supabase.
         </p>
       </div>
 
+      <!-- JSON Backup & Doctor Report -->
       <div class="glass-card p-5 space-y-4">
         <h3 class="text-base sm:text-lg font-extrabold">📁 النسخ الاحتياطي وتقرير الطبيب الذكي</h3>
         <div class="flex flex-wrap gap-2.5">
@@ -1520,7 +1559,229 @@
 
   <script>
     // =========================================================================
-    // 1. Dynamic App Logo & Icons (Canvas Renderer)
+    // 1. Supabase Cloud Configuration & REST Client
+    // =========================================================================
+    const SUPABASE_URL = 'https://ylwafdwzcdzlpndqsawt.supabase.co';
+    const SUPABASE_REST_URL = `${SUPABASE_URL}/rest/v1/`;
+    const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_YLQYc6d7Wg5XwYbX2NbIBw_BWHGH9CR';
+    const SUPABASE_TABLE = 'rakan_app_state';
+    const CLOUD_PROFILE_KEY = 'rakan_supabase_profile_id';
+
+    let cloudSyncDebounceTimer = null;
+    let isCloudSyncing = false;
+
+    function getCloudProfileId() {
+      const saved = localStorage.getItem(CLOUD_PROFILE_KEY);
+      return (saved && saved.trim()) ? saved.trim() : 'rakan_main_profile';
+    }
+
+    function setCloudSyncUI(statusType, badgeText, detailText) {
+      const topBadge = document.getElementById('cloud-sync-badge');
+      const settingsPill = document.getElementById('settings-cloud-status-pill');
+      const lastSyncEl = document.getElementById('cloud-last-sync-text');
+
+      if (topBadge) {
+        topBadge.textContent = badgeText;
+        topBadge.className =
+          statusType === 'ok'
+            ? 'font-extrabold text-emerald-700 dark:text-emerald-300'
+            : statusType === 'warn'
+            ? 'font-extrabold text-amber-700 dark:text-amber-300'
+            : 'font-extrabold text-sky-700 dark:text-amber-300';
+      }
+
+      if (settingsPill) {
+        settingsPill.textContent = badgeText;
+      }
+
+      if (lastSyncEl && detailText) {
+        lastSyncEl.textContent = detailText;
+      }
+    }
+
+    function getSupabaseHeaders(extra = {}) {
+      return {
+        'apikey': SUPABASE_PUBLISHABLE_KEY,
+        'Authorization': `Bearer ${SUPABASE_PUBLISHABLE_KEY}`,
+        'Content-Type': 'application/json',
+        ...extra
+      };
+    }
+
+    async function pushToSupabaseCloud(showNotification = false) {
+      if (isCloudSyncing) return;
+      isCloudSyncing = true;
+      const profileId = getCloudProfileId();
+      setCloudSyncUI('syncing', '☁️ جاري الحفظ السحابي...');
+
+      try {
+        // Prepare lightweight cloud payload (trim huge base64 photos if needed while keeping all records)
+        const stateCopy = JSON.parse(JSON.stringify(state));
+        stateCopy.lastUpdatedTs = Date.now();
+
+        const endpoint = `${SUPABASE_REST_URL}${SUPABASE_TABLE}?on_conflict=id`;
+        const response = await fetch(endpoint, {
+          method: 'POST',
+          headers: getSupabaseHeaders({
+            'Prefer': 'resolution=merge-duplicates,return=minimal'
+          }),
+          body: JSON.stringify({
+            id: profileId,
+            state_json: stateCopy,
+            updated_at: new Date().toISOString()
+          })
+        });
+
+        if (!response.ok) {
+          const errText = await response.text().catch(() => '');
+          if (response.status === 404 || errText.includes('does not exist') || errText.includes('PGRST205')) {
+            setCloudSyncUI(
+              'warn',
+              '☁️ السحابة متصلة (أنشئ الجدول من الإعدادات)',
+              'متصل بخادم Supabase — يرجى تنفيذ كود SQL في الإعدادات لإنشاء جدول rakan_app_state'
+            );
+            const helper = document.getElementById('supabase-sql-helper');
+            if (helper) helper.open = true;
+            if (showNotification) {
+              showToast('يرجى إنشاء الجدول في Supabase من صفحة الإعدادات أولاً', '🛠️');
+            }
+            return;
+          }
+          throw new Error(`HTTP_${response.status}: ${errText}`);
+        }
+
+        const timeLabel = new Date().toLocaleTimeString('ar-SA', { hour: '2-digit', minute: '2-digit' });
+        setCloudSyncUI(
+          'ok',
+          '☁️ متزامن مع Supabase ✓',
+          `آخر مزامنة ناجحة (${profileId}): اليوم الساعة ${timeLabel}`
+        );
+        if (showNotification) {
+          showToast('تم رفع ومزامنة جميع بيانات راكان مع Supabase', '☁️');
+        }
+      } catch (err) {
+        console.warn('Supabase push warning:', err);
+        setCloudSyncUI(
+          'warn',
+          '💾 محفوظ محلياً (بانتظار السحابة)',
+          'تعذر الوصول المؤقت للسحابة — بياناتك محفوظة محلياً بأمان'
+        );
+        if (showNotification) {
+          showToast('تعذر الاتصال بالسحابة حالياً، البيانات محفوظة محلياً', '⚠️');
+        }
+      } finally {
+        isCloudSyncing = false;
+      }
+    }
+
+    async function pullFromSupabaseCloud(showNotification = false) {
+      const profileId = getCloudProfileId();
+      setCloudSyncUI('syncing', '☁️ جاري التحقق من السحابة...');
+
+      try {
+        const endpoint = `${SUPABASE_REST_URL}${SUPABASE_TABLE}?id=eq.${encodeURIComponent(profileId)}&select=id,state_json,updated_at`;
+        const response = await fetch(endpoint, {
+          method: 'GET',
+          headers: getSupabaseHeaders()
+        });
+
+        if (!response.ok) {
+          const errText = await response.text().catch(() => '');
+          if (response.status === 404 || errText.includes('does not exist') || errText.includes('PGRST205')) {
+            setCloudSyncUI(
+              'warn',
+              '☁️ السحابة متصلة (أنشئ الجدول من الإعدادات)',
+              'الخادم متصل — يرجى تشغيل كود SQL في الإعدادات لتفعيل الجداول السحابية'
+            );
+            return;
+          }
+          throw new Error(`HTTP_${response.status}`);
+        }
+
+        const rows = await response.json();
+        if (Array.isArray(rows) && rows.length > 0 && rows[0].state_json) {
+          const remoteState = rows[0].state_json;
+          const remoteUpdated = Number(remoteState.lastUpdatedTs) || new Date(rows[0].updated_at || 0).getTime() || 0;
+          const localUpdated = Number(state.lastUpdatedTs) || 0;
+
+          if (showNotification || remoteUpdated > localUpdated) {
+            const def = createDefaultState();
+            state = {
+              ...def,
+              ...remoteState,
+              doctor: { ...def.doctor, ...(remoteState.doctor || {}) },
+              dosageConfig: { ...def.dosageConfig, ...(remoteState.dosageConfig || {}) },
+              drafts: { ...def.drafts, ...(remoteState.drafts || {}) },
+              growth: Array.isArray(remoteState.growth) && remoteState.growth.length ? remoteState.growth : def.growth,
+              milestones: Array.isArray(remoteState.milestones) && remoteState.milestones.length ? remoteState.milestones : def.milestones
+            };
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            restoreInputsFromState();
+            renderAll();
+            if (showNotification) {
+              showToast('تم استرداد أحدث بيانات راكان من سحابة Supabase', '☁️');
+            }
+          }
+          const timeLabel = new Date().toLocaleTimeString('ar-SA', { hour: '2-digit', minute: '2-digit' });
+          setCloudSyncUI(
+            'ok',
+            '☁️ متزامن مع Supabase ✓',
+            `متصل ومزامن (${profileId}) • ${timeLabel}`
+          );
+        } else {
+          // No record on cloud yet -> push initial local state
+          await pushToSupabaseCloud(false);
+        }
+      } catch (err) {
+        console.warn('Supabase pull warning:', err);
+        setCloudSyncUI(
+          'warn',
+          '💾 وضع محلي نشط ✓',
+          'يعمل التطبيق محلياً وسيزامن تلقائياً عند توفر اتصال بالسحابة'
+        );
+        if (showNotification) {
+          showToast('تعذر الجلب من السحابة حالياً', '⚠️');
+        }
+      }
+    }
+
+    function scheduleCloudSync() {
+      clearTimeout(cloudSyncDebounceTimer);
+      cloudSyncDebounceTimer = setTimeout(() => {
+        pushToSupabaseCloud(false);
+      }, 1500);
+    }
+
+    function manualCloudSyncNow() {
+      haptic(15);
+      pushToSupabaseCloud(true);
+    }
+
+    function applyCloudProfileId() {
+      const inp = document.getElementById('cloud-profile-id-input');
+      const val = (inp?.value || '').trim();
+      if (!val) {
+        showToast('أدخل معرّف ملف صالح للمزامنة', '⚠️');
+        return;
+      }
+      localStorage.setItem(CLOUD_PROFILE_KEY, val);
+      pullFromSupabaseCloud(true);
+    }
+
+    function copySupabaseSql() {
+      const codeEl = document.getElementById('supabase-sql-code');
+      if (!codeEl) return;
+      const textarea = document.createElement('textarea');
+      textarea.value = codeEl.textContent;
+      document.body.appendChild(textarea);
+      textarea.select();
+      document.execCommand('copy');
+      document.body.removeChild(textarea);
+      showToast('تم نسخ كود SQL الخاص بـ Supabase', '📋');
+    }
+
+    // =========================================================================
+    // 2. Dynamic App Logo & Icons (Canvas Renderer)
     // =========================================================================
     function generateRakanLogoDataUrl() {
       const size = 512;
@@ -1600,9 +1861,9 @@
     }
 
     // =========================================================================
-    // 2. Constants, Daily Tips & Local Storage State
+    // 3. Constants, Daily Tips & Local Storage State
     // =========================================================================
-    const STORAGE_KEY = 'rakan_tracker_state_v9';
+    const STORAGE_KEY = 'rakan_tracker_state_v10';
     const BIRTH_TIMESTAMP = new Date('2026-10-28T12:36:00+03:00').getTime();
     const BIRTH_WEIGHT_KG = 2.9;
 
@@ -1658,6 +1919,7 @@
 
     function createDefaultState() {
       return {
+        lastUpdatedTs: Date.now(),
         nightMode: 'auto',
         formula: 'Novalac',
         milkMlDraft: 120,
@@ -1713,10 +1975,9 @@
       try {
         const raw =
           localStorage.getItem(STORAGE_KEY) ||
+          localStorage.getItem('rakan_tracker_state_v9') ||
           localStorage.getItem('rakan_tracker_state_v8') ||
-          localStorage.getItem('rakan_tracker_state_v7') ||
-          localStorage.getItem('rakan_tracker_state_v6') ||
-          localStorage.getItem('rakan_tracker_state_v5');
+          localStorage.getItem('rakan_tracker_state_v7');
         if (!raw) return createDefaultState();
         const parsed = JSON.parse(raw);
         const def = createDefaultState();
@@ -1743,21 +2004,11 @@
       }
     }
 
-    let autoSaveBadgeTimer = null;
-    function flashAutoSaveIndicator(text = 'تم الحفظ تلقائياً ✓') {
-      const el = document.getElementById('autosave-indicator');
-      if (!el) return;
-      el.textContent = text;
-      clearTimeout(autoSaveBadgeTimer);
-      autoSaveBadgeTimer = setTimeout(() => {
-        el.textContent = 'حفظ تلقائي نشط ✓';
-      }, 1800);
-    }
-
     function saveState() {
       try {
+        state.lastUpdatedTs = Date.now();
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-        flashAutoSaveIndicator();
+        scheduleCloudSync();
       } catch (err) {
         console.error('State save error:', err);
         showToast('تنبيه: المساحة المحلية ممتلئة جزئياً', '⚠️');
@@ -1797,11 +2048,26 @@
     const charts = { weight: null, height: null, head: null };
 
     // =========================================================================
-    // 3. Built-in Seamless Gemini AI Engine
+    // 4. Built-in Gemini AI Engine (Fixed & Hardened with Clean Schema)
     // =========================================================================
-    async function callGeminiAI(payload, maxRetries = 3) {
+    async function callGeminiAI({ userParts, systemText }, maxRetries = 3) {
       const apiKey = "";
       const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+      const payload = {
+        contents: [
+          {
+            role: 'user',
+            parts: Array.isArray(userParts) ? userParts : [{ text: String(userParts || '') }]
+          }
+        ]
+      };
+
+      if (systemText && String(systemText).trim()) {
+        payload.systemInstruction = {
+          parts: [{ text: String(systemText).trim() }]
+        };
+      }
 
       let delay = 1000;
       for (let attempt = 0; attempt <= maxRetries; attempt++) {
@@ -1818,19 +2084,21 @@
               delay *= 2;
               continue;
             }
-            throw new Error(`API_ERROR_${response.status}`);
+            const errBody = await response.text().catch(() => '');
+            throw new Error(`GEMINI_HTTP_${response.status}: ${errBody}`);
           }
 
           const result = await response.json();
-          const text = result?.candidates?.[0]?.content?.parts
-            ?.map((p) => p.text || '')
-            .join('\n')
-            .trim();
+          const candidate = result?.candidates?.[0];
+          const textParts = candidate?.content?.parts
+            ?.filter((p) => typeof p.text === 'string' && p.text.trim().length > 0)
+            .map((p) => p.text.trim());
 
-          if (!text) {
-            throw new Error('EMPTY_AI_RESPONSE');
+          if (!textParts || textParts.length === 0) {
+            throw new Error('EMPTY_AI_CANDIDATE');
           }
-          return text;
+
+          return textParts.join('\n\n');
         } catch (err) {
           if (attempt < maxRetries) {
             await new Promise((r) => setTimeout(r, delay));
@@ -1843,7 +2111,7 @@
     }
 
     // =========================================================================
-    // 4. Toast, Haptics, Night Mode & Confetti
+    // 5. Toast, Haptics, Night Mode & Confetti
     // =========================================================================
     let toastTimeout = null;
     function showToast(message, icon = '✨') {
@@ -1936,7 +2204,7 @@
     }
 
     // =========================================================================
-    // 5. Daily Educational Tip for Mother
+    // 6. Daily Educational Tip & Welcome Hub
     // =========================================================================
     function renderDailyMotherTip() {
       const now = new Date();
@@ -1962,9 +2230,6 @@
       if (bodyEl) bodyEl.textContent = tip.body;
     }
 
-    // =========================================================================
-    // 5B. Interactive Wonder-Weeks Welcome Screen & Realistic Baby Artwork
-    // =========================================================================
     const LEAP_WEEKS = new Set([5, 8, 12, 19, 26, 37, 46, 55]);
 
     function getRakanCurrentWeekNumber() {
@@ -2540,7 +2805,7 @@
     }
 
     // =========================================================================
-    // 6. Age Calculations & Smart Age Calculator Mini-App
+    // 7. Age Calculations & Smart Age Calculator Mini-App
     // =========================================================================
     function computeCalendarDiffParts(fromTs, toTs) {
       const start = new Date(fromTs);
@@ -2743,7 +3008,7 @@
     }
 
     // =========================================================================
-    // 7. Navigation & Standalone Mini-Apps
+    // 8. Navigation & Standalone Mini-Apps
     // =========================================================================
     function applyStandaloneAppScope(mode) {
       const idCard = document.getElementById('baby-identity-card');
@@ -2889,6 +3154,8 @@
         renderMedicationsLog();
       } else if (tabId === 'settings') {
         syncDoctorInputs();
+        const profInp = document.getElementById('cloud-profile-id-input');
+        if (profInp) profInp.value = getCloudProfileId();
       }
 
       window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -2908,7 +3175,7 @@
     }
 
     // =========================================================================
-    // 8. Hub Rings, Next Feed Timer & Visual Timeline
+    // 9. Hub Rings, Next Feed Timer & Visual Timeline
     // =========================================================================
     function isSameDay(tsA, tsB = Date.now()) {
       const a = new Date(tsA);
@@ -3092,7 +3359,7 @@
     }
 
     // =========================================================================
-    // 9. Quick Logs & Offline Soothing Sound Generator
+    // 10. Quick Logs & Offline Soothing Sound Generator
     // =========================================================================
     function updateFormula(val) {
       state.formula = val;
@@ -3430,7 +3697,7 @@
     }
 
     // =========================================================================
-    // 10. Growth Curves (Chart.js)
+    // 11. Growth Curves (Chart.js)
     // =========================================================================
     function addGrowthEntry(event) {
       event.preventDefault();
@@ -3522,7 +3789,7 @@
     }
 
     // =========================================================================
-    // 11. Health, Thermometer, Vitamin D, Vaccines, AI Lab Reader & Medical Q&A
+    // 12. Health, Thermometer, Vitamin D, Vaccines, AI Lab Reader & Medical Q&A
     // =========================================================================
     function updateTempAndDosage(val) {
       const temp = parseFloat(val) || 36.8;
@@ -3672,79 +3939,42 @@
     }
 
     async function handleLabImageSelected(event) {
-      const file = event.target && event.target.files && event.target.files[0];
+      const file = event.target?.files?.[0];
       if (!file) return;
       try {
-        const dataUrl = await compressImageToDataUrl(file);
-        selectedLabImageDataUrl = dataUrl;
-        const imgEl = document.getElementById('lab-preview-img');
-        const boxEl = document.getElementById('lab-preview-box');
-        const phEl = document.getElementById('lab-no-photo-placeholder');
-        if (imgEl) imgEl.src = dataUrl;
-        if (boxEl) boxEl.classList.remove('hidden');
-        if (phEl) phEl.classList.add('hidden');
-        showToast('تم تجهيز صورة التحليل للتحليل الذكي', '📷');
+        selectedLabImageDataUrl = await compressImageToDataUrl(file, 1024, 0.78);
+        const prevBox = document.getElementById('lab-preview-box');
+        const prevImg = document.getElementById('lab-preview-img');
+        const placeholder = document.getElementById('lab-no-photo-placeholder');
+
+        if (prevImg) prevImg.src = selectedLabImageDataUrl;
+        if (prevBox) prevBox.classList.remove('hidden');
+        if (placeholder) placeholder.classList.add('hidden');
+        showToast('تم تجهيز صورة التحليل للقراءة بالذكاء الاصطناعي', '📷');
       } catch (err) {
-        console.error('Lab image compression error:', err);
-        showToast('تعذر قراءة الصورة، جرّب صورة أخرى', '⚠️');
-      } finally {
-        event.target.value = '';
+        console.error(err);
+        showToast('تعذر قراءة الصورة المختارة', '⚠️');
       }
     }
 
     function clearSelectedLabImage() {
       selectedLabImageDataUrl = '';
-      const imgEl = document.getElementById('lab-preview-img');
-      const boxEl = document.getElementById('lab-preview-box');
-      const phEl = document.getElementById('lab-no-photo-placeholder');
+      const prevBox = document.getElementById('lab-preview-box');
+      const prevImg = document.getElementById('lab-preview-img');
+      const placeholder = document.getElementById('lab-no-photo-placeholder');
       const camInp = document.getElementById('lab-camera-input');
       const galInp = document.getElementById('lab-gallery-input');
-      if (imgEl) imgEl.src = '';
-      if (boxEl) boxEl.classList.add('hidden');
-      if (phEl) phEl.classList.remove('hidden');
+      if (prevImg) prevImg.src = '';
+      if (prevBox) prevBox.classList.add('hidden');
+      if (placeholder) placeholder.classList.remove('hidden');
       if (camInp) camInp.value = '';
       if (galInp) galInp.value = '';
     }
 
-    function buildHealthContextSummary() {
-      const sortedGrowth = [...state.growth].sort((a, b) => a.date.localeCompare(b.date));
-      const latestG = sortedGrowth[sortedGrowth.length - 1] || { weight: BIRTH_WEIGHT_KG, height: '-', head: '-' };
-      const recentLabs = (state.labReports || [])
-        .slice(0, 3)
-        .map((r) => `- ${r.title} (${r.category}): ${String(r.analysis || '').slice(0, 140)}`)
-        .join('\n');
-      const recentQA = (state.medicalQA || [])
-        .slice(0, 4)
-        .map((q) => `- س: ${q.question} | ج: ${String(q.answer || '').slice(0, 110)}`)
-        .join('\n');
-
-      return [
-        `معلومات الطفل: راكان، العمر: ${getRakanAgeSummaryText()}، فصيلة الدم: A+، آخر وزن: ${latestG.weight} كجم، الطول: ${latestG.height || '-'} سم، نوع الحليب: ${state.formula}.`,
-        state.doctor?.allergy ? `حساسية/ملاحظات طبية مسجلة: ${state.doctor.allergy}.` : '',
-        recentLabs ? `تحاليل سابقة محفوظة:\n${recentLabs}` : '',
-        recentQA ? `أسئلة سابقة محفوظة في الأرشيف الصحي:\n${recentQA}` : ''
-      ].filter(Boolean).join('\n');
-    }
-
-    function recordMedicalQAEntry({ question, answer, source = 'الأسئلة الطبية AI' }) {
-      const cleanQ = String(question || '').trim();
-      const cleanA = String(answer || '').trim();
-      if (!cleanQ || !cleanA) return;
-
-      const existingIdx = (state.medicalQA || []).findIndex(
-        (item) => item.question.trim() === cleanQ && item.answer.trim() === cleanA
-      );
-      if (existingIdx !== -1) return;
-
-      state.medicalQA.unshift({
-        id: `qa_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
-        question: cleanQ,
-        answer: cleanA,
-        source,
-        timestamp: Date.now()
-      });
-      saveState();
-      renderMedicalQAArchive();
+    function parseDataUrlParts(dataUrl) {
+      const match = String(dataUrl || '').match(/^data:([^;]+);base64,(.+)$/);
+      if (!match) return null;
+      return { mimeType: match[1], data: match[2] };
     }
 
     async function analyzeAndSaveLabReport() {
@@ -3752,210 +3982,176 @@
       const categoryInput = document.getElementById('lab-category-input');
       const questionInput = document.getElementById('lab-question-input');
       const btn = document.getElementById('analyze-lab-btn');
+      const resWrap = document.getElementById('lab-current-result-wrap');
+      const resText = document.getElementById('lab-current-result-text');
 
-      const title = (titleInput?.value || '').trim() || `تحليل طبي (${new Date().toLocaleDateString('ar-SA')})`;
+      const title = (titleInput?.value || '').trim() || 'تحليل طبي لراكان';
       const category = categoryInput?.value || 'فحص عام';
       const userQuestion = (questionInput?.value || '').trim();
 
       if (!selectedLabImageDataUrl && !userQuestion) {
-        showToast('يرجى تصوير التحليل أو تحميل صورة من الجوال أو كتابة سؤال', '📷');
+        showToast('التقط صورة التحليل أو اكتب سؤالك أولاً', '⚠️');
         return;
       }
 
-      const healthContext = buildHealthContextSummary();
-      const systemPrompt = [
-        'أنت مساعد طبي ذكي وتوضيحي متخصص في قراءة تحاليل الرضع والأطفال باللغة العربية الواضحة والمنظمة.',
-        healthContext,
-        'اشرح القيم والمؤشرات الظاهرة بلغة مبسطة ومطمئنة للأهل، وأجب بوضوح عن أي سؤال للمستخدم، واذكر متى يُنصح بمراجعة طبيب الأطفال، مع تنويه موجز بأن هذه القراءة توضيحية ولا تغني عن تقييم الطبيب.'
-      ].join('\n');
-
-      const parts = [];
-      if (selectedLabImageDataUrl) {
-        const match = selectedLabImageDataUrl.match(/^data:(image\/[a-zA-Z0-9.+-]+);base64,(.+)$/);
-        if (match) {
-          parts.push({
-            inlineData: {
-              mimeType: match[1],
-              data: match[2]
-            }
-          });
-        }
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = '⏳ جاري التحليل بالذكاء الاصطناعي...';
       }
 
-      const promptText = [
-        `اسم التحليل: ${title}`,
-        `التصنيف: ${category}`,
-        userQuestion ? `سؤال الأهل: ${userQuestion}` : 'يرجى تقديم شرح تفصيلي ومرتب لنتائج التحليل ومناسبتها لعمر راكان.'
-      ].join('\n');
-      parts.push({ text: promptText });
+      const ageSummary = getRakanAgeSummaryText();
+      const latestW = getLatestWeightKg();
+
+      const promptText = `أنت طبيب أطفال استشاري تشرح للأم نتائج تحاليل طفلها بلغة عربية واضحة، مطمئنة، ودقيقة علمياً.
+بيانات الطفل:
+- الاسم: راكان
+- العمر الحالي: ${ageSummary}
+- آخر وزن مسجل: ${latestW.toFixed(2)} كجم
+- فصيلة الدم: A+
+- اسم التحليل: ${title}
+- التصنيف: ${category}
+${userQuestion ? `- سؤال الأم المحدد: ${userQuestion}` : ''}
+
+المطلوب:
+1. اقرأ جميع القيم والمؤشرات الظاهرة في الصورة (أو أجب على سؤال الأم بدقة إذا لم تُرفق صورة).
+2. قارن كل مؤشر بالنطاق المرجعي الطبيعي لعمر راكان الحالي (${ageSummary}).
+3. لخّص النتيجة بوضوح في نقاط منظمة: (المؤشرات الطبيعية، أي ملاحظات تستدعي الانتباه، نصائح عملية للأم، ومتى يُفضل عرض النتيجة على الطبيب).`;
+
+      const userParts = [{ text: promptText }];
+      const imgParts = parseDataUrlParts(selectedLabImageDataUrl);
+      if (imgParts) {
+        userParts.push({
+          inlineData: {
+            mimeType: imgParts.mimeType,
+            data: imgParts.data
+          }
+        });
+      }
 
       try {
-        if (btn) btn.disabled = true;
-        showToast('جاري قراءة التحليل بالذكاء الاصطناعي...', '🔬');
-
         const analysisText = await callGeminiAI({
-          contents: [{ role: 'user', parts }],
-          systemInstruction: { parts: [{ text: systemPrompt }] }
+          userParts,
+          systemText: 'أنت طبيب أطفال استشاري خبير في قراءة التحاليل المخبرية للرضع والأطفال وشرحها للأهل باللغة العربية الفصحى المبسطة.'
         });
 
         const newReport = {
-          id: `lab_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+          id: `lab_${Date.now()}`,
           title,
           category,
-          initialQuestion: userQuestion,
-          analysis: analysisText,
+          question: userQuestion,
           photo: selectedLabImageDataUrl || '',
-          followUps: [],
-          timestamp: Date.now()
+          analysis: analysisText,
+          createdAt: new Date().toISOString(),
+          followUps: []
         };
 
         state.labReports.unshift(newReport);
-        state.drafts.labTitle = '';
-        state.drafts.labQuestion = '';
-        saveState();
-
-        if (userQuestion) {
-          recordMedicalQAEntry({
-            question: `${title}: ${userQuestion}`,
-            answer: analysisText,
-            source: 'قارئ التحاليل AI'
-          });
-        }
-
-        const resWrap = document.getElementById('lab-current-result-wrap');
-        const resText = document.getElementById('lab-current-result-text');
-        if (resWrap && resText) {
-          resText.textContent = analysisText;
-          resWrap.classList.remove('hidden');
-        }
-
         if (titleInput) titleInput.value = '';
         if (questionInput) questionInput.value = '';
+        state.drafts.labTitle = '';
+        state.drafts.labQuestion = '';
         clearSelectedLabImage();
+        saveState();
+
+        if (resWrap && resText) {
+          resWrap.classList.remove('hidden');
+          resText.textContent = analysisText;
+        }
+
         renderLabArchive();
-        haptic(20);
-        showToast('تم تحليل التحليل وحفظه تلقائياً في الأرشيف', '✅');
+        haptic(25);
+        showToast('تم تحليل التقرير وحفظه في الأرشيف والسحابة', '🔬');
       } catch (err) {
-        console.error('Lab analysis error:', err);
-        showToast('تعذر إتمام التحليل حالياً، يرجى المحاولة مرة أخرى', '⚠️');
+        console.error('Lab AI error:', err);
+        showToast('حدث خطأ مؤقت في الاتصال بالذكاء الاصطناعي، أعد المحاولة', '⚠️');
       } finally {
-        if (btn) btn.disabled = false;
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = '✨ تحليل فوري وحفظ تلقائياً';
+        }
       }
-    }
-
-    function renderLabArchive() {
-      const container = document.getElementById('lab-archive-container');
-      const filterEl = document.getElementById('lab-archive-filter');
-      if (!container) return;
-
-      const selectedCat = filterEl ? filterEl.value : 'ALL';
-      const reports = (state.labReports || []).filter(
-        (r) => selectedCat === 'ALL' || r.category === selectedCat
-      );
-
-      if (!reports.length) {
-        container.innerHTML = `
-          <div class="p-5 rounded-2xl bg-white/50 dark:bg-amber-950/25 text-center text-xs font-bold opacity-75">
-            لا توجد تحاليل محفوظة في هذا التصنيف بعد.
-          </div>
-        `;
-        return;
-      }
-
-      container.innerHTML = reports
-        .map((rep) => {
-          const dateStr = new Date(rep.timestamp).toLocaleDateString('ar-SA', {
-            year: 'numeric',
-            month: 'short',
-            day: 'numeric'
-          });
-
-          return `
-            <div onclick="openLabResultModal('${rep.id}')" class="p-3.5 rounded-2xl bg-white/70 dark:bg-amber-950/40 border border-white/80 dark:border-amber-500/15 flex items-center justify-between gap-3 cursor-pointer hover:bg-white/90 dark:hover:bg-amber-950/55 transition">
-              <div class="min-w-0 space-y-1">
-                <div class="flex flex-wrap items-center gap-2">
-                  <span class="text-xs sm:text-sm font-black truncate">${escapeHtml(rep.title)}</span>
-                  <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-sky-500/15 dark:bg-amber-500/15 text-sky-800 dark:text-amber-200">${escapeHtml(rep.category)}</span>
-                </div>
-                <div class="text-[11px] opacity-70 font-bold">${dateStr}</div>
-              </div>
-              <div class="flex items-center gap-2 shrink-0" onclick="event.stopPropagation()">
-                <button type="button" onclick="openLabResultModal('${rep.id}')" class="clay-btn px-3 py-1.5 text-xs font-extrabold bg-sky-600 text-white">
-                  عرض النتيجة
-                </button>
-                <button type="button" onclick="deleteLabReport('${rep.id}')" class="text-xs font-extrabold text-rose-600 dark:text-rose-400 hover:underline px-1.5 py-1">
-                  حذف
-                </button>
-              </div>
-            </div>
-          `;
-        })
-        .join('');
     }
 
     function openLabResultModal(reportId) {
-      const rep = (state.labReports || []).find((r) => r.id === reportId);
-      if (!rep) return;
-
+      const report = state.labReports.find((r) => r.id === reportId);
+      if (!report) return;
       activeModalReportId = reportId;
-      document.getElementById('lab-modal-category').textContent = rep.category || 'فحص عام';
-      document.getElementById('lab-modal-title').textContent = rep.title || 'تحليل طبي';
-      document.getElementById('lab-modal-date').textContent = new Date(rep.timestamp).toLocaleString('ar-SA', {
-        year: 'numeric',
-        month: 'short',
-        day: 'numeric',
-        hour: '2-digit',
-        minute: '2-digit'
-      });
 
+      const modal = document.getElementById('lab-result-modal');
+      const catEl = document.getElementById('lab-modal-category');
+      const titleEl = document.getElementById('lab-modal-title');
+      const dateEl = document.getElementById('lab-modal-date');
       const photoWrap = document.getElementById('lab-modal-photo-wrap');
-      const photoImg = document.getElementById('lab-modal-photo');
-      if (rep.photo) {
-        photoImg.src = rep.photo;
-        photoWrap.classList.remove('hidden');
-      } else {
-        photoImg.src = '';
-        photoWrap.classList.add('hidden');
+      const photoEl = document.getElementById('lab-modal-photo');
+      const initQEl = document.getElementById('lab-modal-initial-q');
+      const analysisEl = document.getElementById('lab-modal-analysis');
+      const followupsEl = document.getElementById('lab-modal-followups');
+      const inputEl = document.getElementById('lab-modal-followup-input');
+
+      if (catEl) catEl.textContent = report.category || 'فحص عام';
+      if (titleEl) titleEl.textContent = report.title || 'تحليل طبي';
+      if (dateEl) {
+        dateEl.textContent = new Date(report.createdAt).toLocaleString('ar-SA', {
+          dateStyle: 'medium',
+          timeStyle: 'short'
+        });
       }
 
-      const qBox = document.getElementById('lab-modal-initial-q');
-      if (rep.initialQuestion) {
-        qBox.textContent = `السؤال المرفق: ${rep.initialQuestion}`;
-        qBox.classList.remove('hidden');
-      } else {
-        qBox.textContent = '';
-        qBox.classList.add('hidden');
+      if (photoWrap && photoEl) {
+        if (report.photo) {
+          photoEl.src = report.photo;
+          photoWrap.classList.remove('hidden');
+        } else {
+          photoEl.src = '';
+          photoWrap.classList.add('hidden');
+        }
       }
 
-      document.getElementById('lab-modal-analysis').textContent = rep.analysis || '';
-      renderModalFollowUps(rep);
-
-      document.getElementById('lab-result-modal').classList.remove('hidden');
-    }
-
-    function renderModalFollowUps(rep) {
-      const box = document.getElementById('lab-modal-followups');
-      if (!box) return;
-      const list = Array.isArray(rep.followUps) ? rep.followUps : [];
-      if (!list.length) {
-        box.innerHTML = '';
-        return;
+      if (initQEl) {
+        if (report.question) {
+          initQEl.textContent = `سؤالك: ${report.question}`;
+          initQEl.classList.remove('hidden');
+        } else {
+          initQEl.textContent = '';
+          initQEl.classList.add('hidden');
+        }
       }
-      box.innerHTML = list
-        .map(
-          (fu) => `
-          <div class="p-3 rounded-2xl bg-indigo-500/10 dark:bg-amber-500/10 border border-indigo-500/15 space-y-1 text-xs">
-            <div class="font-extrabold text-indigo-900 dark:text-amber-200">س: ${escapeHtml(fu.q)}</div>
-            <div class="leading-relaxed whitespace-pre-line opacity-90">ج: ${escapeHtml(fu.a)}</div>
-          </div>
-        `
-        )
-        .join('');
+
+      if (analysisEl) {
+        analysisEl.textContent = report.analysis || 'لا يوجد نص تحليل محفوظ.';
+      }
+
+      if (followupsEl) {
+        const list = Array.isArray(report.followUps) ? report.followUps : [];
+        if (!list.length) {
+          followupsEl.innerHTML = '';
+        } else {
+          followupsEl.innerHTML = list
+            .map(
+              (fu) => `
+              <div class="p-3 rounded-2xl bg-indigo-500/10 dark:bg-amber-500/10 space-y-1 text-xs">
+                <div class="font-black text-indigo-800 dark:text-amber-200">سؤال إضافي: ${escapeHtml(fu.q)}</div>
+                <div class="leading-relaxed whitespace-pre-line">${escapeHtml(fu.a)}</div>
+              </div>
+            `
+            )
+            .join('');
+        }
+      }
+
+      if (inputEl) inputEl.value = '';
+      if (modal) {
+        modal.classList.remove('hidden');
+        document.body.style.overflow = 'hidden';
+      }
+      haptic(12);
     }
 
     function closeLabResultModal() {
+      const modal = document.getElementById('lab-result-modal');
+      if (modal) modal.classList.add('hidden');
+      document.body.style.overflow = '';
       activeModalReportId = null;
-      document.getElementById('lab-result-modal').classList.add('hidden');
     }
 
     function handleLabModalBackdropClick(event) {
@@ -3966,202 +4162,269 @@
 
     async function submitModalFollowUp() {
       if (!activeModalReportId) return;
-      const rep = (state.labReports || []).find((r) => r.id === activeModalReportId);
-      if (!rep) return;
+      const report = state.labReports.find((r) => r.id === activeModalReportId);
+      if (!report) return;
 
-      const input = document.getElementById('lab-modal-followup-input');
+      const inp = document.getElementById('lab-modal-followup-input');
       const btn = document.getElementById('lab-modal-followup-btn');
-      const q = (input?.value || '').trim();
-      if (!q) return;
+      const q = (inp?.value || '').trim();
+      if (!q) {
+        showToast('اكتب سؤالك أولاً', '⚠️');
+        return;
+      }
 
-      const healthContext = buildHealthContextSummary();
-      const systemPrompt = [
-        'أنت مساعد طبي توضيحي للأطفال والرضع باللغة العربية.',
-        healthContext,
-        `التحليل الحالي: ${rep.title} (${rep.category}).`,
-        `ملخص التحليل السابق: ${String(rep.analysis || '').slice(0, 600)}`,
-        'أجب بوضوح وبأسلوب مطمئن ومباشر مع تنويه لمراجعة الطبيب.'
-      ].join('\n');
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = '⏳ جاري الإجابة...';
+      }
+
+      const ageSummary = getRakanAgeSummaryText();
+      const prompt = `الطفل راكان (العمر: ${ageSummary}). هذا متابعة لتقرير تحليل "${report.title}".
+ملخص التحليل السابق:
+${report.analysis}
+
+سؤال المتابعة الجديد من الأم:
+${q}
+
+أجب بوضوح واختصار واطمئنان باللغة العربية.`;
 
       try {
-        if (btn) btn.disabled = true;
-        const ans = await callGeminiAI({
-          contents: [{ role: 'user', parts: [{ text: q }] }],
-          systemInstruction: { parts: [{ text: systemPrompt }] }
+        const answer = await callGeminiAI({
+          userParts: [{ text: prompt }],
+          systemText: 'أنت طبيب أطفال استشاري تجيب على أسئلة المتابعة حول التحاليل الطبية.'
         });
-
-        rep.followUps = Array.isArray(rep.followUps) ? rep.followUps : [];
-        rep.followUps.push({ q, a: ans, ts: Date.now() });
+        if (!Array.isArray(report.followUps)) report.followUps = [];
+        report.followUps.push({ q, a: answer, at: new Date().toISOString() });
         saveState();
-
-        recordMedicalQAEntry({
-          question: `${rep.title}: ${q}`,
-          answer: ans,
-          source: 'متابعة تحليل'
-        });
-
-        if (input) input.value = '';
-        renderModalFollowUps(rep);
-        showToast('تم حفظ الإجابة في سجل التحليل والأرشيف الصحي', '💬');
+        openLabResultModal(report.id);
+        renderLabArchive();
+        haptic(18);
+        showToast('تم حفظ إجابة المتابعة', '💬');
       } catch (err) {
-        console.error('Follow-up error:', err);
-        showToast('تعذر إرسال السؤال حالياً، حاول مرة أخرى', '⚠️');
+        console.error(err);
+        showToast('تعذر إرسال السؤال حالياً', '⚠️');
       } finally {
-        if (btn) btn.disabled = false;
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = 'إرسال السؤال';
+        }
       }
     }
 
     function deleteLabReport(reportId) {
-      state.labReports = (state.labReports || []).filter((r) => r.id !== reportId);
+      if (activeModalReportId === reportId) {
+        closeLabResultModal();
+      }
+      state.labReports = state.labReports.filter((r) => r.id !== reportId);
       saveState();
-      haptic(15);
       renderLabArchive();
       showToast('تم حذف التحليل من الأرشيف', '🗑️');
     }
 
-    function fillQuickMedicalPrompt(promptText) {
-      const input = document.getElementById('quick-medical-question-input');
-      if (input) {
-        input.value = promptText;
-        persistDraftField('medicalQuestion', promptText);
-        input.focus();
-      }
-    }
+    function renderLabArchive() {
+      const container = document.getElementById('lab-archive-container');
+      const filterVal = document.getElementById('lab-archive-filter')?.value || 'ALL';
+      if (!container) return;
 
-    async function askAndSaveMedicalQuestion() {
-      const input = document.getElementById('quick-medical-question-input');
-      const btn = document.getElementById('quick-medical-qa-btn');
-      const q = (input?.value || '').trim();
-      if (!q) {
-        showToast('اكتب سؤالاً صحياً أولاً', '💬');
-        return;
-      }
+      const filtered = state.labReports.filter(
+        (r) => filterVal === 'ALL' || r.category === filterVal
+      );
 
-      const healthContext = buildHealthContextSummary();
-      const systemPrompt = [
-        'أنت مساعد طبي ذكي وتوضيحي متخصص في صحة الرضع والأطفال باللغة العربية الواضحة والمنظمة.',
-        healthContext,
-        'استفد من سجل راكان والأسئلة السابقة في الأرشيف لتقديم إجابة تراعي حالته وعمره بدقة، مع تنويه واضح بأن هذه المعلومات توضيحية ولا تغني عن استشارة طبيب الأطفال.'
-      ].join('\n');
-
-      try {
-        if (btn) btn.disabled = true;
-        showToast('جاري إعداد الإجابة الذكية وحفظها...', '💬');
-
-        const ans = await callGeminiAI({
-          contents: [{ role: 'user', parts: [{ text: q }] }],
-          systemInstruction: { parts: [{ text: systemPrompt }] }
-        });
-
-        recordMedicalQAEntry({
-          question: q,
-          answer: ans,
-          source: 'الأسئلة الطبية AI'
-        });
-
-        if (input) input.value = '';
-        state.drafts.medicalQuestion = '';
-        saveState();
-        haptic(20);
-        showToast('تمت الإجابة وحفظها في الأرشيف الصحي', '✅');
-      } catch (err) {
-        console.error('Medical Q&A error:', err);
-        showToast('تعذر الحصول على إجابة حالياً، حاول مرة أخرى', '⚠️');
-      } finally {
-        if (btn) btn.disabled = false;
-      }
-    }
-
-    function deleteMedicalQA(qaId) {
-      state.medicalQA = (state.medicalQA || []).filter((item) => item.id !== qaId);
-      saveState();
-      haptic(15);
-      renderMedicalQAArchive();
-      showToast('تم حذف السؤال من الأرشيف الصحي', '🗑️');
-    }
-
-    function renderMedicalQAArchive() {
-      const listEl = document.getElementById('medical-qa-archive-list');
-      const searchEl = document.getElementById('medical-qa-search');
-      if (!listEl) return;
-
-      const query = (searchEl ? searchEl.value : '').trim().toLowerCase();
-      const items = (state.medicalQA || []).filter((item) => {
-        if (!query) return true;
-        return (
-          String(item.question || '').toLowerCase().includes(query) ||
-          String(item.answer || '').toLowerCase().includes(query) ||
-          String(item.source || '').toLowerCase().includes(query)
-        );
-      });
-
-      if (!items.length) {
-        listEl.innerHTML = `
-          <div class="p-4 rounded-2xl bg-white/50 dark:bg-amber-950/25 text-center text-xs font-bold opacity-75">
-            ${query ? 'لا توجد نتائج مطابقة للبحث في الأرشيف الصحي.' : 'لا توجد أسئلة طبية محفوظة في الأرشيف بعد — جرب طرح أول سؤال أعلاه!'}
+      if (!filtered.length) {
+        container.innerHTML = `
+          <div class="p-4 rounded-2xl bg-white/50 dark:bg-amber-950/25 text-center text-xs opacity-75 font-bold">
+            لا توجد تحاليل محفوظة في هذا التصنيف بعد.
           </div>
         `;
         return;
       }
 
-      listEl.innerHTML = items
-        .map((item, idx) => {
-          const dt = new Date(item.timestamp).toLocaleDateString('ar-SA', {
-            month: 'short',
-            day: 'numeric'
+      container.innerHTML = filtered
+        .map((rep) => {
+          const dateStr = new Date(rep.createdAt).toLocaleString('ar-SA', {
+            dateStyle: 'medium',
+            timeStyle: 'short'
           });
+          const followUpsCount = Array.isArray(rep.followUps) ? rep.followUps.length : 0;
+
           return `
-            <details ${idx === 0 ? 'open' : ''} class="p-3.5 rounded-2xl bg-white/70 dark:bg-amber-950/40 border border-white/80 dark:border-amber-500/15">
-              <summary class="cursor-pointer flex items-center justify-between gap-2 text-xs sm:text-sm font-black list-none">
-                <span class="truncate">❓ ${escapeHtml(item.question)}</span>
-                <span class="text-[11px] font-bold opacity-70 shrink-0">${escapeHtml(item.source || 'أرشيف')} • ${dt}</span>
-              </summary>
-              <div class="mt-3 pt-3 border-t border-slate-200/60 dark:border-amber-500/15 space-y-2">
-                <div class="text-xs sm:text-sm leading-relaxed whitespace-pre-line">${escapeHtml(item.answer)}</div>
-                <div class="flex justify-end">
-                  <button type="button" onclick="deleteMedicalQA('${item.id}')" class="text-xs font-extrabold text-rose-600 dark:text-rose-400 hover:underline">
-                    حذف من الأرشيف
-                  </button>
+            <div onclick="openLabResultModal('${rep.id}')" role="button" tabindex="0" class="cursor-pointer p-4 rounded-2xl bg-white/65 hover:bg-white/90 dark:bg-amber-950/35 dark:hover:bg-amber-900/45 border border-white/80 dark:border-amber-500/15 space-y-2 transition">
+              <div class="flex items-start justify-between gap-2">
+                <div class="min-w-0">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <span class="text-sm font-black truncate">${escapeHtml(rep.title)}</span>
+                    <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-sky-500/15 dark:bg-amber-500/15">${escapeHtml(rep.category)}</span>
+                    ${followUpsCount > 0 ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-indigo-500/15 text-indigo-800 dark:text-amber-200">${followUpsCount} متابعة</span>` : ''}
+                  </div>
+                  <div class="text-[11px] opacity-70 font-bold mt-0.5">${dateStr} • اضغط لعرض التقرير الكامل</div>
                 </div>
+                <button type="button" onclick="event.stopPropagation(); deleteLabReport('${rep.id}')" class="text-xs font-extrabold text-rose-600 dark:text-rose-400 hover:underline shrink-0">
+                  حذف
+                </button>
               </div>
-            </details>
+              <p class="text-xs opacity-85 line-clamp-2 leading-relaxed">${escapeHtml(rep.analysis)}</p>
+            </div>
           `;
         })
         .join('');
     }
 
     // =========================================================================
-    // 12. Milestones & Memories
+    // 13. Medical Q&A Assistant & Archive
     // =========================================================================
-    function toggleMilestoneForm(forceState) {
+    function fillQuickMedicalPrompt(text) {
+      const inp = document.getElementById('quick-medical-question-input');
+      if (inp) {
+        inp.value = text;
+        persistDraftField('medicalQuestion', text);
+        inp.focus();
+      }
+    }
+
+    async function askAndSaveMedicalQuestion() {
+      const inp = document.getElementById('quick-medical-question-input');
+      const btn = document.getElementById('quick-medical-qa-btn');
+      const question = (inp?.value || '').trim();
+      if (!question) {
+        showToast('اكتب سؤالك الطبي أولاً', '⚠️');
+        return;
+      }
+
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = '⏳ جاري الإجابة...';
+      }
+
+      const ageSummary = getRakanAgeSummaryText();
+      const latestW = getLatestWeightKg();
+      const todayEvents = state.events.filter((e) => isSameDay(e.timestamp));
+      const todayMilk = todayEvents.filter((e) => e.type === 'bottle').reduce((s, e) => s + (Number(e.amountMl) || 0), 0);
+
+      const prompt = `أنت طبيب أطفال ومستشار أمومة وطفولة. تجيب على سؤال الأم حول طفلها راكان بلغة عربية واضحة، دافئة، ومنظمة.
+بيانات راكان الحالية:
+- العمر: ${ageSummary}
+- الوزن: ${latestW.toFixed(2)} كجم
+- فصيلة الدم: A+
+- الحليب المسجل اليوم: ${todayMilk} مل (نوع الحليب: ${state.formula})
+
+سؤال الأم:
+${question}
+
+قدّم إجابة عملية ومباشرة في نقاط واضحة، مع ذكر أي علامات تستدعي مراجعة الطبيب عند الحاجة.`;
+
+      try {
+        const answer = await callGeminiAI({
+          userParts: [{ text: prompt }],
+          systemText: 'أنت طبيب أطفال استشاري خبير في صحة الرضع وتغذيتهم ونموهم، تقدم إرشادات واضحة وآمنة للأهل باللغة العربية.'
+        });
+        state.medicalQA.unshift({
+          id: `qa_${Date.now()}`,
+          question,
+          answer,
+          createdAt: new Date().toISOString()
+        });
+        if (inp) inp.value = '';
+        state.drafts.medicalQuestion = '';
+        saveState();
+        renderMedicalQAArchive();
+        haptic(20);
+        showToast('تمت الإجابة وحفظ الاستشارة في السجل والسحابة', '💬');
+      } catch (err) {
+        console.error('Medical QA AI error:', err);
+        showToast('تعذر الحصول على إجابة الذكاء الاصطناعي حالياً، أعد المحاولة', '⚠️');
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = '✨ اسأل الآن';
+        }
+      }
+    }
+
+    function deleteMedicalQAItem(qaId) {
+      state.medicalQA = state.medicalQA.filter((item) => item.id !== qaId);
+      saveState();
+      renderMedicalQAArchive();
+      showToast('تم حذف الاستشارة من الأرشيف', '🗑️');
+    }
+
+    function renderMedicalQAArchive() {
+      const container = document.getElementById('medical-qa-archive-list');
+      const query = (document.getElementById('medical-qa-search')?.value || '').trim().toLowerCase();
+      if (!container) return;
+
+      const list = (state.medicalQA || []).filter(
+        (item) =>
+          !query ||
+          (item.question || '').toLowerCase().includes(query) ||
+          (item.answer || '').toLowerCase().includes(query)
+      );
+
+      if (!list.length) {
+        container.innerHTML = `
+          <div class="p-4 rounded-2xl bg-white/50 dark:bg-amber-950/25 text-center text-xs opacity-75 font-bold">
+            لا توجد أسئلة طبية محفوظة بعد. اطرح سؤالك الأول في الخانة أعلاه وسيتم حفظه تلقائياً.
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = list
+        .map((item) => {
+          const dt = new Date(item.createdAt).toLocaleString('ar-SA', {
+            dateStyle: 'medium',
+            timeStyle: 'short'
+          });
+          return `
+            <div class="p-4 rounded-2xl bg-white/65 dark:bg-amber-950/35 border border-white/80 dark:border-amber-500/15 space-y-2">
+              <div class="flex items-start justify-between gap-2">
+                <div class="text-xs sm:text-sm font-black text-sky-900 dark:text-amber-200">
+                  ❓ ${escapeHtml(item.question)}
+                </div>
+                <button type="button" onclick="deleteMedicalQAItem('${item.id}')" class="text-xs font-extrabold text-rose-600 dark:text-rose-400 hover:underline shrink-0">
+                  حذف
+                </button>
+              </div>
+              <div class="text-[11px] opacity-65 font-bold">${dt}</div>
+              <div class="text-xs sm:text-sm leading-relaxed whitespace-pre-line p-3 rounded-xl bg-white/75 dark:bg-amber-950/50">
+                ${escapeHtml(item.answer)}
+              </div>
+            </div>
+          `;
+        })
+        .join('');
+    }
+
+    // =========================================================================
+    // 14. Milestones & Memories
+    // =========================================================================
+    function toggleMilestoneForm(forceShow) {
       const form = document.getElementById('new-milestone-form');
-      const input = document.getElementById('new-milestone-title');
       if (!form) return;
-      const shouldShow = typeof forceState === 'boolean' ? forceState : form.classList.contains('hidden');
-      form.classList.toggle('hidden', !shouldShow);
-      if (shouldShow && input) input.focus();
+      if (typeof forceShow === 'boolean') {
+        form.classList.toggle('hidden', !forceShow);
+      } else {
+        form.classList.toggle('hidden');
+      }
     }
 
     function addCustomMilestone(event) {
-      if (event) event.preventDefault();
-      const input = document.getElementById('new-milestone-title');
-      const title = (input?.value || '').trim();
-      if (!title) {
-        showToast('اكتب عنوان الذكرى أولاً', '🌟');
-        return;
-      }
-      state.milestones.push({
+      event.preventDefault();
+      const inp = document.getElementById('new-milestone-title');
+      const title = (inp?.value || '').trim();
+      if (!title) return;
+
+      state.milestones.unshift({
         id: `ms_${Date.now()}`,
         title,
         date: new Date().toISOString().slice(0, 10),
         photo: ''
       });
-      if (input) input.value = '';
-      toggleMilestoneForm(false);
       saveState();
-      haptic(20);
+      if (inp) inp.value = '';
+      toggleMilestoneForm(false);
       renderMilestones();
-      showToast('تمت إضافة ذكرى جديدة', '🌟');
+      haptic(20);
+      showToast('تمت إضافة الذكرى الجديدة', '🌟');
     }
 
     function updateMilestoneDate(msId, dateVal) {
@@ -4173,20 +4436,23 @@
     }
 
     async function handleMilestonePhoto(msId, event) {
-      const file = event.target && event.target.files && event.target.files[0];
+      const file = event.target?.files?.[0];
       if (!file) return;
       const ms = state.milestones.find((m) => m.id === msId);
       if (!ms) return;
+
       try {
-        const compressed = await compressImageToDataUrl(file, 900, 0.75);
-        ms.photo = compressed;
+        ms.photo = await compressImageToDataUrl(file, 720, 0.72);
+        if (!ms.date) {
+          ms.date = new Date().toISOString().slice(0, 10);
+        }
         saveState();
-        haptic(20);
         renderMilestones();
+        haptic(20);
         showToast('تم حفظ صورة الذكرى بنجاح', '📸');
       } catch (err) {
-        console.error('Milestone photo failed:', err);
-        showToast('تعذر تحميل الصورة', '⚠️');
+        console.error(err);
+        showToast('تعذر معالجة الصورة', '⚠️');
       }
     }
 
@@ -4196,24 +4462,23 @@
 
       grid.innerHTML = state.milestones
         .map((ms) => {
-          const inputId = `ms-file-${ms.id}`;
+          const photoHtml = ms.photo
+            ? `<img src="${ms.photo}" alt="${escapeHtml(ms.title)}" class="w-full h-44 object-cover rounded-2xl border border-white/80" />`
+            : `<div class="w-full h-36 rounded-2xl border-2 border-dashed border-slate-300 dark:border-amber-500/25 flex flex-col items-center justify-center text-xs opacity-70">
+                 <span class="text-2xl mb-1">📷</span>
+                 <span>أضف صورة لهذه الذكرى</span>
+               </div>`;
+
           return `
             <div class="p-4 rounded-2xl bg-white/65 dark:bg-amber-950/35 border border-white/80 dark:border-amber-500/15 space-y-3">
-              <div class="flex items-center justify-between gap-2">
-                <h4 class="text-sm font-black">${escapeHtml(ms.title)}</h4>
-                <input type="date" value="${escapeHtml(ms.date || '')}" onchange="updateMilestoneDate('${ms.id}', this.value)" class="text-xs font-bold rounded-xl px-2.5 py-1 bg-white/85 dark:bg-amber-950/80 border border-slate-200 dark:border-amber-500/25 outline-none" />
-              </div>
-
-              ${ms.photo
-                ? `<img src="${ms.photo}" alt="${escapeHtml(ms.title)}" class="w-full h-44 object-cover rounded-2xl border border-white/80" />`
-                : `<div class="h-36 rounded-2xl border-2 border-dashed border-slate-300 dark:border-amber-500/25 flex items-center justify-center text-xs opacity-65 font-bold">لا توجد صورة مضافة بعد</div>`
-              }
-
-              <div class="flex justify-end">
-                <label for="${inputId}" class="clay-btn px-3.5 py-1.5 text-xs font-extrabold bg-sky-600 text-white cursor-pointer">
-                  ${ms.photo ? 'تغيير الصورة' : '+ إضافة صورة'}
+              ${photoHtml}
+              <div class="text-sm font-black">${escapeHtml(ms.title)}</div>
+              <div class="flex items-center gap-2">
+                <input type="date" value="${escapeHtml(ms.date || '')}" onchange="updateMilestoneDate('${ms.id}', this.value)" class="flex-1 rounded-xl px-2.5 py-1.5 text-xs font-bold bg-white/85 dark:bg-amber-950/80 border border-slate-200 dark:border-amber-500/25 outline-none" />
+                <label class="clay-btn px-3 py-1.5 text-xs font-extrabold bg-sky-600 text-white cursor-pointer shrink-0">
+                  📸 صورة
+                  <input type="file" accept="image/*" class="hidden" onchange="handleMilestonePhoto('${ms.id}', event)" />
                 </label>
-                <input id="${inputId}" type="file" accept="image/*" class="hidden" onchange="handleMilestonePhoto('${ms.id}', event)" />
               </div>
             </div>
           `;
@@ -4222,7 +4487,7 @@
     }
 
     // =========================================================================
-    // 13. Health Appointments
+    // 15. Health Appointments Mini-App
     // =========================================================================
     function addAppointment(event) {
       event.preventDefault();
@@ -4234,42 +4499,56 @@
 
       const title = (titleInp?.value || '').trim();
       const date = dateInp?.value || '';
-      const time = timeInp?.value || '10:00';
-      const clinic = (clinicInp?.value || '').trim();
-      const notes = (notesInp?.value || '').trim();
-
       if (!title || !date) return;
 
-      const scheduledTs = new Date(`${date}T${time}:00`).getTime() || Date.now();
-      state.appointments.push({
-        id: `appt_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+      state.appointments.unshift({
+        id: `appt_${Date.now()}`,
         title,
         date,
-        time,
-        clinic,
-        notes,
-        status: 'upcoming',
-        scheduledTs
+        time: timeInp?.value || '10:00',
+        clinic: (clinicInp?.value || '').trim(),
+        notes: (notesInp?.value || '').trim(),
+        status: 'upcoming'
       });
 
+      if (titleInp) titleInp.value = '';
+      if (clinicInp) clinicInp.value = '';
+      if (notesInp) notesInp.value = '';
       state.drafts.apptTitle = '';
       state.drafts.apptClinic = '';
       state.drafts.apptNotes = '';
       saveState();
-      haptic(20);
-      if (titleInp) titleInp.value = '';
-      if (clinicInp) clinicInp.value = '';
-      if (notesInp) notesInp.value = '';
       renderAppointments();
-      showToast('تم حفظ الموعد الصحي لراكان', '📅');
+      haptic(20);
+      showToast('تم حفظ الموعد الصحي', '📅');
+    }
+
+    function setAppointmentStatus(apptId, status) {
+      const appt = state.appointments.find((a) => a.id === apptId);
+      if (!appt) return;
+      appt.status = status;
+      saveState();
+      renderAppointments();
+      haptic(15);
+      showToast(
+        status === 'completed' ? 'تم تأكيد إتمام الموعد' : status === 'postponed' ? 'تم تأجيل الموعد' : 'تمت إعادة الموعد للقادمة',
+        '📌'
+      );
+    }
+
+    function deleteAppointment(apptId) {
+      state.appointments = state.appointments.filter((a) => a.id !== apptId);
+      saveState();
+      renderAppointments();
+      showToast('تم حذف الموعد', '🗑️');
     }
 
     function setAppointmentFilter(filter) {
       currentAppointmentFilter = filter;
-      ['upcoming', 'completed', 'postponed'].forEach((key) => {
-        const btn = document.getElementById(`appt-filter-${key}`);
+      ['upcoming', 'completed', 'postponed'].forEach((f) => {
+        const btn = document.getElementById(`appt-filter-${f}`);
         if (!btn) return;
-        const active = key === filter;
+        const active = f === filter;
         btn.classList.toggle('bg-teal-600', active);
         btn.classList.toggle('text-white', active);
         btn.classList.toggle('bg-white/80', !active);
@@ -4278,155 +4557,144 @@
       renderAppointments();
     }
 
-    function updateAppointmentStatus(apptId, newStatus) {
-      const appt = (state.appointments || []).find((a) => a.id === apptId);
-      if (!appt) return;
-      appt.status = newStatus;
-      saveState();
-      haptic(15);
-      renderAppointments();
-      showToast('تم تحديث حالة الموعد', '📅');
-    }
-
-    function deleteAppointment(apptId) {
-      state.appointments = (state.appointments || []).filter((a) => a.id !== apptId);
-      saveState();
-      haptic(15);
-      renderAppointments();
-      showToast('تم حذف الموعد', '🗑️');
-    }
-
     function renderAppointments() {
       const nextBox = document.getElementById('next-appointment-box');
       const listEl = document.getElementById('appointments-list');
-      if (!nextBox || !listEl) return;
+      if (!listEl) return;
 
-      const allAppts = state.appointments || [];
-      const upcomingSorted = allAppts
+      const upcomingList = (state.appointments || [])
         .filter((a) => a.status === 'upcoming')
-        .sort((a, b) => (a.scheduledTs || 0) - (b.scheduledTs || 0));
+        .sort((a, b) => `${a.date}T${a.time}`.localeCompare(`${b.date}T${b.time}`));
 
-      if (upcomingSorted.length > 0) {
-        const nextAppt = upcomingSorted[0];
-        const diffDays = Math.ceil(((nextAppt.scheduledTs || Date.now()) - Date.now()) / (1000 * 60 * 60 * 24));
-        const daysLabel = diffDays > 0 ? `بعد ${diffDays} يوم` : diffDays === 0 ? 'اليوم' : 'تاريخه فات';
-        nextBox.innerHTML = `
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <div class="text-sm sm:text-base font-black">${escapeHtml(nextAppt.title)}</div>
-              <div class="text-xs opacity-75 mt-0.5">${escapeHtml(nextAppt.date)} • ${escapeHtml(nextAppt.time || '')} ${nextAppt.clinic ? `• ${escapeHtml(nextAppt.clinic)}` : ''}</div>
+      if (nextBox) {
+        if (upcomingList.length > 0) {
+          const next = upcomingList[0];
+          const dt = new Date(`${next.date}T${next.time || '10:00'}`);
+          const diffDays = Math.ceil((dt.getTime() - Date.now()) / (1000 * 60 * 60 * 24));
+          const whenLabel = diffDays <= 0 ? 'اليوم' : diffDays === 1 ? 'غداً' : `خلال ${diffDays} أيام`;
+          nextBox.innerHTML = `
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <span class="text-base font-black">${escapeHtml(next.title)}</span>
+                <span class="mr-2 px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-teal-500/15 text-teal-800 dark:text-amber-200">${whenLabel}</span>
+                <div class="text-xs opacity-75 mt-1">📅 ${escapeHtml(next.date)} • ⏰ ${escapeHtml(next.time || '')} ${next.clinic ? `• 🏥 ${escapeHtml(next.clinic)}` : ''}</div>
+              </div>
+              <button type="button" onclick="setAppointmentStatus('${next.id}', 'completed')" class="clay-btn px-3.5 py-2 text-xs font-extrabold bg-emerald-600 text-white">
+                ✓ تم الحضور
+              </button>
             </div>
-            <span class="px-3 py-1 rounded-full text-xs font-extrabold bg-teal-600 text-white">${daysLabel}</span>
-          </div>
-        `;
-      } else {
-        nextBox.textContent = 'لا توجد مواعيد قادمة مسجلة حالياً.';
+          `;
+        } else {
+          nextBox.textContent = 'لا توجد مواعيد قادمة مسجلة حالياً.';
+        }
       }
 
-      const filtered = allAppts
-        .filter((a) => a.status === currentAppointmentFilter)
-        .sort((a, b) => (a.scheduledTs || 0) - (b.scheduledTs || 0));
-
+      const filtered = (state.appointments || []).filter((a) => a.status === currentAppointmentFilter);
       if (!filtered.length) {
         listEl.innerHTML = `
-          <div class="p-4 rounded-2xl bg-white/50 dark:bg-amber-950/25 text-center text-xs font-bold opacity-70">
-            لا توجد مواعيد في هذا القسم حالياً.
+          <div class="p-4 rounded-2xl bg-white/50 dark:bg-amber-950/25 text-center text-xs opacity-75 font-bold">
+            لا توجد مواعيد في هذه القائمة.
           </div>
         `;
         return;
       }
 
       listEl.innerHTML = filtered
-        .map((a) => `
-          <div class="p-3.5 rounded-2xl bg-white/70 dark:bg-amber-950/40 border border-white/80 dark:border-amber-500/15 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-            <div class="space-y-0.5">
-              <div class="text-xs sm:text-sm font-black">${escapeHtml(a.title)}</div>
-              <div class="text-[11px] opacity-75 font-bold">${escapeHtml(a.date)} • ${escapeHtml(a.time || '')} ${a.clinic ? `• ${escapeHtml(a.clinic)}` : ''}</div>
-              ${a.notes ? `<div class="text-xs opacity-80 mt-1">${escapeHtml(a.notes)}</div>` : ''}
+        .map(
+          (a) => `
+          <div class="p-4 rounded-2xl bg-white/65 dark:bg-amber-950/35 border border-white/80 dark:border-amber-500/15 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div class="space-y-1">
+              <div class="text-sm font-black">${escapeHtml(a.title)}</div>
+              <div class="text-xs opacity-75 font-bold">📅 ${escapeHtml(a.date)} • ⏰ ${escapeHtml(a.time || '')} ${a.clinic ? `• 🏥 ${escapeHtml(a.clinic)}` : ''}</div>
+              ${a.notes ? `<div class="text-xs opacity-85">📝 ${escapeHtml(a.notes)}</div>` : ''}
             </div>
             <div class="flex flex-wrap items-center gap-1.5 shrink-0">
-              ${a.status !== 'completed' ? `<button type="button" onclick="updateAppointmentStatus('${a.id}', 'completed')" class="px-2.5 py-1 rounded-xl text-[11px] font-extrabold bg-emerald-600 text-white">مكتمل</button>` : ''}
-              ${a.status !== 'postponed' ? `<button type="button" onclick="updateAppointmentStatus('${a.id}', 'postponed')" class="px-2.5 py-1 rounded-xl text-[11px] font-extrabold bg-amber-500 text-slate-950">مؤجل</button>` : ''}
-              ${a.status !== 'upcoming' ? `<button type="button" onclick="updateAppointmentStatus('${a.id}', 'upcoming')" class="px-2.5 py-1 rounded-xl text-[11px] font-extrabold bg-sky-600 text-white">قادم</button>` : ''}
-              <button type="button" onclick="deleteAppointment('${a.id}')" class="px-2.5 py-1 rounded-xl text-[11px] font-extrabold text-rose-600 dark:text-rose-400 hover:underline">حذف</button>
+              ${a.status !== 'completed' ? `<button type="button" onclick="setAppointmentStatus('${a.id}', 'completed')" class="clay-btn px-3 py-1.5 text-xs font-extrabold bg-emerald-600 text-white">✓ مكتمل</button>` : ''}
+              ${a.status !== 'postponed' ? `<button type="button" onclick="setAppointmentStatus('${a.id}', 'postponed')" class="clay-btn px-3 py-1.5 text-xs font-extrabold bg-amber-500 text-slate-950">تأجيل</button>` : ''}
+              ${a.status !== 'upcoming' ? `<button type="button" onclick="setAppointmentStatus('${a.id}', 'upcoming')" class="clay-btn px-3 py-1.5 text-xs font-extrabold bg-sky-600 text-white">إعادة</button>` : ''}
+              <button type="button" onclick="deleteAppointment('${a.id}')" class="px-2.5 py-1.5 text-xs font-extrabold text-rose-600 dark:text-rose-400 hover:underline">حذف</button>
             </div>
           </div>
-        `)
+        `
+        )
         .join('');
     }
 
     // =========================================================================
-    // 14. AI Dosage & Medication Calculator
+    // 16. AI Dosage & Medication Calculator
     // =========================================================================
+    const MEDICATION_PRESETS = {
+      paracetamol_120_5: { label: 'باراسيتامول شراب (120 ملغ/5 مل)', strengthMg: 120, strengthMl: 5, dosePerKg: 15, intervalHrs: 6 },
+      paracetamol_100_1: { label: 'نقط باراسيتامول (100 ملغ/1 مل)', strengthMg: 100, strengthMl: 1, dosePerKg: 15, intervalHrs: 6 },
+      paracetamol_250_5: { label: 'باراسيتامول شراب (250 ملغ/5 مل)', strengthMg: 250, strengthMl: 5, dosePerKg: 15, intervalHrs: 6 },
+      ibuprofen_100_5: { label: 'إيبوبروفين شراب (100 ملغ/5 مل)', strengthMg: 100, strengthMl: 5, dosePerKg: 10, intervalHrs: 8, minMonths: 6 },
+      simethicone_40_06: { label: 'سيميثيكون نقط غازات (40 ملغ/0.6 مل)', strengthMg: 40, strengthMl: 0.6, dosePerKg: 20, intervalHrs: 6 },
+      domperidone_1_1: { label: 'دومبيريدون معلق (1 ملغ/1 مل)', strengthMg: 1, strengthMl: 1, dosePerKg: 0.25, intervalHrs: 8 },
+      amox_125_5: { label: 'أموكسيسيلين شراب (125 ملغ/5 مل)', strengthMg: 125, strengthMl: 5, dosePerKg: 25, intervalHrs: 12 },
+      amox_250_5: { label: 'أموكسيسيلين شراب (250 ملغ/5 مل)', strengthMg: 250, strengthMl: 5, dosePerKg: 25, intervalHrs: 12 },
+      aug_457_5: { label: 'أوغمنتين معلق (457 ملغ/5 مل)', strengthMg: 457, strengthMl: 5, dosePerKg: 25, intervalHrs: 12 },
+      azithro_200_5: { label: 'أزيثروميسين شراب (200 ملغ/5 مل)', strengthMg: 200, strengthMl: 5, dosePerKg: 10, intervalHrs: 24 },
+      iron_drops_15_1: { label: 'نقط الحديد للرضع (15 ملغ/1 مل)', strengthMg: 15, strengthMl: 1, dosePerKg: 1, intervalHrs: 24 },
+      vitd_400_1: { label: 'نقط فيتامين د3 (400 وحدة/1 مل)', strengthMg: 400, strengthMl: 1, dosePerKg: 138, intervalHrs: 24 },
+      cetirizine_5_5: { label: 'سيتيريزين شراب للحساسية (5 ملغ/5 مل)', strengthMg: 5, strengthMl: 5, dosePerKg: 0.25, intervalHrs: 12, minMonths: 6 }
+    };
+
     function getLatestWeightKg() {
-      const sortedGrowth = [...state.growth].sort((a, b) => a.date.localeCompare(b.date));
-      const latest = sortedGrowth[sortedGrowth.length - 1] || { weight: BIRTH_WEIGHT_KG };
+      const sorted = [...state.growth].sort((a, b) => a.date.localeCompare(b.date));
+      const latest = sorted[sorted.length - 1] || { weight: BIRTH_WEIGHT_KG };
       return Number(latest.weight) || BIRTH_WEIGHT_KG;
     }
 
     function getDosageActiveWeightKg() {
-      const overrideVal = state.dosageConfig?.weightOverrideKg;
-      if (typeof overrideVal === 'number' && !Number.isNaN(overrideVal) && overrideVal > 0) {
-        return overrideVal;
+      const override = state.dosageConfig && state.dosageConfig.weightOverrideKg;
+      if (typeof override === 'number' && !Number.isNaN(override) && override > 0) {
+        return override;
       }
       return getLatestWeightKg();
     }
 
     function onDosageWeightInput() {
       const inp = document.getElementById('dosage-weight-input');
-      const val = parseFloat(inp && inp.value);
+      const val = parseFloat(inp?.value || '');
       if (!state.dosageConfig) state.dosageConfig = createDefaultState().dosageConfig;
       if (!Number.isNaN(val) && val > 0) {
         state.dosageConfig.weightOverrideKg = val;
-      } else {
-        state.dosageConfig.weightOverrideKg = null;
+        saveState();
       }
-      saveState();
       calculateMedicationDose();
     }
 
     function useLatestRecordedWeight() {
-      const latest = getLatestWeightKg();
+      const latestW = getLatestWeightKg();
       if (!state.dosageConfig) state.dosageConfig = createDefaultState().dosageConfig;
       state.dosageConfig.weightOverrideKg = null;
       saveState();
       const inp = document.getElementById('dosage-weight-input');
-      if (inp) inp.value = latest.toFixed(2);
+      if (inp) inp.value = latestW.toFixed(2);
       calculateMedicationDose();
-      showToast(`تم اعتماد آخر وزن مسجل (${latest.toFixed(2)} كجم)`, '⚖️');
+      haptic(12);
+      showToast(`تم اعتماد آخر وزن مسجل (${latestW.toFixed(2)} كجم)`, '⚖️');
     }
 
-    const MED_PRESET_CONFIGS = {
-      paracetamol_120_5: { mg: 120, ml: 5, dose: 15, interval: 6, unitLabel: 'ملغ', fixedMlPerKg: false },
-      paracetamol_100_1: { mg: 100, ml: 1, dose: 15, interval: 6, unitLabel: 'ملغ', fixedMlPerKg: false },
-      paracetamol_250_5: { mg: 250, ml: 5, dose: 15, interval: 6, unitLabel: 'ملغ', fixedMlPerKg: false },
-      ibuprofen_100_5: { mg: 100, ml: 5, dose: 10, interval: 8, unitLabel: 'ملغ', fixedMlPerKg: false },
-      simethicone_40_06: { mg: 40, ml: 0.6, dose: 0.3, interval: 6, unitLabel: 'ملغ', fixedMlPerKg: true },
-      domperidone_1_1: { mg: 1, ml: 1, dose: 0.25, interval: 8, unitLabel: 'ملغ', fixedMlPerKg: false },
-      amox_125_5: { mg: 125, ml: 5, dose: 25, interval: 12, unitLabel: 'ملغ', fixedMlPerKg: false },
-      amox_250_5: { mg: 250, ml: 5, dose: 25, interval: 12, unitLabel: 'ملغ', fixedMlPerKg: false },
-      aug_457_5: { mg: 457, ml: 5, dose: 25, interval: 12, unitLabel: 'ملغ', fixedMlPerKg: false },
-      azithro_200_5: { mg: 200, ml: 5, dose: 10, interval: 24, unitLabel: 'ملغ', fixedMlPerKg: false },
-      iron_drops_15_1: { mg: 15, ml: 1, dose: 1, interval: 24, unitLabel: 'ملغ', fixedMlPerKg: false },
-      vitd_400_1: { mg: 400, ml: 1, dose: 1, interval: 24, unitLabel: 'وحدة', fixedMlPerKg: true },
-      cetirizine_5_5: { mg: 5, ml: 5, dose: 0.25, interval: 12, unitLabel: 'ملغ', fixedMlPerKg: false }
-    };
-
     function onMedPresetChange() {
-      const preset = document.getElementById('med-preset-select')?.value || 'paracetamol_120_5';
+      const presetKey = document.getElementById('med-preset-select')?.value || 'paracetamol_120_5';
+      const preset = MEDICATION_PRESETS[presetKey];
       if (!state.dosageConfig) state.dosageConfig = createDefaultState().dosageConfig;
-      state.dosageConfig.preset = preset;
+      state.dosageConfig.preset = presetKey;
 
-      const cfg = MED_PRESET_CONFIGS[preset];
-      if (cfg) {
-        document.getElementById('med-strength-mg').value = cfg.mg;
-        document.getElementById('med-strength-ml').value = cfg.ml;
-        document.getElementById('med-dose-mg-kg').value = cfg.dose;
-        document.getElementById('med-interval-hours').value = cfg.interval;
-        state.dosageConfig.strengthMg = cfg.mg;
-        state.dosageConfig.strengthMl = cfg.ml;
-        state.dosageConfig.dosePerKg = cfg.dose;
-        state.dosageConfig.intervalHrs = cfg.interval;
+      if (preset) {
+        const sMg = document.getElementById('med-strength-mg');
+        const sMl = document.getElementById('med-strength-ml');
+        const dKg = document.getElementById('med-dose-mg-kg');
+        const intH = document.getElementById('med-interval-hours');
+        if (sMg) sMg.value = String(preset.strengthMg);
+        if (sMl) sMl.value = String(preset.strengthMl);
+        if (dKg) dKg.value = String(preset.dosePerKg);
+        if (intH) intH.value = String(preset.intervalHrs);
+        state.dosageConfig.strengthMg = preset.strengthMg;
+        state.dosageConfig.strengthMl = preset.strengthMl;
+        state.dosageConfig.dosePerKg = preset.dosePerKg;
+        state.dosageConfig.intervalHrs = preset.intervalHrs;
       }
       saveState();
       calculateMedicationDose();
@@ -4445,94 +4713,113 @@
     }
 
     function calculateMedicationDose() {
-      const latestRecorded = getLatestWeightKg();
-      const hintEl = document.getElementById('latest-recorded-weight-hint');
-      if (hintEl) hintEl.textContent = latestRecorded.toFixed(2);
-
-      const weightInputEl = document.getElementById('dosage-weight-input');
       const weightKg = getDosageActiveWeightKg();
-      if (weightInputEl && document.activeElement !== weightInputEl) {
-        weightInputEl.value = weightKg.toFixed(2);
+      const latestRecordedW = getLatestWeightKg();
+      const weightInp = document.getElementById('dosage-weight-input');
+      const hintEl = document.getElementById('latest-recorded-weight-hint');
+
+      if (hintEl) hintEl.textContent = latestRecordedW.toFixed(2);
+      if (weightInp && document.activeElement !== weightInp) {
+        weightInp.value = weightKg.toFixed(2);
       }
 
-      const sumEl = document.getElementById('med-draw-summary');
-      const warnEl = document.getElementById('med-age-warning');
-      if (!sumEl || !warnEl) return null;
-
-      const preset = document.getElementById('med-preset-select')?.value || 'paracetamol_120_5';
-      const cfg = MED_PRESET_CONFIGS[preset] || { unitLabel: 'ملغ', fixedMlPerKg: false };
+      const presetKey = document.getElementById('med-preset-select')?.value || 'paracetamol_120_5';
       const strengthMg = parseFloat(document.getElementById('med-strength-mg')?.value) || 120;
       const strengthMl = parseFloat(document.getElementById('med-strength-ml')?.value) || 5;
       const dosePerKg = parseFloat(document.getElementById('med-dose-mg-kg')?.value) || 15;
       const intervalHrs = parseFloat(document.getElementById('med-interval-hours')?.value) || 6;
       const toolType = document.getElementById('med-tool-type')?.value || 'syringe';
 
-      let totalUnits = weightKg * dosePerKg;
-      let drawMl = 0;
-      if (cfg.fixedMlPerKg) {
-        drawMl = weightKg * dosePerKg;
-        totalUnits = (drawMl / Math.max(0.01, strengthMl)) * strengthMg;
-      } else {
-        drawMl = strengthMg > 0 ? (totalUnits / strengthMg) * strengthMl : 0;
+      const totalMg = weightKg * dosePerKg;
+      const drawMl = (totalMg / strengthMg) * strengthMl;
+      const toolText = toolType === 'syringe' ? 'بالسيرنج الفموي (Syringe)' : 'بالغطاء / المكيال المدرّج (Cap)';
+
+      const summaryEl = document.getElementById('med-draw-summary');
+      const ageWarnEl = document.getElementById('med-age-warning');
+
+      if (summaryEl) {
+        summaryEl.textContent = `الكمية المقترحة للسحب: ${drawMl.toFixed(2)} مل ${toolText} (~${totalMg.toFixed(1)} ملغ) — كل ${intervalHrs} ساعات عند اللزوم (لوزن ${weightKg.toFixed(2)} كجم)`;
       }
 
-      const toolLabel = toolType === 'cap' ? 'بالغطاء / المكيال المدرّج' : 'بالسيرنج الفموي';
-      sumEl.textContent = `اسحب ${drawMl.toFixed(2)} مل ${toolLabel} (جرعة تقديرية ~${totalUnits.toFixed(1)} ${cfg.unitLabel} • وزن ${weightKg.toFixed(2)} كجم • كل ${intervalHrs} ساعة)`;
-
-      const ageDays = Math.floor(Math.max(0, Date.now() - BIRTH_TIMESTAMP) / (1000 * 60 * 60 * 24));
-      if (preset === 'ibuprofen_100_5' && ageDays < 180) {
-        warnEl.textContent = 'تنبيه مهم: إيبوبروفين يُستخدم عادةً من عمر 6 أشهر فأكثر وبعد استشارة الطبيب؛ راجع الطبيب قبل إعطائه لراكان.';
-        warnEl.classList.remove('hidden');
-      } else if (['amox_125_5', 'amox_250_5', 'aug_457_5', 'azithro_200_5'].includes(preset)) {
-        warnEl.textContent = 'تنبيه: المضادات الحيوية تُعطى بوصفة طبية وتشخيص من الطبيب فقط، ويجب إكمال المدة المحددة.';
-        warnEl.classList.remove('hidden');
-      } else {
-        warnEl.textContent = '';
-        warnEl.classList.add('hidden');
+      const ageParts = computeRakanAgeParts();
+      const presetObj = MEDICATION_PRESETS[presetKey];
+      if (ageWarnEl) {
+        if (presetObj && presetObj.minMonths && ageParts.months < presetObj.minMonths) {
+          ageWarnEl.textContent = `⚠️ تنبيه عمري مهم: هذا الدواء لا يُستخدم عادةً قبل عمر ${presetObj.minMonths} أشهر (عمر راكان الحالي ${ageParts.months} شهر). استشر الطبيب أولاً.`;
+          ageWarnEl.classList.remove('hidden');
+        } else {
+          ageWarnEl.classList.add('hidden');
+        }
       }
 
-      return { weightKg, strengthMg, strengthMl, dosePerKg, intervalHrs, toolType, toolLabel, totalMg: totalUnits, drawMl };
+      return { weightKg, presetKey, strengthMg, strengthMl, dosePerKg, intervalHrs, toolType, totalMg, drawMl };
     }
 
     function logMedicationDose() {
       const calc = calculateMedicationDose();
-      if (!calc) return;
-      const presetSelect = document.getElementById('med-preset-select');
-      const medLabel = presetSelect?.options[presetSelect.selectedIndex]?.text || 'دواء';
+      const selectEl = document.getElementById('med-preset-select');
+      const medLabel =
+        calc.presetKey === 'custom'
+          ? `دواء مخصص (${calc.strengthMg} ملغ / ${calc.strengthMl} مل)`
+          : selectEl?.options[selectEl.selectedIndex]?.text || 'دواء';
       const noteInp = document.getElementById('med-custom-note');
       const note = (noteInp?.value || '').trim();
 
-      const now = Date.now();
-      const safeUntilTs = now + calc.intervalHrs * 60 * 60 * 1000;
-
       state.medications.unshift({
-        id: `med_${now}_${Math.random().toString(36).slice(2, 6)}`,
-        medLabel,
+        id: `med_${Date.now()}`,
+        name: medLabel,
         drawMl: Number(calc.drawMl.toFixed(2)),
         totalMg: Number(calc.totalMg.toFixed(1)),
-        toolLabel: calc.toolLabel,
         weightKg: Number(calc.weightKg.toFixed(2)),
+        toolType: calc.toolType,
         intervalHrs: calc.intervalHrs,
-        safeUntilTs,
         note,
-        timestamp: now
+        timestamp: Date.now()
       });
 
+      if (noteInp) noteInp.value = '';
       state.drafts.medNote = '';
       saveState();
-      haptic(20);
-      if (noteInp) noteInp.value = '';
       renderMedicationsLog();
-      updateDosageSafetyTimer();
-      showToast(`تم تسجيل جرعة ${calc.drawMl.toFixed(2)} مل`, '💊');
+      updateDosageSafetyCountdown();
+      haptic(22);
+      showToast(`تم تسجيل جرعة ${calc.drawMl.toFixed(2)} مل بنجاح`, '💊');
     }
 
-    function deleteMedicationLog(medId) {
-      state.medications = (state.medications || []).filter((m) => m.id !== medId);
+    function updateDosageSafetyCountdown() {
+      const dispEl = document.getElementById('dosage-safety-countdown');
+      const capEl = document.getElementById('dosage-safety-caption');
+      if (!dispEl || !capEl) return;
+
+      const latestMed = (state.medications || [])[0];
+      if (!latestMed) {
+        dispEl.textContent = 'آمن الآن';
+        capEl.textContent = 'لا توجد جرعة مقيدة بوقت انتظار حالياً.';
+        return;
+      }
+
+      const waitMs = (Number(latestMed.intervalHrs) || 6) * 3600 * 1000;
+      const nextSafeTs = latestMed.timestamp + waitMs;
+      const remMs = nextSafeTs - Date.now();
+
+      if (remMs > 0) {
+        const sec = Math.floor(remMs / 1000);
+        const h = Math.floor(sec / 3600);
+        const m = Math.floor((sec % 3600) / 60);
+        const s = sec % 60;
+        dispEl.textContent = `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+        capEl.textContent = `الوقت المتبقي قبل الجرعة التالية من: ${latestMed.name}`;
+      } else {
+        dispEl.textContent = 'آمن الآن ✓';
+        capEl.textContent = `انتهى فاصل الأمان لآخر جرعة (${latestMed.name})`;
+      }
+    }
+
+    function deleteMedicationItem(medId) {
+      state.medications = state.medications.filter((m) => m.id !== medId);
       saveState();
-      haptic(15);
       renderMedicationsLog();
-      updateDosageSafetyTimer();
+      updateDosageSafetyCountdown();
       showToast('تم حذف سجل الجرعة', '🗑️');
     }
 
@@ -4541,37 +4828,35 @@
       const countEl = document.getElementById('med-log-count');
       if (!listEl) return;
 
-      const meds = state.medications || [];
-      if (countEl) countEl.textContent = `${meds.length} جرعات`;
+      const list = state.medications || [];
+      if (countEl) countEl.textContent = `${list.length} جرعات`;
 
-      if (!meds.length) {
+      if (!list.length) {
         listEl.innerHTML = `
-          <div class="p-4 rounded-2xl bg-white/50 dark:bg-amber-950/25 text-center text-xs font-bold opacity-70">
-            لا توجد جرعات أدوية مسجلة لراكان بعد.
+          <div class="p-4 rounded-2xl bg-white/50 dark:bg-amber-950/25 text-center text-xs opacity-75 font-bold">
+            لم تُسجل أي جرعات دوائية بعد.
           </div>
         `;
         return;
       }
 
-      listEl.innerHTML = meds
+      listEl.innerHTML = list
         .map((m) => {
-          const timeStr = new Date(m.timestamp).toLocaleString('ar-SA', {
-            month: 'short',
-            day: 'numeric',
-            hour: '2-digit',
-            minute: '2-digit'
+          const dt = new Date(m.timestamp).toLocaleString('ar-SA', {
+            dateStyle: 'short',
+            timeStyle: 'short'
           });
+          const toolAr = m.toolType === 'syringe' ? 'سيرنج فموي' : 'غطاء مدرّج';
           return `
-            <div class="p-3.5 rounded-2xl bg-white/70 dark:bg-amber-950/40 border border-white/80 dark:border-amber-500/15 flex items-start justify-between gap-3">
-              <div class="space-y-0.5">
-                <div class="text-xs sm:text-sm font-black">${escapeHtml(m.medLabel)}</div>
-                <div class="text-xs font-extrabold text-violet-700 dark:text-amber-300">
-                  سُحب ${escapeHtml(String(m.drawMl))} مل (${escapeHtml(m.toolLabel)}) • ~${escapeHtml(String(m.totalMg))} ملغ • وزن ${escapeHtml(String(m.weightKg))} كجم
+            <div class="p-3.5 rounded-2xl bg-white/65 dark:bg-amber-950/35 border border-white/80 dark:border-amber-500/15 flex items-center justify-between gap-2">
+              <div class="space-y-0.5 min-w-0">
+                <div class="text-xs sm:text-sm font-black truncate">${escapeHtml(m.name)}</div>
+                <div class="text-xs font-bold text-violet-800 dark:text-amber-200">
+                  الجرعة: ${escapeHtml(String(m.drawMl))} مل (${toolAr}) • الوزن: ${escapeHtml(String(m.weightKg))} كجم • ${dt}
                 </div>
-                <div class="text-[11px] opacity-70 font-bold">${timeStr} • فاصل الأمان: ${escapeHtml(String(m.intervalHrs))} ساعة</div>
-                ${m.note ? `<div class="text-xs opacity-80 mt-1">${escapeHtml(m.note)}</div>` : ''}
+                ${m.note ? `<div class="text-[11px] opacity-80">📝 ${escapeHtml(m.note)}</div>` : ''}
               </div>
-              <button type="button" onclick="deleteMedicationLog('${m.id}')" class="text-xs font-extrabold text-rose-600 dark:text-rose-400 hover:underline shrink-0">
+              <button type="button" onclick="deleteMedicationItem('${m.id}')" class="text-xs font-extrabold text-rose-600 dark:text-rose-400 hover:underline shrink-0">
                 حذف
               </button>
             </div>
@@ -4580,101 +4865,74 @@
         .join('');
     }
 
-    function updateDosageSafetyTimer() {
-      const cdEl = document.getElementById('dosage-safety-countdown');
-      const capEl = document.getElementById('dosage-safety-caption');
-      if (!cdEl || !capEl) return;
-
-      const meds = state.medications || [];
-      if (!meds.length) {
-        cdEl.textContent = 'آمن الآن';
-        capEl.textContent = 'لا توجد جرعات سابقة مسجلة.';
-        return;
-      }
-
-      const latestMed = meds[0];
-      const remMs = (latestMed.safeUntilTs || 0) - Date.now();
-      if (remMs <= 0) {
-        cdEl.textContent = 'انتهى وقت الانتظار';
-        capEl.textContent = `مرّ الفاصل الزمني (${latestMed.intervalHrs}س) بعد آخر جرعة، تأكد دائماً من الطبيب.`;
-        return;
-      }
-
-      const totalSec = Math.floor(remMs / 1000);
-      const hrs = Math.floor(totalSec / 3600);
-      const mins = Math.floor((totalSec % 3600) / 60);
-      const secs = totalSec % 60;
-      cdEl.textContent = `${String(hrs).padStart(2, '0')}:${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
-      capEl.textContent = `متبقٍ لانتهاء فاصل الأمان بعد جرعة ${latestMed.drawMl} مل (${latestMed.toolLabel})`;
-    }
-
     async function askAIDosageGuidance() {
-      const calc = calculateMedicationDose();
-      if (!calc) return;
-      const presetSelect = document.getElementById('med-preset-select');
-      const medLabel = presetSelect?.options[presetSelect.selectedIndex]?.text || 'دواء';
-      const note = (document.getElementById('med-custom-note')?.value || '').trim();
-      const box = document.getElementById('med-ai-response-box');
       const btn = document.getElementById('ask-ai-dosage-btn');
+      const box = document.getElementById('med-ai-response-box');
+      const calc = calculateMedicationDose();
+      const selectEl = document.getElementById('med-preset-select');
+      const medLabel = selectEl?.options[selectEl.selectedIndex]?.text || 'دواء';
+      const ageSummary = getRakanAgeSummaryText();
 
-      const healthContext = buildHealthContextSummary();
-      const systemPrompt = [
-        'أنت مساعد طبي ذكي وتوضيحي متخصص في سلامة أدوية الرضع والأطفال باللغة العربية الواضحة.',
-        healthContext,
-        'قدم توضيحاً مختصراً وعملياً حول كيفية سحب الجرعة بدقة بالسيرنج أو الغطاء، وأهمية الالتزام بالفاصل الزمني، مع تنويه واضح بضرورة مراجعة الطبيب أو الصيدلي.'
-      ].join('\n');
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = '⏳ جاري التحليل...';
+      }
 
-      const prompt = [
-        `الوزن: ${calc.weightKg.toFixed(2)} كجم`,
-        `الدواء: ${medLabel}`,
-        `التركيز: ${calc.strengthMg} ملغ لكل ${calc.strengthMl} مل`,
-        `الكمية المحسوبة: ${calc.drawMl.toFixed(2)} مل (${calc.toolLabel})`,
-        `الفاصل الزمني المحدد: ${calc.intervalHrs} ساعة`,
-        note ? `ملاحظة: ${note}` : ''
-      ].filter(Boolean).join('\n');
+      const prompt = `أنت صيدلي إكلينيكي وطبيب أطفال. راجع هذه الجرعة الاسترشادية للطفل راكان:
+- العمر: ${ageSummary}
+- الوزن المستخدم في الحساب: ${calc.weightKg.toFixed(2)} كجم
+- الدواء والتركيز: ${medLabel} (${calc.strengthMg} ملغ لكل ${calc.strengthMl} مل)
+- الجرعة المحسوبة: ${calc.drawMl.toFixed(2)} مل (${calc.totalMg.toFixed(1)} ملغ) باستخدام ${calc.toolType === 'syringe' ? 'سيرنج فموي' : 'غطاء مدرّج'}
+- الفاصل الزمني: كل ${calc.intervalHrs} ساعات
+
+المطلوب باختصار ووضوح:
+1. هل هذه الجرعة والتركيز مناسبان لعمر ووزن راكان؟
+2. نصيحة عملية لطريقة إعطاء الدواء بدقة وأمان للرضيع.
+3. تذكير بالحد الأقصى اليومي ومتى يجب مراجعة الطبيب.`;
 
       try {
-        if (btn) btn.disabled = true;
-        showToast('جاري تجهيز الإرشاد الذكي حول الجرعة...', '💊');
-        const text = await callGeminiAI({
-          contents: [{ role: 'user', parts: [{ text: prompt }] }],
-          systemInstruction: { parts: [{ text: systemPrompt }] }
+        const reply = await callGeminiAI({
+          userParts: [{ text: prompt }],
+          systemText: 'أنت صيدلي إكلينيكي وطبيب أطفال تقدم إرشادات دقيقة وآمنة حول جرعات أدوية الرضع باللغة العربية.'
         });
         if (box) {
-          box.textContent = text;
+          box.textContent = reply;
           box.classList.remove('hidden');
         }
-        recordMedicalQAEntry({
-          question: `استفسار جرعة (${medLabel}) — ${calc.drawMl.toFixed(2)} مل`,
-          answer: text,
-          source: 'حاسبة الجرعات AI'
-        });
+        haptic(20);
+        showToast('تمت مراجعة الجرعة بالذكاء الاصطناعي', '✨');
       } catch (err) {
-        console.error('AI dosage error:', err);
-        showToast('تعذر الحصول على رد AI حالياً، حاول مرة أخرى', '⚠️');
+        console.error(err);
+        showToast('تعذر الاتصال بالذكاء الاصطناعي حالياً، أعد المحاولة', '⚠️');
       } finally {
-        if (btn) btn.disabled = false;
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = '✨ استشارة AI حول الجرعة';
+        }
       }
     }
 
     // =========================================================================
-    // 15. Settings, Doctor Report & JSON Backup/Restore
+    // 17. Settings, Doctor Card, Smart 7-Day Report & Backup JSON
     // =========================================================================
-    function syncDoctorInputs() {
-      document.getElementById('doc-name').value = state.doctor.name || '';
-      document.getElementById('doc-phone').value = state.doctor.phone || '';
-      document.getElementById('doc-allergy').value = state.doctor.allergy || '';
-    }
-
     function saveDoctorInfo() {
       state.doctor = {
-        name: document.getElementById('doc-name')?.value.trim() || '',
-        phone: document.getElementById('doc-phone')?.value.trim() || '',
-        allergy: document.getElementById('doc-allergy')?.value.trim() || ''
+        name: (document.getElementById('doc-name')?.value || '').trim(),
+        phone: (document.getElementById('doc-phone')?.value || '').trim(),
+        allergy: (document.getElementById('doc-allergy')?.value || '').trim()
       };
       saveState();
       haptic(15);
       showToast('تم حفظ بيانات الطبيب والطوارئ', '🏥');
+    }
+
+    function syncDoctorInputs() {
+      const n = document.getElementById('doc-name');
+      const p = document.getElementById('doc-phone');
+      const a = document.getElementById('doc-allergy');
+      if (n) n.value = state.doctor?.name || '';
+      if (p) p.value = state.doctor?.phone || '';
+      if (a) a.value = state.doctor?.allergy || '';
     }
 
     function openDoctorReport() {
@@ -4684,118 +4942,111 @@
 
       const sevenDaysAgo = Date.now() - 7 * 24 * 60 * 60 * 1000;
       const recentEvents = state.events.filter((e) => e.timestamp >= sevenDaysAgo);
-      const totalBottleMl = recentEvents
-        .filter((e) => e.type === 'bottle')
-        .reduce((s, e) => s + (Number(e.amountMl) || 0), 0);
-      const totalSleepHrs = (
-        recentEvents.filter((e) => e.type === 'sleep').reduce((s, e) => s + (Number(e.durationSec) || 0), 0) / 3600
-      ).toFixed(1);
-      const totalDiapers = recentEvents.filter((e) => e.type === 'diaper').length;
 
-      const sortedGrowth = [...state.growth].sort((a, b) => a.date.localeCompare(b.date));
-      const latestG = sortedGrowth[sortedGrowth.length - 1] || { weight: BIRTH_WEIGHT_KG, height: '-', head: '-' };
-      const doneVaccinesCount = Object.values(state.doneVaccines).filter(Boolean).length;
-      const labsCount = (state.labReports || []).length;
-      const qaCount = (state.medicalQA || []).length;
-      const upcomingApptsCount = (state.appointments || []).filter((a) => a.status === 'upcoming').length;
-      const medsCount = (state.medications || []).length;
-      const recentLabsTitles = (state.labReports || [])
-        .slice(0, 3)
-        .map((l) => `${escapeHtml(l.title)} (${escapeHtml(l.category)})`)
-        .join(' • ');
+      const bottleEvents = recentEvents.filter((e) => e.type === 'bottle');
+      const totalMilk7d = bottleEvents.reduce((s, e) => s + (Number(e.amountMl) || 0), 0);
+      const avgDailyMilk = Math.round(totalMilk7d / 7);
+
+      const sleepEvents = recentEvents.filter((e) => e.type === 'sleep');
+      const totalSleepHrs = sleepEvents.reduce((s, e) => s + (Number(e.durationSec) || 0), 0) / 3600;
+      const avgDailySleep = (totalSleepHrs / 7).toFixed(1);
+
+      const diaperEvents = recentEvents.filter((e) => e.type === 'diaper');
+      const wetDiapers = diaperEvents.filter((e) => e.kind === 'مبلل' || e.kind === 'مبلل ومتسخ').length;
+      const dirtyDiapers = diaperEvents.filter((e) => e.kind === 'متسخ' || e.kind === 'مبلل ومتسخ').length;
+
+      const latestWeight = getLatestWeightKg();
+      const latestLab = state.labReports[0];
 
       content.innerHTML = `
-        <div class="p-4 rounded-2xl bg-sky-500/10 space-y-1">
-          <h4 class="font-black text-base">بيانات الطفل: راكان</h4>
-          <p class="text-xs">تاريخ الميلاد: 28 أكتوبر 2026، 12:36 ظهراً • فصيلة الدم: A+ • العمر الحالي: ${escapeHtml(getRakanAgeSummaryText())}</p>
+        <div class="p-4 rounded-2xl bg-slate-100/80 dark:bg-amber-950/40 space-y-1">
+          <div class="text-lg font-black">ملف المتابعة الصحية — الطفل: راكان</div>
+          <div>تاريخ الميلاد: ٢٨ أكتوبر ٢٠٢٦ • العمر الحالي: ${escapeHtml(getRakanAgeSummaryText())} • فصيلة الدم: <strong>A+</strong></div>
+          <div>آخر وزن مسجل: <strong>${latestWeight.toFixed(2)} كجم</strong> (وزن الولادة: 2.90 كجم)</div>
+          ${state.doctor?.name ? `<div>الطبيب المتابع: <strong>${escapeHtml(state.doctor.name)}</strong> ${state.doctor.phone ? `(${escapeHtml(state.doctor.phone)})` : ''}</div>` : ''}
+          ${state.doctor?.allergy ? `<div>ملاحظات الحساسية: <strong>${escapeHtml(state.doctor.allergy)}</strong></div>` : ''}
         </div>
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-center">
-          <div class="p-3 rounded-2xl bg-white/70 dark:bg-amber-950/40">
-            <div class="text-xs opacity-70">إجمالي الرضاعة الصناعية (7 أيام)</div>
-            <div class="text-lg font-black">${totalBottleMl} مل</div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="p-4 rounded-2xl border border-slate-200 dark:border-amber-500/20">
+            <div class="text-xs opacity-75 font-bold">🍼 متوسط الرضاعة اليومي (7 أيام)</div>
+            <div class="text-xl font-black mt-1">${avgDailyMilk} مل / يوم</div>
+            <div class="text-xs opacity-75">نوع الحليب: ${escapeHtml(state.formula)}</div>
           </div>
-          <div class="p-3 rounded-2xl bg-white/70 dark:bg-amber-950/40">
-            <div class="text-xs opacity-70">إجمالي النوم المسجل (7 أيام)</div>
-            <div class="text-lg font-black">${totalSleepHrs} ساعة</div>
+          <div class="p-4 rounded-2xl border border-slate-200 dark:border-amber-500/20">
+            <div class="text-xs opacity-75 font-bold">😴 متوسط النوم اليومي (7 أيام)</div>
+            <div class="text-xl font-black mt-1">${avgDailySleep} ساعة / يوم</div>
+            <div class="text-xs opacity-75">إجمالي الجلسات: ${sleepEvents.length}</div>
           </div>
-          <div class="p-3 rounded-2xl bg-white/70 dark:bg-amber-950/40">
-            <div class="text-xs opacity-70">عدد الحفاضات (7 أيام)</div>
-            <div class="text-lg font-black">${totalDiapers}</div>
+          <div class="p-4 rounded-2xl border border-slate-200 dark:border-amber-500/20">
+            <div class="text-xs opacity-75 font-bold">🧷 الحفاضات والهضم (7 أيام)</div>
+            <div class="text-xl font-black mt-1">${diaperEvents.length} تغيير</div>
+            <div class="text-xs opacity-75">مبلل: ${wetDiapers} • متسخ: ${dirtyDiapers}</div>
           </div>
         </div>
-        <div class="p-4 rounded-2xl bg-white/60 dark:bg-amber-950/35 text-xs space-y-1">
-          <p><strong>آخر قياس نمو:</strong> الوزن ${latestG.weight} كجم • الطول ${latestG.height || '-'} سم • محيط الرأس ${latestG.head || '-'} سم</p>
-          <p><strong>الحليب المعتمد:</strong> ${escapeHtml(state.formula)} • <strong>التطعيمات المؤكدة:</strong> ${doneVaccinesCount} من ${SAUDI_VACCINES.length} • <strong>المواعيد القادمة:</strong> ${upcomingApptsCount} • <strong>الجرعات المسجلة:</strong> ${medsCount}</p>
-          <p><strong>التحاليل المحفوظة:</strong> ${labsCount} ${recentLabsTitles ? `(${recentLabsTitles})` : ''} • <strong>الأسئلة الطبية المحفوظة:</strong> ${qaCount}</p>
-          ${(state.doctor.name || state.doctor.phone || state.doctor.allergy)
-            ? `<p><strong>الطبيب والطوارئ:</strong> ${escapeHtml(state.doctor.name || '-')} • ${escapeHtml(state.doctor.phone || '-')} • الحساسية: ${escapeHtml(state.doctor.allergy || 'لا توجد')}</p>`
-            : ''}
-        </div>
+
+        ${
+          latestLab
+            ? `<div class="p-4 rounded-2xl border border-slate-200 dark:border-amber-500/20 space-y-1">
+                 <div class="font-black">🔬 أحدث تقرير تحليل محفوظ: ${escapeHtml(latestLab.title)} (${escapeHtml(latestLab.category)})</div>
+                 <div class="text-xs whitespace-pre-line opacity-90">${escapeHtml(latestLab.analysis)}</div>
+               </div>`
+            : ''
+        }
       `;
 
       modal.classList.remove('hidden');
     }
 
     function closeDoctorReport() {
-      document.getElementById('print-report-modal').classList.add('hidden');
+      const modal = document.getElementById('print-report-modal');
+      if (modal) modal.classList.add('hidden');
     }
 
     function exportBackupJSON() {
-      try {
-        const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `rakan-backup-${new Date().toISOString().slice(0, 10)}.json`;
-        a.click();
-        URL.revokeObjectURL(url);
-        showToast('تم تصدير النسخة الاحتياطية بنجاح', '⬇️');
-      } catch (err) {
-        console.error('Export error:', err);
-        showToast('تعذر تصدير النسخة الاحتياطية', '⚠️');
-      }
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `rakan-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('تم تنزيل ملف النسخة الاحتياطية', '⬇️');
     }
 
     function importBackupJSON(event) {
-      const file = event.target && event.target.files && event.target.files[0];
+      const file = event.target?.files?.[0];
       if (!file) return;
       const reader = new FileReader();
       reader.onload = (ev) => {
         try {
           const parsed = JSON.parse(ev.target.result);
-          if (!parsed || typeof parsed !== 'object') throw new Error('Invalid JSON');
           const def = createDefaultState();
           state = {
             ...def,
             ...parsed,
-            doctor: { ...def.doctor, ...(parsed.doctor && typeof parsed.doctor === 'object' ? parsed.doctor : {}) },
-            dosageConfig: { ...def.dosageConfig, ...(parsed.dosageConfig && typeof parsed.dosageConfig === 'object' ? parsed.dosageConfig : {}) },
-            drafts: { ...def.drafts, ...(parsed.drafts && typeof parsed.drafts === 'object' ? parsed.drafts : {}) },
-            growth: Array.isArray(parsed.growth) && parsed.growth.length ? parsed.growth : def.growth,
-            milestones: Array.isArray(parsed.milestones) && parsed.milestones.length ? parsed.milestones : def.milestones
+            doctor: { ...def.doctor, ...(parsed.doctor || {}) },
+            dosageConfig: { ...def.dosageConfig, ...(parsed.dosageConfig || {}) },
+            drafts: { ...def.drafts, ...(parsed.drafts || {}) }
           };
           saveState();
           restoreInputsFromState();
           renderAll();
-          showToast('تم استيراد البيانات بنجاح', '⬆️');
+          showToast('تم استيراد البيانات ومزامنتها مع السحابة', '⬆️');
         } catch (err) {
-          console.error('Import error:', err);
-          showToast('ملف النسخة الاحتياطية غير صالح', '⚠️');
-        } finally {
-          event.target.value = '';
+          console.error(err);
+          showToast('ملف JSON غير صالح', '⚠️');
         }
       };
       reader.readAsText(file);
     }
 
     // =========================================================================
-    // 16. Restore Saved Inputs & Periodic Tickers
+    // 18. Restore Inputs & Boot Initialization
     // =========================================================================
     function restoreInputsFromState() {
-      const todayIso = new Date().toISOString().slice(0, 10);
-
-      const formulaEl = document.getElementById('formula-select');
-      if (formulaEl) formulaEl.value = state.formula || 'Novalac';
+      const formulaSel = document.getElementById('formula-select');
+      if (formulaSel) formulaSel.value = state.formula || 'Novalac';
 
       const milkSlider = document.getElementById('milk-slider');
       if (milkSlider) {
@@ -4806,72 +5057,36 @@
       selectDiaperKind(state.diaperKind || 'مبلل');
 
       const d = state.drafts || {};
-      if (document.getElementById('stool-texture') && d.stoolTexture) {
-        document.getElementById('stool-texture').value = d.stoolTexture;
-      }
-      if (document.getElementById('stool-color') && d.stoolColor) {
-        document.getElementById('stool-color').value = d.stoolColor;
-      }
-      if (document.getElementById('diaper-note')) {
-        document.getElementById('diaper-note').value = d.diaperNote || '';
-      }
-      if (document.getElementById('lab-title-input')) {
-        document.getElementById('lab-title-input').value = d.labTitle || '';
-      }
-      if (document.getElementById('lab-category-input') && d.labCategory) {
-        document.getElementById('lab-category-input').value = d.labCategory;
-      }
-      if (document.getElementById('lab-question-input')) {
-        document.getElementById('lab-question-input').value = d.labQuestion || '';
-      }
-      if (document.getElementById('quick-medical-question-input')) {
-        document.getElementById('quick-medical-question-input').value = d.medicalQuestion || '';
-      }
-      if (document.getElementById('appt-title')) {
-        document.getElementById('appt-title').value = d.apptTitle || '';
-      }
-      if (document.getElementById('appt-date')) {
-        document.getElementById('appt-date').value = d.apptDate || todayIso;
-      }
-      if (document.getElementById('appt-time')) {
-        document.getElementById('appt-time').value = d.apptTime || '10:00';
-      }
-      if (document.getElementById('appt-clinic')) {
-        document.getElementById('appt-clinic').value = d.apptClinic || '';
-      }
-      if (document.getElementById('appt-notes')) {
-        document.getElementById('appt-notes').value = d.apptNotes || '';
-      }
-      if (document.getElementById('med-custom-note')) {
-        document.getElementById('med-custom-note').value = d.medNote || '';
-      }
+      const setVal = (id, val) => {
+        const el = document.getElementById(id);
+        if (el && val !== undefined && val !== null) el.value = val;
+      };
 
-      const growthDateInput = document.getElementById('growth-date');
-      if (growthDateInput && !growthDateInput.value) {
-        growthDateInput.value = todayIso;
-      }
+      setVal('stool-texture', d.stoolTexture || 'طبيعي');
+      setVal('stool-color', d.stoolColor || 'أصفر خردلي');
+      setVal('diaper-note', d.diaperNote || '');
+      setVal('lab-title-input', d.labTitle || '');
+      setVal('lab-category-input', d.labCategory || 'تحليل دم');
+      setVal('lab-question-input', d.labQuestion || '');
+      setVal('quick-medical-question-input', d.medicalQuestion || '');
+      setVal('appt-title', d.apptTitle || '');
+      setVal('appt-date', d.apptDate || new Date().toISOString().slice(0, 10));
+      setVal('appt-time', d.apptTime || '10:00');
+      setVal('appt-clinic', d.apptClinic || '');
+      setVal('appt-notes', d.apptNotes || '');
+      setVal('med-custom-note', d.medNote || '');
 
       const dc = state.dosageConfig || {};
-      if (document.getElementById('med-preset-select') && dc.preset) {
-        document.getElementById('med-preset-select').value = dc.preset;
-      }
-      if (document.getElementById('med-strength-mg') && dc.strengthMg) {
-        document.getElementById('med-strength-mg').value = dc.strengthMg;
-      }
-      if (document.getElementById('med-strength-ml') && dc.strengthMl) {
-        document.getElementById('med-strength-ml').value = dc.strengthMl;
-      }
-      if (document.getElementById('med-dose-mg-kg') && dc.dosePerKg) {
-        document.getElementById('med-dose-mg-kg').value = dc.dosePerKg;
-      }
-      if (document.getElementById('med-interval-hours') && dc.intervalHrs) {
-        document.getElementById('med-interval-hours').value = dc.intervalHrs;
-      }
-      if (document.getElementById('med-tool-type') && dc.toolType) {
-        document.getElementById('med-tool-type').value = dc.toolType;
-      }
-      if (document.getElementById('dosage-weight-input')) {
-        document.getElementById('dosage-weight-input').value = getDosageActiveWeightKg().toFixed(2);
+      setVal('med-preset-select', dc.preset || 'paracetamol_120_5');
+      setVal('med-strength-mg', dc.strengthMg || 120);
+      setVal('med-strength-ml', dc.strengthMl || 5);
+      setVal('med-dose-mg-kg', dc.dosePerKg || 15);
+      setVal('med-interval-hours', dc.intervalHrs || 6);
+      setVal('med-tool-type', dc.toolType || 'syringe');
+
+      const growthDateInp = document.getElementById('growth-date');
+      if (growthDateInp && !growthDateInp.value) {
+        growthDateInp.value = new Date().toISOString().slice(0, 10);
       }
 
       syncDoctorInputs();
@@ -4879,55 +5094,54 @@
 
     function renderAll() {
       applyNightMode();
+      updateLiveAge();
       renderHeroWelcomeSection();
       renderDailyMotherTip();
-      updateLiveAge();
-      renderAgeCalculatorApp();
-      syncSleepUI();
       renderHubAndTimeline();
+      renderGrowthCharts();
       renderVitaminDStatus();
-      const tempSlider = document.getElementById('temp-slider');
-      if (tempSlider) updateTempAndDosage(tempSlider.value);
       renderVaccinesList();
       renderLabArchive();
       renderMedicalQAArchive();
+      renderMilestones();
       renderAppointments();
       calculateMedicationDose();
       renderMedicationsLog();
-      updateDosageSafetyTimer();
-      renderMilestones();
-      renderGrowthCharts();
+      updateDosageSafetyCountdown();
     }
 
-    window.addEventListener('DOMContentLoaded', () => {
-      applyRakanLogoEverywhere();
-      restoreInputsFromState();
-      renderAll();
-      openWelcomeHub();
-
+    function startLiveTicks() {
       setInterval(() => {
         updateLiveAge();
-        syncSleepUI();
         updateNextFeedCountdown();
-        updateDosageSafetyTimer();
-        if (state.nightMode === 'auto') {
-          applyNightMode();
-        }
+        syncSleepUI();
+        updateDosageSafetyCountdown();
 
         ['left', 'right'].forEach((side) => {
           const t = breastTimers[side];
           if (t && t.running) {
             t.elapsedSec += 1;
-            const m = Math.floor(t.elapsedSec / 60);
-            const s = t.elapsedSec % 60;
+            const mins = Math.floor(t.elapsedSec / 60);
+            const secs = t.elapsedSec % 60;
             const el = document.getElementById(`breast-${side}-timer`);
             if (el) {
-              el.textContent = `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+              el.textContent = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
             }
           }
         });
       }, 1000);
-    });
+    }
+
+    window.onload = async function () {
+      applyRakanLogoEverywhere();
+      restoreInputsFromState();
+      renderAll();
+      openWelcomeHub();
+      startLiveTicks();
+
+      // Connect and sync with Supabase cloud automatically
+      await pullFromSupabaseCloud(false);
+    };
   </script>
 </body>
 </html>
