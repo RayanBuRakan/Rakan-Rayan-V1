@@ -322,7 +322,7 @@
           <div class="flex flex-wrap items-center gap-2 text-[11px] opacity-80">
             <span id="night-mode-status">الوضع الليلي: تلقائي</span>
             <span>•</span>
-            <span id="cloud-sync-badge" class="font-extrabold text-sky-700 dark:text-amber-300">☁️ جاري ربط Supabase...</span>
+            <button type="button" onclick="switchTab('settings')" id="cloud-sync-badge" class="font-extrabold text-sky-700 dark:text-amber-300 underline decoration-dotted">☁️ جاري ربط Supabase...</button>
           </div>
         </div>
       </div>
@@ -1437,8 +1437,15 @@
           </div>
         </div>
 
+        <div class="p-3.5 rounded-2xl bg-white/65 dark:bg-amber-950/45 border border-white/85 dark:border-amber-500/20 space-y-2 text-xs">
+          <div id="cloud-last-sync-text" class="font-extrabold">آخر مزامنة: بانتظار الاتصال</div>
+          <div id="cloud-diagnostic-box" dir="ltr" class="hidden p-2.5 rounded-xl bg-slate-900 text-amber-200 font-mono text-[11px] whitespace-pre-wrap break-all"></div>
+        </div>
+
         <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
-          <span id="cloud-last-sync-text" class="opacity-75 font-bold">آخر مزامنة: بانتظار الاتصال</span>
+          <button type="button" onclick="runSupabaseDiagnostics()" class="clay-btn px-3.5 py-2 text-xs font-extrabold bg-slate-800 text-white">
+            🩺 فحص تشخيص الاتصال
+          </button>
           <div class="flex flex-wrap gap-2">
             <button type="button" onclick="pullFromSupabaseCloud(true)" class="clay-btn px-3.5 py-2 text-xs font-extrabold bg-indigo-600 text-white">
               ⬇️ جلب أحدث نسخة من السحابة
@@ -1449,23 +1456,27 @@
           </div>
         </div>
 
-        <!-- SQL Setup Helper (shown only if table needs to be created in Supabase) -->
+        <!-- SQL Setup Helper -->
         <details id="supabase-sql-helper" class="p-3.5 rounded-2xl bg-amber-500/10 border border-amber-500/25 text-xs space-y-2">
           <summary class="cursor-pointer font-extrabold text-amber-900 dark:text-amber-200">
-            🛠️ كود إنشاء جدول Supabase (اضغط هنا فقط إذا لم تقم بإنشاء الجدول مسبقاً)
+            🛠️ كود إنشاء وتحديث صلاحيات جدول Supabase (SQL)
           </summary>
           <p class="opacity-85 leading-relaxed">
-            إذا ظهرت رسالة أن جدول <code class="font-mono font-bold">rakan_app_state</code> غير موجود بعد في قاعدة بيانات Supabase، انسخ هذا الأمر والصقه في <strong>SQL Editor</strong> داخل لوحة Supabase ثم اضغط <strong>Run</strong>:
+            تأكد من تشغيل هذا الكود كاملاً في <strong>SQL Editor</strong> داخل مشروعك في Supabase (بما في ذلك سطر <code class="font-mono font-bold">grant all</code> لكي يتمكن التطبيق من القراءة والكتابة عبر API):
           </p>
           <pre id="supabase-sql-code" dir="ltr" class="p-3 rounded-xl bg-slate-900 text-emerald-300 font-mono text-[11px] overflow-x-auto select-all">create table if not exists public.rakan_app_state (
   id text primary key,
   state_json jsonb not null default '{}'::jsonb,
   updated_at timestamptz not null default now()
 );
+
+grant usage on schema public to anon, authenticated;
+grant all on table public.rakan_app_state to anon, authenticated;
+
 alter table public.rakan_app_state enable row level security;
 drop policy if exists "allow_all_rakan" on public.rakan_app_state;
 create policy "allow_all_rakan" on public.rakan_app_state
-  for all using (true) with check (true);</pre>
+  for all to anon, authenticated using (true) with check (true);</pre>
           <button type="button" onclick="copySupabaseSql()" class="clay-btn px-3 py-1.5 text-xs font-extrabold bg-slate-800 text-white">
             📋 نسخ كود SQL
           </button>
@@ -1575,19 +1586,20 @@ create policy "allow_all_rakan" on public.rakan_app_state
       return (saved && saved.trim()) ? saved.trim() : 'rakan_main_profile';
     }
 
-    function setCloudSyncUI(statusType, badgeText, detailText) {
+    function setCloudSyncUI(statusType, badgeText, detailText, rawDiag = '') {
       const topBadge = document.getElementById('cloud-sync-badge');
       const settingsPill = document.getElementById('settings-cloud-status-pill');
       const lastSyncEl = document.getElementById('cloud-last-sync-text');
+      const diagBox = document.getElementById('cloud-diagnostic-box');
 
       if (topBadge) {
         topBadge.textContent = badgeText;
         topBadge.className =
           statusType === 'ok'
-            ? 'font-extrabold text-emerald-700 dark:text-emerald-300'
+            ? 'font-extrabold text-emerald-700 dark:text-emerald-300 underline decoration-dotted'
             : statusType === 'warn'
-            ? 'font-extrabold text-amber-700 dark:text-amber-300'
-            : 'font-extrabold text-sky-700 dark:text-amber-300';
+            ? 'font-extrabold text-rose-700 dark:text-amber-300 underline decoration-dotted'
+            : 'font-extrabold text-sky-700 dark:text-amber-300 underline decoration-dotted';
       }
 
       if (settingsPill) {
@@ -1597,15 +1609,137 @@ create policy "allow_all_rakan" on public.rakan_app_state
       if (lastSyncEl && detailText) {
         lastSyncEl.textContent = detailText;
       }
+
+      if (diagBox) {
+        if (rawDiag) {
+          diagBox.textContent = rawDiag;
+          diagBox.classList.remove('hidden');
+        } else if (statusType === 'ok') {
+          diagBox.classList.add('hidden');
+        }
+      }
     }
 
     function getSupabaseHeaders(extra = {}) {
-      return {
+      const headers = {
         'apikey': SUPABASE_PUBLISHABLE_KEY,
-        'Authorization': `Bearer ${SUPABASE_PUBLISHABLE_KEY}`,
+        'Accept': 'application/json',
         'Content-Type': 'application/json',
         ...extra
       };
+      if (SUPABASE_PUBLISHABLE_KEY.startsWith('eyJ')) {
+        headers['Authorization'] = `Bearer ${SUPABASE_PUBLISHABLE_KEY}`;
+      }
+      return headers;
+    }
+
+    function prepareCloudSafeState(rawState) {
+      const copy = JSON.parse(JSON.stringify(rawState));
+      copy.lastUpdatedTs = Date.now();
+      if (Array.isArray(copy.labReports)) {
+        copy.labReports = copy.labReports.map((r) => ({
+          ...r,
+          photo: (r.photo && r.photo.length > 180000) ? '' : (r.photo || '')
+        }));
+      }
+      if (Array.isArray(copy.milestones)) {
+        copy.milestones = copy.milestones.map((m) => ({
+          ...m,
+          photo: (m.photo && m.photo.length > 180000) ? '' : (m.photo || '')
+        }));
+      }
+      return copy;
+    }
+
+    function explainSupabaseError(status, errText) {
+      const lower = String(errText || '').toLowerCase();
+      if (status === 401 || lower.includes('invalid api key') || lower.includes('jwt')) {
+        return {
+          short: '🔑 مفتاح API غير مقبول من Supabase',
+          detail: 'تأكد من أن مفتاح SUPABASE_PUBLISHABLE_KEY يطابق Project API Keys -> Publishable key في لوحة Supabase.',
+          openSql: false
+        };
+      }
+      if (
+        status === 404 ||
+        lower.includes('does not exist') ||
+        lower.includes('pgrst205') ||
+        lower.includes('schema cache')
+      ) {
+        return {
+          short: '🛠️ الجدول غير ظاهر لـ API (أعد تحميل Schema أو أنشئ الجدول)',
+          detail: 'أو في Supabase اذهب إلى Settings -> API واضغط Reload schema cache، أو شغّل كود SQL بالأسفل.',
+          openSql: true
+        };
+      }
+      if (
+        status === 403 ||
+        lower.includes('permission denied') ||
+        lower.includes('row-level security') ||
+        lower.includes('42501')
+      ) {
+        return {
+          short: '🔒 صلاحيات الجدول (GRANT / RLS) تمنع الكتابة',
+          detail: 'شغّل كود SQL المحدث في الأسفل (يتضمن grant all on table public.rakan_app_state to anon, authenticated).',
+          openSql: true
+        };
+      }
+      if (status === 0 || lower.includes('failed to fetch') || lower.includes('networkerror')) {
+        return {
+          short: '🌐 تعذر الوصول لخادم Supabase (تحقق من الإنترنت أو الرابط)',
+          detail: 'المتصفح لم يستطع الوصول إلى ylwafdwzcdzlpndqsawt.supabase.co — تحقق من الشبكة أو VPN.',
+          openSql: false
+        };
+      }
+      return {
+        short: `⚠️ خطأ Supabase (HTTP ${status})`,
+        detail: errText ? errText.slice(0, 180) : 'استجابة غير متوقعة من الخادم',
+        openSql: true
+      };
+    }
+
+    async function runSupabaseDiagnostics() {
+      const profileId = getCloudProfileId();
+      setCloudSyncUI('syncing', '🩺 جاري تشخيص الاتصال...');
+      try {
+        const testUrl = `${SUPABASE_REST_URL}${SUPABASE_TABLE}?select=id,updated_at&limit=3`;
+        const res = await fetch(testUrl, {
+          method: 'GET',
+          headers: getSupabaseHeaders()
+        });
+        const bodyText = await res.text();
+        if (res.ok) {
+          setCloudSyncUI(
+            'ok',
+            '☁️ الاتصال سليم 100% ✓',
+            `الخادم يستجيب بنجاح (HTTP ${res.status}) • السجلات الموجودة: ${bodyText}`,
+            `GET ${testUrl}\nStatus: ${res.status} OK\nBody: ${bodyText}`
+          );
+          showToast('الاتصال بـ Supabase سليم ويعمل بنجاح!', '✅');
+        } else {
+          const info = explainSupabaseError(res.status, bodyText);
+          setCloudSyncUI(
+            'warn',
+            info.short,
+            info.detail,
+            `GET ${testUrl}\nStatus: ${res.status}\nResponse: ${bodyText}`
+          );
+          if (info.openSql) {
+            const helper = document.getElementById('supabase-sql-helper');
+            if (helper) helper.open = true;
+          }
+          showToast(info.short, '⚠️');
+        }
+      } catch (err) {
+        const msg = String(err?.message || err);
+        setCloudSyncUI(
+          'warn',
+          '🌐 خطأ شبكة في الوصول لـ Supabase',
+          `تعذر إرسال الطلب من المتصفح: ${msg}`,
+          `Fetch Error: ${msg}`
+        );
+        showToast(`خطأ شبكة: ${msg}`, '⚠️');
+      }
     }
 
     async function pushToSupabaseCloud(showNotification = false) {
@@ -1615,10 +1749,7 @@ create policy "allow_all_rakan" on public.rakan_app_state
       setCloudSyncUI('syncing', '☁️ جاري الحفظ السحابي...');
 
       try {
-        // Prepare lightweight cloud payload (trim huge base64 photos if needed while keeping all records)
-        const stateCopy = JSON.parse(JSON.stringify(state));
-        stateCopy.lastUpdatedTs = Date.now();
-
+        const stateCopy = prepareCloudSafeState(state);
         const endpoint = `${SUPABASE_REST_URL}${SUPABASE_TABLE}?on_conflict=id`;
         const response = await fetch(endpoint, {
           method: 'POST',
@@ -1634,20 +1765,21 @@ create policy "allow_all_rakan" on public.rakan_app_state
 
         if (!response.ok) {
           const errText = await response.text().catch(() => '');
-          if (response.status === 404 || errText.includes('does not exist') || errText.includes('PGRST205')) {
-            setCloudSyncUI(
-              'warn',
-              '☁️ السحابة متصلة (أنشئ الجدول من الإعدادات)',
-              'متصل بخادم Supabase — يرجى تنفيذ كود SQL في الإعدادات لإنشاء جدول rakan_app_state'
-            );
+          const info = explainSupabaseError(response.status, errText);
+          setCloudSyncUI(
+            'warn',
+            info.short,
+            info.detail,
+            `POST ${endpoint}\nStatus: ${response.status}\nResponse: ${errText}`
+          );
+          if (info.openSql) {
             const helper = document.getElementById('supabase-sql-helper');
             if (helper) helper.open = true;
-            if (showNotification) {
-              showToast('يرجى إنشاء الجدول في Supabase من صفحة الإعدادات أولاً', '🛠️');
-            }
-            return;
           }
-          throw new Error(`HTTP_${response.status}: ${errText}`);
+          if (showNotification) {
+            showToast(`${info.short} (افتح الإعدادات للتفاصيل)`, '⚠️');
+          }
+          return;
         }
 
         const timeLabel = new Date().toLocaleTimeString('ar-SA', { hour: '2-digit', minute: '2-digit' });
@@ -1657,17 +1789,19 @@ create policy "allow_all_rakan" on public.rakan_app_state
           `آخر مزامنة ناجحة (${profileId}): اليوم الساعة ${timeLabel}`
         );
         if (showNotification) {
-          showToast('تم رفع ومزامنة جميع بيانات راكان مع Supabase', '☁️');
+          showToast('تم رفع ومزامنة جميع بيانات راكان مع Supabase بنجاح', '☁️');
         }
       } catch (err) {
-        console.warn('Supabase push warning:', err);
+        const reason = String(err?.message || 'خطأ شبكة');
+        const info = explainSupabaseError(0, reason);
         setCloudSyncUI(
           'warn',
-          '💾 محفوظ محلياً (بانتظار السحابة)',
-          'تعذر الوصول المؤقت للسحابة — بياناتك محفوظة محلياً بأمان'
+          info.short,
+          info.detail,
+          `Network Exception: ${reason}`
         );
         if (showNotification) {
-          showToast('تعذر الاتصال بالسحابة حالياً، البيانات محفوظة محلياً', '⚠️');
+          showToast(`${info.short}`, '⚠️');
         }
       } finally {
         isCloudSyncing = false;
@@ -1687,15 +1821,21 @@ create policy "allow_all_rakan" on public.rakan_app_state
 
         if (!response.ok) {
           const errText = await response.text().catch(() => '');
-          if (response.status === 404 || errText.includes('does not exist') || errText.includes('PGRST205')) {
-            setCloudSyncUI(
-              'warn',
-              '☁️ السحابة متصلة (أنشئ الجدول من الإعدادات)',
-              'الخادم متصل — يرجى تشغيل كود SQL في الإعدادات لتفعيل الجداول السحابية'
-            );
-            return;
+          const info = explainSupabaseError(response.status, errText);
+          setCloudSyncUI(
+            'warn',
+            info.short,
+            info.detail,
+            `GET ${endpoint}\nStatus: ${response.status}\nResponse: ${errText}`
+          );
+          if (info.openSql) {
+            const helper = document.getElementById('supabase-sql-helper');
+            if (helper) helper.open = true;
           }
-          throw new Error(`HTTP_${response.status}`);
+          if (showNotification) {
+            showToast(`${info.short} (افتح الإعدادات للتفاصيل)`, '⚠️');
+          }
+          return;
         }
 
         const rows = await response.json();
@@ -1719,7 +1859,7 @@ create policy "allow_all_rakan" on public.rakan_app_state
             restoreInputsFromState();
             renderAll();
             if (showNotification) {
-              showToast('تم استرداد أحدث بيانات راكان من سحابة Supabase', '☁️');
+              showToast('تم ربط واسترداد أحدث بيانات راكان من Supabase', '☁️');
             }
           }
           const timeLabel = new Date().toLocaleTimeString('ar-SA', { hour: '2-digit', minute: '2-digit' });
@@ -1729,18 +1869,19 @@ create policy "allow_all_rakan" on public.rakan_app_state
             `متصل ومزامن (${profileId}) • ${timeLabel}`
           );
         } else {
-          // No record on cloud yet -> push initial local state
-          await pushToSupabaseCloud(false);
+          await pushToSupabaseCloud(showNotification);
         }
       } catch (err) {
-        console.warn('Supabase pull warning:', err);
+        const reason = String(err?.message || 'خطأ شبكة');
+        const info = explainSupabaseError(0, reason);
         setCloudSyncUI(
           'warn',
-          '💾 وضع محلي نشط ✓',
-          'يعمل التطبيق محلياً وسيزامن تلقائياً عند توفر اتصال بالسحابة'
+          info.short,
+          info.detail,
+          `Network Exception: ${reason}`
         );
         if (showNotification) {
-          showToast('تعذر الجلب من السحابة حالياً', '⚠️');
+          showToast(`${info.short}`, '⚠️');
         }
       }
     }
@@ -1777,7 +1918,7 @@ create policy "allow_all_rakan" on public.rakan_app_state
       textarea.select();
       document.execCommand('copy');
       document.body.removeChild(textarea);
-      showToast('تم نسخ كود SQL الخاص بـ Supabase', '📋');
+      showToast('تم نسخ كود SQL المحدث', '📋');
     }
 
     // =========================================================================
